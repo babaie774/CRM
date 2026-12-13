@@ -1,0 +1,12 @@
+#!/bin/sh
+# Builds each app that changed between the remote branch and HEAD.
+UPSTREAM=$(git rev-parse --abbrev-ref --symbolic-full-name '@{u}' 2>/dev/null || echo origin/main)
+CHANGED=$(git diff --name-only "$UPSTREAM"...HEAD 2>/dev/null || git diff --name-only HEAD~1...HEAD)
+
+if echo "$CHANGED" | grep -q '^backend/'; then
+  (cd backend && sh .husky/pre-push) || exit 1
+fi
+
+if echo "$CHANGED" | grep -q '^web/'; then
+  (cd web && sh .husky/pre-push) || exit 1
+fi

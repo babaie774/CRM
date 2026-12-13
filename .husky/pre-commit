@@ -1,0 +1,11 @@
+#!/bin/sh
+# Runs each app's own pre-commit checks, only for the apps that have staged files.
+STAGED=$(git diff --cached --name-only --diff-filter=ACMR)
+
+if echo "$STAGED" | grep -q '^backend/'; then
+  (cd backend && sh .husky/pre-commit) || exit 1
+fi
+
+if echo "$STAGED" | grep -q '^web/'; then
+  (cd web && sh .husky/pre-commit) || exit 1
+fi

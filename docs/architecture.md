@@ -1,0 +1,74 @@
+# CRM architecture
+
+A multi-tenant Persian CRM, sold as a **standard core plus add-on packages**. The full feature list is the "crm final.xlsx" master sheet (فهرست مادر CRM: 28 sections, each item tagged with a package). This document maps that list to code and records the decisions every module follows.
+
+## Layout
+
+| Folder | What | Stack | Its own rules |
+| --- | --- | --- | --- |
+| `backend/` | API (`crm-service`), port 3002 | NestJS 11 + Fastify, TypeORM, PostgreSQL 16, Jest | `backend/CLAUDE.md`, `backend/.cursorrules` |
+| `web/` | Panel for tenant staff (`crm-web`), port 3001 | Next.js 16, React 19, TypeScript, Tailwind 4, TanStack Query 5 | `web/CLAUDE.md`, `web/.cursorrules` |
+| `docker/` | Local dev services (PostgreSQL, Redis) | Docker Compose | root `CLAUDE.md` |
+| `config/` | Database config (read-only MCP role) | SQL | root `CLAUDE.md` |
+
+The rules were brought over from an earlier project of the same team and adapted: clean architecture layers in the backend (`domain`, `use-case`, `infra`, `presentation`), the flat response envelope, Persian text only in message constants, and a three-layer panel (`route -> feature ui -> feature hooks -> @/api`). Building blocks those rules name (logger, cache, queue helpers) are added to `backend/src/base` when the first module needs them, not before.
+
+## Tenancy
+
+- One database, shared schema. Every tenant-owned table has `tenant_id uuid NOT NULL`; indexes and unique constraints start with it.
+- The tenant comes from the authenticated server session, never from the request body, query or URL. See `backend/.cursor/rules/multi-tenancy.mdc`.
+- Platform staff (ADMIN, SUPPORT) work across tenants only through support routes (`support-route` skill).
+
+## Packages
+
+| Package | Key | Colour token (web) |
+| --- | --- | --- |
+| CRM استاندارد (core) | `core` | — |
+| افزونه بازاریابی | `marketing` | `--color-package-marketing` |
+| افزونه آموزش و مشاوره تحصیلی | `education` | `--color-package-education` |
+| افزونه مطب و کلینیک | `clinic` | `--color-package-clinic` |
+
+A core module never imports an add-on module. An add-on may import core modules through their public use cases. An add-on route is guarded by the tenant's package list.
+
+## Sections to modules
+
+Counts are items per package in the master sheet. "Main package" is where most items sit; mixed sections are split into a core module and an add-on module of the same area.
+
+| # | Section | Items (core / marketing / education / clinic) | Module(s) |
+| --- | --- | --- | --- |
+| 01 | بانک اطلاعات مخاطبان و مشتریان | 13 / 1 / – / – | `contact` |
+| 02 | ورود و جمع‌آوری لید | 5 / 7 / – / – | `lead` (core), `lead-capture` (marketing) |
+| 03 | تخصیص و توزیع لید | 3 / 7 / – / – | `lead`, `lead-routing` (marketing) |
+| 04 | مدیریت لید و ارزیابی اولیه | 3 / 9 / – / – | `lead`, `lead-scoring` (marketing) |
+| 05 | قیف فروش و فرصت‌های تجاری | – / 14 / – / – | `deal` (marketing) |
+| 06 | تماس‌ها و مرکز ارتباطات | 13 / 2 / – / – | `communication` |
+| 07 | وظایف، یادآوری و پیگیری فروش | 12 / 1 / – / – | `task` |
+| 08 | بازاریابی و کمپین‌ها | – / 14 / – / – | `campaign` (marketing) |
+| 09 | محصولات، پیشنهاد فروش و ثبت سفارش | 10 / – / – / – | `catalog`, `order` |
+| 10 | اتوماسیون و موتور گردش کار | 3 / 8 / – / – | `workflow` (core engine), `automation` (marketing) |
+| 11 | فرم‌ساز و شخصی‌سازی | 10 / 1 / 1 / – | `form-builder`, `custom-field` |
+| 12 | کاربران، تیم‌ها و کنترل دسترسی | 11 / – / – / – | `identity` (users, teams, roles) |
+| 13 | گزارش‌ها و تحلیل عملکرد | 5 / 11 / – / – | `report` |
+| 14 | هوش مصنوعی و ابزارهای هوشمند | 1 / 8 / – / – | `assistant` (marketing) |
+| 15 | تجربه کاربری و کارتابل اپراتور | 9 / 1 / – / – | `workspace` (web-heavy) |
+| 16 | مدیریت پلتفرم و یکپارچه‌سازی | 13 / – / – / – | `tenant`, `integration`, `billing` |
+| 17 | پرونده عمومی، نوبت و خدمات ساده | 8 / – / – / – | `case`, `appointment` |
+| 18 | فاکتور، پیش‌فاکتور و مالی سبک | 15 / – / – / – | `invoice` |
+| 19 | پرونده تخصصی و تعهدات خدمات | – / – / 14 / – | `service-file` (education) |
+| 20 | پشتیبانی، تیکت و ارتباط خدمات | – / – / 10 / – | `ticket` (education) |
+| 21 | پورتال اختصاصی مشتری و والدین | 2 / – / 10 / – | `portal` |
+| 22 | بسته تخصصی مشاوره تحصیلی | – / – / 16 / – | `education` |
+| 23 | افزونه‌های صنفی آینده و اصول ERP | 5 / – / 1 / 2 | design principles; no module of its own |
+| 24 | افزونه‌پذیری و شخصی‌سازی پیشرفته | 11 / – / – / – | `extension` (package registry, settings) |
+| 25 | تکمیل فروش، خدمات و پورتال | 9 / 10 / 6 / 4 | spread over the modules above, per item |
+| 26 | اتصال به نرم‌افزارهای حسابداری | 10 / – / – / – | `accounting-sync` |
+| 27 | عملیات پیشرفته مرکز تماس | 3 / 12 / – / – | `communication`, `call-center` (marketing) |
+| 28 | بسته تخصصی پزشکان و کلینیک | – / – / – / 12 | `clinic` |
+
+Module names are a starting proposal. Fix a name when the module is created (`new-module` skill) and update this table in the same commit.
+
+## Build order (proposal)
+
+1. Platform: `tenant`, `identity` (auth, roles, teams), `extension` (package list per tenant).
+2. Core CRM: `contact`, `lead`, `task`, `communication`, `catalog`/`order`, `invoice`, `report` basics.
+3. One add-on end to end (the first paying niche), then the others.

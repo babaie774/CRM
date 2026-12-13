@@ -1,0 +1,40 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./docker/.env)",
+      "Read(./backend/.env)",
+      "Read(./backend/.env.*)",
+      "Read(./web/.env)",
+      "Read(./web/.env.*)",
+      "Read(./config/ssl/**)",
+      "Read(./**/*.pem)",
+      "Read(./**/*.key)",
+      "Read(./**/*.p12)",
+      "Read(./**/*.pfx)"
+    ],
+    "ask": [
+      "Bash(ssh *)",
+      "Bash(scp *)",
+      "Bash(rsync *)",
+      "Bash(docker stack *)",
+      "Bash(docker service *)",
+      "Bash(docker swarm *)",
+      "Bash(docker secret *)",
+      "Bash(docker config *)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-secrets-and-servers.mjs\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.next/
+coverage/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+docker/.env
+*.pem
+*.key
+*.p12
+*.pfx
+.DS_Store
+.ui-audit/
+.claude/settings.local.json
