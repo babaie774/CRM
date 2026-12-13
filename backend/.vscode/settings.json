@@ -1,0 +1,50 @@
+{
+  "files.eol": "\n",
+  "files.insertFinalNewline": true,
+  "files.trimTrailingWhitespace": true,
+  "editor.formatOnSave": true,
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "[typescript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "cSpell.words": ["timestamptz", "Toman", "Jalali"],
+  "typescript.preferences.includePackageJsonAutoImports": "off",
+
+  // Enhanced TypeScript and error checking
+  "typescript.validate.enable": true,
+  "typescript.suggest.autoImports": true,
+  "typescript.preferences.quoteStyle": "single",
+  "typescript.format.enable": true,
+
+  // ESLint integration
+  "eslint.validate": [
+    "javascript",
+    "javascriptreact",
+    "typescript",
+    "typescriptreact"
+  ],
+  "eslint.codeAction.showDocumentation": {
+    "enable": true
+  },
+  "eslint.run": "onType",
+
+  // Prettier integration
+  "prettier.requireConfig": true,
+  "prettier.configPath": ".prettierrc",
+
+  // Editor settings for better error visibility
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "explicit",
+    "source.organizeImports": "explicit"
+  },
+  "problems.showCurrentInStatus": true,
+
+  // Git integration
+  "git.autofetch": true,
+  "git.confirmSync": false,
+  "files.watcherExclude": {
+    "**/node_modules/**": true,
+    "**/.next/**": true,
+    "**/dist/**": true
+  }
+}

@@ -1,0 +1,37 @@
+---
+description: Swagger is the clients' API reference - every change to what the API accepts or returns updates it in the same commit
+alwaysApply: true
+---
+
+# Swagger documentation (mandatory with every API change)
+
+The frontend and the dashboard are written against the Swagger document, not against this code. A change the document does not show does not exist for them, and a document that shows something the code does not do is a bug.
+
+## When
+
+Every change to what a route accepts or returns:
+
+- a route added, removed, renamed or moved;
+- a path, query or body parameter, or a DTO field, that is added, removed, renamed or retyped, becomes optional or required, or gets a new validation, default, limit or enum value;
+- a response field, the list meta, or the response envelope;
+- a status code or error code the route can return;
+- who may call the route (`@Roles`, permissions, public or authenticated), pagination, sorting or filtering options.
+
+A refactor that changes none of these needs no Swagger change; say so in the report.
+
+## What to update, in the same commit as the code
+
+1. **The operation.** The handler has `@ApiEndpoint(...)` from the module's `*.swagger.config.ts` (usually `use-case/config/`). `summary` and `description` say what the route does, who may call it, and any side effect (a notification sent, a balance changed, an idempotency key required). An `*Operation()` decorator that returns the descriptor unchanged documents nothing: when you touch such a route, give it a real `@ApiEndpoint`.
+2. **Parameters and queries.** Each one is listed with type, `required`, default, minimum and maximum, enum and an example.
+3. **Request body.** `bodyType` is the real `*RequestDto`. Each field has `@ApiProperty` or `@ApiPropertyOptional` with a description (language per `roles-language-messages.mdc`), an example, and the enum, `nullable`, `format` (`uuid`, `date-time`) and limits that match its class-validator decorators.
+4. **Responses.** The success schema comes from `ResponseSchemaUtil` with the real `*ResponseDto`, the flat shape the mapper returns. Every error status the route can return is listed with its error code. A field that can be `null` is `nullable: true`; a field that can be missing is optional.
+5. **Old shapes during a contract change.** A field or route kept for one more release is marked `deprecated: true`, and its description names the replacement (see the `api-contract-change` procedure in the workspace root).
+6. **Examples** look like real mapper output, never real personal data.
+
+## How to check
+
+- Read the request DTO, the response DTO, the mapper and the swagger config side by side. Every field the mapper returns is documented with the same name, type and nullability, and nothing documented is missing from the mapper.
+- Run `npx jest --runInBand --runTestsByPath src/base/swagger/presentation/decorator/api-operation-coverage.spec.ts` (every visible route has a summary and a description), plus the module's own contract spec if it is listed in the `test:swagger-contract` script.
+- In the task report, write "Swagger updated:" with the routes, or the reason no Swagger change was needed. An API change without it is not done.
+
+Socket events are not in Swagger. Name a changed event payload in the commit body and in the report, so the clients can follow it.

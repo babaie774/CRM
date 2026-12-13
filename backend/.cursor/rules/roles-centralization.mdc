@@ -1,0 +1,341 @@
+---
+description: Centralization red line: forbidden duplication patterns with examples (including 6.1 nested constants), centralization points and checklist, anti-patterns, severity
+alwaysApply: true
+paths:
+  - "src/**/util/**"
+  - "src/**/domain/constant/**"
+  - "src/base/resilience/**"
+---
+
+# Centralization Red Line
+
+Split out of `project-roles.mdc`; corrected against the code on 2026-12-03. The index is in
+`project-roles.mdc`; the always-loaded core rules are in `.cursorrules`.
+
+# 🔴 RED LINE: CENTRALIZATION IS NON-NEGOTIABLE
+
+> **This is the HIGHEST PRIORITY rule. Violation of centralization principles is an absolute RED LINE.**
+
+## ⛔ ABSOLUTE RED LINE - ZERO TOLERANCE
+
+**CENTRALIZATION is NOT optional. It is the foundational principle of this codebase.**
+
+Before writing ANY code, ask yourself:
+
+> "Does a centralized solution already exist in meaningful modules (cache/, http-client/, response/, repository/, etc.)?"
+
+If YES → **USE IT**. No exceptions.
+If NO → write it where it is used. Move it to the appropriate meaningful module (cache/, http-client/, response/, repository/, etc., NOT a single common/ module) when a second caller needs it.
+
+---
+
+## 🚨 VIOLATIONS TO FIX BEFORE FINISHING
+
+### 1. Duplicated Logic (FORBIDDEN)
+
+```typescript
+// ❌ ABSOLUTE RED LINE - Duplicated validation in multiple services
+// UserService.ts
+if (!phone.match(/^09\d{9}$/)) throw new BadRequestException('Invalid phone');
+
+// OrderService.ts
+if (!phone.match(/^09\d{9}$/)) throw new BadRequestException('Invalid phone');
+
+// ✅ CORRECT - Centralized validation
+import { ValidationService } from '@modules/validation/use-case/service';
+this.validationService.validatePhone(phone);
+```
+
+### 2. Scattered Utility Functions (FORBIDDEN)
+
+```typescript
+// ❌ ABSOLUTE RED LINE - Same helper in different modules
+// src/users/utils/format-date.ts
+// src/orders/utils/format-date.ts
+// src/modules/contact/helpers/date-formatter.ts
+
+// ✅ CORRECT - Single source of truth in meaningful module
+// src/utils/date.util.ts (or in appropriate meaningful module)
+export class DateUtil {
+  static format(date: Date, format: string): string { ... }
+}
+```
+
+### 3. Multiple Cache Implementations (FORBIDDEN)
+
+```typescript
+// ❌ ABSOLUTE RED LINE - Custom cache logic in services
+async getUser(id: string) {
+  const cached = await this.redis.get(`user:${id}`);
+  if (cached) return JSON.parse(cached);
+  const user = await this.repo.findById(id);
+  await this.redis.set(`user:${id}`, JSON.stringify(user), 'EX', 300);
+  return user;
+}
+
+// ✅ CORRECT - Use centralized EntityRetrievalService
+return this.entityRetrievalService.getEntityWithCache({
+  cacheKey: this.entityRetrievalService.buildEntityCacheKey('user', id),
+  repository: this.userRepository,
+  where: { id },
+  cacheTTL: 300,
+});
+```
+
+### 4. Repeated Error Handling Patterns (FORBIDDEN)
+
+```typescript
+// ❌ ABSOLUTE RED LINE - Same try-catch pattern everywhere
+try {
+  await this.someOperation();
+} catch (error) {
+  this.logger.error('Operation failed', { error: error.message });
+  throw new InternalServerErrorException('Operation failed');
+}
+
+// ✅ CORRECT - Use centralized error handling
+// Create/use a centralized ErrorHandlerService or decorator
+```
+
+### 5. Duplicated Response Formatting (FORBIDDEN)
+
+```typescript
+// ❌ ABSOLUTE RED LINE - Manual response creation
+return {
+  success: true,
+  data: userData,
+  logId: uuid(),
+  message: 'Success',
+};
+
+// ✅ CORRECT - Use Response Factories
+return AuthResponseFactory.createAuthSuccessResponse(userData, tokens, message);
+return GetResponseFactory.createGetResponse(data, message);
+return MutationResponseFactory.createCreateResponse(message);
+```
+
+### 6. Scattered Constants (FORBIDDEN)
+
+```typescript
+// ❌ ABSOLUTE RED LINE - Magic numbers/strings in code
+const MAX_RETRIES = 3;
+const CACHE_TTL = 300;
+const ERROR_MESSAGE = 'User not found';
+
+// ✅ CORRECT - Centralized constants in meaningful modules
+import { REDIS_CONSTANTS } from '@modules/cache/infra/config';
+import { MESSAGES } from '@modules/core/domain/constant/common-messages.constant';
+```
+
+- Reusable values must be read from constant files to preserve system-wide consistency.
+- One semantic value must have one canonical constant key across modules/layers.
+- Reuse existing constant keys before adding new ones.
+
+### 6.1 Nested Constant Objects (FORBIDDEN)
+
+```typescript
+// ❌ ABSOLUTE RED LINE - Nested constants
+export const PACKAGE_CONSTANTS = {
+  QUEUE: {
+    MONTHLY_FREE: 'monthly-free-package',
+  },
+  EVENT_TYPES: {
+    MONTHLY_FREE_REQUESTED: 'package.monthly-free.requested',
+  },
+} as const;
+
+// ✅ CORRECT - Flat constants
+export const PACKAGE_CONSTANTS = {
+  QUEUE_MONTHLY_FREE: 'monthly-free-package',
+  EVENT_TYPE_MONTHLY_FREE_REQUESTED: 'package.monthly-free.requested',
+} as const;
+```
+
+- Constant files must stay flat.
+- Do not group constants with nested objects like `QUEUE`, `EVENT_TYPES`, `ERROR_CODES`.
+- Group by naming prefix instead (for example: `QUEUE_*`, `EVENT_TYPE_*`, `ERROR_CODE_*`).
+
+### 7. Multiple HTTP Client Configurations (FORBIDDEN)
+
+```typescript
+// ❌ ABSOLUTE RED LINE - Custom axios instances per service
+const axios = axios.create({ timeout: 5000, ... });
+
+// ✅ CORRECT - Use centralized HTTP client
+import { HttpClientWithCircuitBreakerService } from '@modules/resilience/use-case/service';
+```
+
+---
+
+## ✅ MANDATORY CENTRALIZATION POINTS
+
+### Before Writing ANY Code, Check These Locations:
+
+| Need                     | Use This Module                                                                     |
+| ------------------------ | ----------------------------------------------------------------------------------- |
+| **Entity Retrieval**     | `core/` or `repository/` module (EntityRetrievalService)                            |
+| **Caching**              | `cache/` module (CacheService, CacheInvalidationService)                            |
+| **HTTP Calls**           | `http-client/` module (HttpClientWithCircuitBreakerService)                         |
+| **Response Creation**    | `response/` module (`*ResponseFactory`)                                             |
+| **Error Messages**       | `i18n/` or `messages/` module (MESSAGES)                                            |
+| **Date/Time Operations** | `utils/` or appropriate meaningful module (DateUtil)                                |
+| **UUID Generation**      | `utils/` or appropriate meaningful module (UuidUtil)                                |
+| **Logging**              | `LoggerUtil` (`src/base/log`) with structured context                               |
+| **Configuration**        | `EnvironmentReaderService` (`src/base/core`)                                        |
+| **Base Repository**      | `repository/` or `core/` module (BaseRepository<T>)                                 |
+| **Base Mapper**          | `repository/` or `core/` module (BaseMapper, IdentityMapper)                        |
+| **Pagination**           | `query/` or appropriate module (CursorPaginationRequestDto, CursorPaginationResponseDto) |
+| **Cache Invalidation**   | `cache/` module (emit `cache.invalidate` events, NEVER direct delete)               |
+
+---
+
+## 🔍 CENTRALIZATION CHECKLIST (MANDATORY Before Every Change)
+
+### Step 1: Discovery Phase
+
+- [ ] Search meaningful modules (cache/, http-client/, response/, repository/, core/, etc.) for existing solutions
+- [ ] Check imports in similar code to see which meaningful module they use
+- [ ] Check if a base class exists (`Base*`, `Abstract*`) in repository/ or core/ module
+- [ ] Look for existing factories, utilities, or services in appropriate meaningful modules
+- [ ] Verify constants in `*constant*.ts` files are flat (no nested object structure)
+
+### Step 2: Decision Phase
+
+- [ ] If centralized solution EXISTS → **USE IT** (from meaningful module)
+- [ ] If centralized solution PARTIALLY exists → **EXTEND IT** (in same meaningful module)
+- [ ] If no centralized solution → **CREATE IT in appropriate meaningful module** (cache/, http-client/, response/, etc.)
+
+### Step 3: Implementation Phase
+
+- [ ] New cache utilities go in `cache/` module
+- [ ] New HTTP utilities go in `http-client/` module
+- [ ] New response utilities go in `response/` module
+- [ ] New repository utilities go in `repository/` or `core/` module
+- [ ] New base classes go in `repository/` or `core/` module
+- [ ] Export from `index.ts` for clean imports (subdirectory index.ts files)
+
+### Step 4: Verification Phase
+
+- [ ] No duplicate logic exists elsewhere
+- [ ] Other modules can reuse this solution
+- [ ] Properly exported and documented
+
+---
+
+## 🚫 ANTI-PATTERNS (WILL BE REJECTED)
+
+### Pattern 1: "I'll Just Add It Here Quickly"
+
+```typescript
+// ❌ REJECTED - Creating module-specific utility
+// src/users/utils/string-helper.ts
+export function capitalize(str: string) { ... }
+
+// ✅ CORRECT - Add to appropriate meaningful module
+// src/utils/string.util.ts (or in appropriate meaningful module)
+export class StringUtil {
+  static capitalize(str: string) { ... }
+}
+```
+
+### Pattern 2: "This Module Is Special"
+
+```typescript
+// ❌ REJECTED - Module-specific cache implementation
+// "Our module needs special caching"
+
+// ✅ CORRECT - Extend centralized caching
+// Add new method to CacheService or create typed cache helper
+```
+
+### Pattern 3: "It's Just a Small Helper"
+
+```typescript
+// ❌ REJECTED - Small helpers scattered everywhere
+// Even "small" helpers MUST be centralized
+
+// ✅ CORRECT - All helpers in appropriate meaningful modules (utils/, cache/, http-client/, etc.)
+```
+
+### Pattern 4: "Copy-Paste Is Faster"
+
+```typescript
+// ❌ ABSOLUTE RED LINE - Copy-pasting code between modules
+// This is the WORST violation of centralization
+
+// ✅ CORRECT - Extract to common, import everywhere
+```
+
+---
+
+## 📋 WHEN CREATING NEW FUNCTIONALITY
+
+### Ask These Questions:
+
+1. **"Will this logic be needed elsewhere?"**
+   - If it already has a second caller → Create in appropriate meaningful module (cache/, http-client/, response/, etc.)
+   - If MAYBE or NO → Keep it local, next to its only caller. Centralize when the second caller appears (`.cursorrules` 4: simple before abstract)
+
+2. **"Does a similar pattern exist?"**
+   - If YES → Extend or compose with existing (in same meaningful module)
+   - If NO → Write the simplest local version
+
+3. **"Can I generalize this?"**
+   - Only generalize for callers that exist today. Do not add parameters, generics or options for a future use
+
+---
+
+## 🎯 RESPONSE TEMPLATE FOR CENTRALIZATION
+
+When suggesting code changes, ALWAYS include:
+
+```markdown
+## Centralization Check ✓
+
+- [x] Checked meaningful modules (cache/, http-client/, response/, repository/, etc.) for existing solutions
+- [x] Using centralized: [EntityRetrievalService / CacheService / ResponseFactory / etc.]
+- [x] No duplicate logic introduced
+- [x] New utility added to appropriate meaningful module (cache/, http-client/, response/, etc.) (if applicable)
+- [x] All imports use index.ts files from subdirectories
+```
+
+---
+
+## ⚠️ ENFORCEMENT
+
+### Severity Levels:
+
+| Violation                   | Severity    | Action                |
+| --------------------------- | ----------- | --------------------- |
+| Duplicated business logic   | 🔴 CRITICAL | Immediate rejection   |
+| Scattered utilities         | 🔴 CRITICAL | Immediate rejection   |
+| Custom cache implementation | 🔴 CRITICAL | Immediate rejection   |
+| Manual response creation    | 🟠 HIGH     | Must fix before merge |
+| Module-specific constants   | 🟠 HIGH     | Must fix before merge |
+| Not using base classes      | 🟡 MEDIUM   | Should fix            |
+
+### Zero-Tolerance Items:
+
+- ❌ Copy-pasted code between modules
+- ❌ Multiple implementations of same logic
+- ❌ Custom utility functions that exist in common
+- ❌ Direct cache operations bypassing centralized services
+- ❌ Manual response object creation
+- ❌ Nested constant objects in constant files
+- ❌ Unbounded/unindexed critical query paths
+- ❌ Any secret or PII leakage in logs/errors/responses
+- ❌ Re-defining shared values as inline literals across different modules
+- ❌ Long transactions with external I/O
+- ❌ Missing production pool/slow-query-log/restore-drill readiness for critical releases
+
+---
+
+## 💡 REMEMBER
+
+> **"If two places need the same logic, it lives in one place."**
+
+> **"If you're copying code, you're doing it wrong."**
+
+> **"The best code is the code you don't write - use what exists."**
+
+Centralization is priority 4 in `.cursorrules` 2, after correctness, minimal-first delivery and architecture boundaries. It removes duplication that exists; it is not a reason to build an abstraction for one caller.

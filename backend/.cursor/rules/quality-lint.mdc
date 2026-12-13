@@ -1,0 +1,126 @@
+---
+description: Size and complexity limits, split by responsibility, lint and formatting policy (.cursorrules sections 9-10)
+alwaysApply: true
+---
+
+# Quality Profile and Lint Policy
+
+Moved without changes from `.cursorrules` (section numbers are kept, so a
+reference such as ".cursorrules 9, 9.1 or 10" in ESLint messages points here).
+The index and the always-loaded core are in `.cursorrules`.
+
+## 9) Quality Profile (Strict-by-Default)
+
+Mandatory targets for changed code:
+- Method length: <= 80 lines, blank and comment lines not counted
+  (target: <= 50)
+- Complexity: <= 15 as ESLint counts it (`?.`, `??`, `||` and default
+  values count as branches; a whole `switch` counts once) (target: <= 10)
+- Enforced by `eslint.config.mjs`; legacy files are frozen in
+  `eslint-size-baseline.mjs`, which may only shrink
+- File length: <= 500 lines, blank and comment lines not counted. A file
+  that grows past this holds more than one responsibility; split it
+- Constructor dependencies: <= 8 per class (target: <= 5). More means the
+  class does too much; split it by responsibility or move a group of
+  collaborators behind one port
+- `any`: forbidden except documented interoperability edge cases
+- Prefer ES6+ JavaScript language features where they improve clarity and stay compatible with the current TypeScript/NestJS stack.
+
+### 9.1 Split by Responsibility, Not by Line Count (Mandatory)
+
+Size limits are a signal to find a second responsibility, not a target to
+reach by cutting code into pieces.
+
+- Split a long class into focused collaborators (a service, a query object,
+  a port) named after what each one does. Never name a class after the cut:
+  no `Part1`, `Part2`, `Service2`, `Helper`, `Manager`, `Misc`, `Common`.
+- Prefer composition. An abstract base class must not extend another
+  `*Base` class: no inheritance chains built to beat a size limit.
+- Helper classes created in a field (`x = new Helper(this.dep)`) count as
+  collaborators toward the constructor dependency limit.
+- A function takes at most 4 parameters (constructors, Nest `useFactory`
+  functions and decorated framework parameters excluded). Pass one options
+  object instead.
+- No import cycles between source files (type-only imports excepted).
+- A port or repository interface has at most 20 methods (data fields are
+  not counted). Split it into focused ports by use case (interface
+  segregation); the full port may `extend` the focused ones.
+  Consumers depend on what they call: inject a focused token when one port
+  covers it, otherwise type the dependency as the intersection of the
+  focused ports it uses (the full token may stay).
+- Numbers with business meaning live in constants. Inline numbers are
+  allowed only for -1, 0, 1, 2, 10, 100, 1000 (and BigInt 0n, 1n), array indexes, defaults,
+  enums and literal types. Constant, config, DTO and migration files are
+  exempt.
+- Duplicated logic is found before review, not during it: `npm run
+  check:duplicates` (jscpd, `.jscpd.json`) fails when duplicated lines in
+  `src` rise above the threshold. The threshold may only go down: lower it
+  after removing clones; never raise it to let new copies in.
+- Tests are part of the commit gate: the pre-commit hook runs the specs
+  related to the staged files in one worker.
+
+Pragmatic exception policy:
+- Temporary exceptions are allowed only when all are true:
+  1) Blocking production fix or high-risk incident response
+  2) No safe low-cost alternative in current scope
+  3) Explicit TODO + follow-up issue link in code
+  4) Explicit note in final summary
+- Exceptions must be localized and removed in nearest follow-up.
+
+---
+
+## 10) Lint and Formatting Policy
+
+- Treat changed-file lint/type violations as must-fix before finalize.
+- Warning-first is acceptable only for unchanged legacy code outside task scope.
+- Project scripts are the source of truth for what CI runs. On the developer
+  machine run only the lightweight verification below, never these whole-repo
+  scripts:
+  - `npm run lint` / `npm run lint:ci`
+  - `npm run typecheck`
+  - `npm run test` / `npm run test:cov` / `npm run test:e2e`
+
+Post-task verification (MANDATORY, every task):
+- Do NOT run `npm run build` or `nest build` — a build is not needed for verification.
+- Use the lightweight verification in `AGENTS.md` (single source of truth):
+  - Lint/format only changed files: `npx eslint --max-warnings=0 <files>`,
+    `npx prettier --check <files>`
+  - `npm run typecheck` once
+  - `npm run architecture:check`, `npm run check:unused`,
+    `npm run check:unused-methods`, `npm run check:unused-port-methods`,
+    one at a time
+  - Tests: only changed/related spec files, `npx jest <files> --maxWorkers=1`
+- One command per step: never chain heavy checks with `&&`, never run them
+  in parallel.
+- Memory budget: every AI assistant must use at most 4 GB of the developer
+  machine in total. Cap each Node command with
+  `NODE_OPTIONS=--max-old-space-size=3072`, run one heavy process at a time,
+  and stop (do not retry bigger) on "heap out of memory" or exit 137. See
+  `AGENTS.md` "Memory budget".
+- Forbidden (they freeze the developer machine): `npm run quality:check`,
+  `npm run lint:ci`, `npm run format:check`, `npm test`, `npx jest` without
+  an explicit spec file list or on a whole module folder, jest without
+  `--maxWorkers=1`, and `git stash` to compare test runs. Ask the developer
+  before any wider run.
+
+Enforcement source of truth:
+- Lint behavior is defined by `eslint.config.mjs`
+- Layer and base/modules import boundaries (`import/no-restricted-paths`)
+  are ESLint errors. Legacy violations are frozen per file and rule in
+  `eslint-suppressions.json`; it may only shrink. Never add entries by hand.
+  After fixing a frozen violation, run
+  `npx eslint --prune-suppressions <changed files>` and commit the file.
+- Formatting behavior is defined by `.prettierrc`
+- If rule text and config differ, config files are the executable source
+
+Current formatting profile (from `.prettierrc`):
+- `singleQuote: true`
+- `semi: true`
+- `trailingComma: es5`
+- `printWidth: 80`
+- `tabWidth: 2`
+- `endOfLine: lf`
+
+Mode behavior with ESLint/Prettier:
+- `PRAGMATIC`: may defer warnings only for untouched legacy areas
+- `STRICT`: warnings in changed files are treated as failures

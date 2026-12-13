@@ -1,0 +1,36 @@
+---
+description: Module independence for microservice readiness: rules and change checklist
+alwaysApply: true
+paths:
+  - "src/modules/**/*.module.ts"
+  - "src/modules/**/use-case/port/**"
+  - "src/modules/**/infra/participant/**"
+---
+
+# Module Independence
+
+Moved without changes from `project-roles.mdc`. The index is in
+`project-roles.mdc`; the always-loaded core rules are in `.cursorrules`.
+
+## 🧩 MODULE INDEPENDENCE FOR MICROSERVICE READINESS (MANDATORY)
+
+### Goal
+
+Design and change modules so each one can be extracted to a separate service with minimal rewrite.
+
+### Mandatory Rules
+
+- Keep modules independent and self-contained around business capability.
+- Communicate between modules through explicit contracts (interfaces, tokens, events), never through internal class coupling.
+- Do not import another module's internal implementation files; use only its public API: `domain/**`, `use-case/dto/**`, `use-case/port/**` (ports the module provides), `presentation/decorator|guard/**`, and its `<name>.module` (.cursorrules 16.4.1, enforced by `local/module-boundaries`).
+- Keep business rules inside the owning module; avoid cross-module business logic duplication.
+- Prefer async integration (events/outbox/queue) for cross-module side effects when possible.
+- Keep module data ownership clear; direct cross-module table access is forbidden unless a defined shared contract exists.
+- New feature design must include extraction readiness: clear boundary, stable contract, and minimal shared state.
+
+### PR/Change Checklist
+
+- [ ] No new direct dependency on another module's infra internals
+- [ ] Cross-module interaction uses contract/event and is testable
+- [ ] Boundary imports go through public exports only
+- [ ] Ownership of data and responsibilities remains explicit

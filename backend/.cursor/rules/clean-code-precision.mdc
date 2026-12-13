@@ -1,0 +1,98 @@
+---
+description: Control flow, naming, null/undefined, async, errors by layer, transactions, time and money, API contract, security precision (.cursorrules sections 17.1-17.11)
+alwaysApply: true
+paths:
+  - "src/**/use-case/service/**"
+  - "src/**/infra/repository/**"
+  - "src/**/infra/adapter/**"
+---
+
+# Clean Code Precision Rules
+
+Moved without changes from `.cursorrules` (section numbers are kept, so a
+reference such as ".cursorrules 17.1 to 17.11" in ESLint messages points here).
+The index and the always-loaded core are in `.cursorrules`.
+
+## 17) Precision Rules for High-Discipline Clean Code
+
+### 17.1 Control Flow and Readability
+
+- Prefer guard clauses and early returns over deep nesting.
+- Maximum nesting depth in changed methods: 4 (target: 3).
+- Avoid boolean flags that switch unrelated behaviors inside one method.
+- Split mixed-branch methods into intention-revealing private methods.
+
+### 17.2 Naming Contracts
+
+- Booleans must start with `is`, `has`, `can`, or `should`.
+- Methods should be verb-first and intention-revealing.
+- Collection variables must be plural; single entities must be singular.
+- Avoid ambiguous names like `data`, `info`, `obj`, `item` unless scoped and obvious.
+- Code identifiers (variables, methods, classes, files, constants) must use plain English vocabulary in A1-B1 range.
+- Prefer simple names over advanced/rare synonyms when meaning is the same.
+- Examples: use `start`, `end`, `check`, `update`, `remove`, `list`; avoid advanced words like `commence`, `terminate`, `ascertain`, `ameliorate`, `expunge`, `enumerate`.
+
+### 17.3 Null, Undefined, and Optionality
+
+- Use `undefined` for optional fields and missing values in TypeScript models.
+- Use `null` only when database/external contract explicitly requires null semantics.
+- Normalize null/undefined boundaries in adapter layer before use-case/domain logic.
+
+### 17.4 Async and Promise Hygiene
+
+- No floating promises in changed code paths.
+- `async` functions must contain `await` or return a typed promise intentionally.
+- Use `Promise.all` for independent concurrent operations.
+- Never swallow errors; catch blocks must rethrow mapped exceptions or return explicit failure results.
+
+### 17.5 Magic Values and Immutability
+
+- New literals with business meaning must be centralized as constants.
+- Prefer `readonly` properties for immutable state.
+- Do not mutate method input parameters.
+- Prefer pure helpers for deterministic transformations.
+
+### 17.6 Error Handling by Layer
+
+- `domain`, `use-case` and `infra` throw `AppException` (an `ErrorCode` and a
+  message constant) and never Nest `HttpException` types such as
+  `NotFoundException`. The HTTP status comes from the error code mapping.
+- `use-case`: translate infra errors into application/domain-safe errors.
+- `presentation`: map errors to transport-safe responses (global exception
+  filter); only presentation may use Nest HTTP exception types.
+- Never leak stack traces, SQL fragments, tokens, or secret material in user-facing errors.
+
+### 17.7 Domain Modeling Precision
+
+- Value Objects must be immutable and validate invariants at creation.
+- Entity constructors/factories must enforce invariant validity.
+- Aggregate roots own state transitions and consistency boundaries.
+- Domain events represent domain facts; application events coordinate side effects.
+
+### 17.8 Transaction, Idempotency, and Outbox
+
+- Transaction boundaries belong to use-case/application-service orchestration.
+- State mutation plus event publication must be atomic through outbox pattern when required.
+- Mutating endpoints/jobs must document idempotency behavior explicitly.
+- Retries must be safe under idempotency rules.
+
+### 17.9 Time and Money Safety
+
+- Persist and compare time in UTC by default; convert only at IO boundaries.
+- Financial values must avoid floating-point arithmetic for persisted/critical amounts.
+- Use decimal-safe utilities/types for money and rates.
+- Rounding mode must be explicit in financial calculations.
+
+### 17.10 API Contract Discipline
+
+- Keep response envelopes consistent through response factories.
+- Pagination contracts must be explicit and bounded (`limit <= 50` unless approved exception).
+- HTTP status codes must reflect operation semantics accurately.
+- Backward-incompatible API shape changes require versioning strategy.
+
+### 17.11 Security Precision Rules
+
+- Validate and sanitize all external input at boundary DTO level.
+- Apply SSRF-safe URL validation before outbound HTTP calls.
+- Mask PII/secrets in logs by default.
+- Enforce least-privilege for admin/support routes and sensitive operations.

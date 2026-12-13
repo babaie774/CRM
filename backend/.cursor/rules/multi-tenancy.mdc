@@ -1,0 +1,82 @@
+---
+description: Multi-tenancy and packages - tenant isolation of data, cache and jobs; core and add-on package boundaries
+alwaysApply: true
+paths:
+  - "src/**/domain/entity/**"
+  - "src/**/infra/repository/**"
+  - "src/**/*.module.ts"
+  - "migrations/**"
+---
+
+# Multi-tenancy and packages (CRM)
+
+This file is new in the CRM; it has no Talazo source. The CRM serves many
+businesses (tenants) from one deployment, and each tenant buys a set of
+packages: the core CRM and zero or more add-ons. The product scope is
+`docs/architecture.md` in the workspace root.
+
+## Tenant model
+
+- One PostgreSQL database and one shared schema. Every tenant-owned table has
+  a `tenant_id uuid NOT NULL` column with a foreign key to the tenant table.
+- Every index on a tenant-owned table that serves a list, filter or lookup
+  starts with `tenant_id`. Every unique constraint on business data includes
+  `tenant_id` (two tenants may have the same phone number or invoice number).
+- Platform tables (tenants, plans, subscriptions, platform staff, the global
+  audit log) have no `tenant_id` and are owned by `src/base` or a platform
+  module, never by a business module.
+
+## Where the tenant comes from
+
+- The tenant id of a request comes from the authenticated session on the
+  server (the token of the logged-in user). Never from the request body, a
+  query parameter, a path segment or a header the client chooses.
+- It is read through one request-context service in `src/base` (built on
+  `nestjs-cls` when it is added). Business code does not parse tokens or
+  headers to find it.
+- Platform staff routes (`/support`, `/admin`, section 6.1) are the only place
+  that may act on another tenant, with the target tenant as an explicit
+  parameter and an audit log entry.
+
+## Isolation in every layer
+
+- **Repositories:** every read and write on a tenant-owned entity filters by
+  the tenant id from the context. A repository method that can read tenant
+  data without a tenant id is a security bug (hard fail, `.cursorrules` 12).
+- **Cache:** every cache key for tenant data includes the tenant id.
+  Invalidation is per tenant.
+- **Queues and cron:** every job payload carries `tenantId`, and the handler
+  sets the context from it before calling a use case. A cron that works on all
+  tenants loops over tenants and runs each one in its own context.
+- **Files:** stored object keys start with the tenant id. A download checks the
+  tenant before it signs a URL.
+- **Logs and errors:** include the tenant id as context; never another
+  tenant's data.
+- **Tests:** a change to a repository, cache key or job of tenant-owned data
+  has a spec that shows tenant A cannot read or change tenant B's rows.
+
+## Packages
+
+| Package                                              | Business modules                                                                                  |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `core` (CRM استاندارد)                               | contacts, leads intake, tasks, calls, products and orders, invoices, forms, users and access, reports |
+| `marketing` (افزونه بازاریابی)                       | lead scoring, sales pipeline, campaigns, automation, advanced call center, marketing reports        |
+| `education` (افزونه آموزش و مشاوره تحصیلی)           | student files, counselling, tickets, parent portal                                                |
+| `clinic` (افزونه مطب و کلینیک)                       | patient files, appointments, reception queue                                                      |
+
+The list in `docs/architecture.md` is the source of truth; keep this table in
+step with it.
+
+- Every business module belongs to exactly one package. The package is a
+  constant in the module's `domain/constant` and is listed in
+  `docs/architecture.md`.
+- A `core` module never imports an add-on module, not even its public API.
+  Add-ons depend on core through core's ports and events; core never knows
+  which add-ons exist.
+- An add-on never reads or writes another add-on's tables. Shared needs move
+  to core first.
+- Every route of an add-on module is guarded by the tenant's enabled
+  packages (a package guard in `src/base`, built with the first add-on). A
+  hidden menu item in the panel is not protection.
+- Removing an add-on module from `app.module.ts` must not break the build or
+  startup of core (same rule as `src/base` versus `src/modules`, 3.2.1).

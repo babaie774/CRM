@@ -1,0 +1,62 @@
+# Compiled output
+/dist
+/node_modules
+
+# Logs
+logs
+*.log
+npm-debug.log*
+pnpm-debug.log
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+
+# OS
+.DS_Store
+
+
+# IDEs and editors
+/.idea
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# Uploads directory
+/uploads/*
+!/uploads/.gitkeep
+
+# Archives
+/archives/
+
+# Redis dump file
+*.rdb
+
+# TypeORM config
+ormconfig.json
+
+# Temporary files
+tmp/
+
+# Build cache
+.eslintcache
+.prettier-cache
+
+# RSA keys
+keys/
+*.key
+
+# Environment (only the example is tracked)
+.env
+.env.*
+!.env.example
+
+# Coverage
+/coverage

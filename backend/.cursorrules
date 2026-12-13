@@ -1,0 +1,346 @@
+# NestJS Clean Architecture Rules (AI-Optimized)
+
+Version: 5.4-crm (Pragmatic + Strong)
+Last Updated: 2026-12-13
+Scope: The CRM backend (`backend/` in the CRM repository)
+
+Origin: these rules were taken from the Talazo backend, where they were
+proven in production, and adapted to the CRM. Talazo-only parts (wallet,
+marketplace roles, media and tag shapes) were replaced; tenancy and packages
+were added (`multi-tenancy.mdc`).
+
+Building blocks named in these rules (`LoggerUtil`, `EntityRetrievalService`,
+`CacheService`, `EnvironmentReaderService`, the response factories, the
+resilient HTTP client) are the Talazo names. In the CRM a block exists only
+when it is in `src/base`. When a task needs one that is missing, build it in
+`src/base` under that name, once, and do not write a local substitute.
+
+---
+
+## How this file is organized
+
+This file is the **always-loaded core**. The rest of the rules were moved,
+without changes, to topic files in `.cursor/rules/`. Section numbers did not
+change: "`.cursorrules 17.4`" in an ESLint message or a review means section
+17.4, wherever it now lives.
+
+Cursor loads every topic file by itself (`alwaysApply: true`). Claude Code
+loads a topic file with a `paths:` list by itself when a matching file is read
+or edited (`.claude/rules/`). The files without one (`quality-lint`,
+`enforcement-map`, `roles-workflow-checklists`, `roles-compliance-checklist`,
+`project-roles`) and every file for other assistants (Codex, …) **must be read
+by hand before editing** when the task matches, once per task:
+
+| Read this file | Sections | When the task touches |
+|---|---|---|
+| `.cursor/rules/api-cache-response.mdc` | 6, 7 | controllers, DTOs, mappers, routes, `@Roles`, caching, response factories |
+| `.cursor/rules/flat-response-shape.mdc` | — | any response DTO or payload shape |
+| `.cursor/rules/quality-lint.mdc` | 9, 10 | a size / complexity / parameter / dependency limit, splitting a class or port, lint or format failures |
+| `.cursor/rules/clean-architecture.mdc` | 16 | a new class or module, imports across layers or modules, domain entities, ports, tests to add |
+| `.cursor/rules/clean-code-precision.mdc` | 17.1–17.11 | naming, async code, error handling, transactions, time or money, pagination |
+| `.cursor/rules/enforcement-map.mdc` | 17.12 | an ESLint rule or check failed and you need the rule behind it |
+| `.cursor/rules/database-security.mdc` | 18 | entities, repositories, queries, migrations, indexes, auth, secrets, crypto, list/filter endpoints |
+| `.cursor/rules/scale-runtime.mdc` | 19 | process roles, queues, cron, health checks, shutdown, Socket.IO, pooling, tracing, metrics |
+| `.cursor/rules/roles-workflow-checklists.mdc` | — | writing code for a feature, a refactor or a non-trivial fix (pre-code checklist and workflow) |
+| `.cursor/rules/roles-centralization.mdc` | — | adding a helper, util, constant, cache, HTTP call, error handling or response formatting |
+| `.cursor/rules/roles-key-rules-reference.mdc` | — | DTO names, mappers, admin/support routes, logging, configuration, environment config (code examples) |
+| `.cursor/rules/roles-language-messages.mdc` | — | user-facing text, error messages, `@ApiProperty` descriptions, comments |
+| `.cursor/rules/roles-module-independence.mdc` | — | one business module importing or calling another |
+| `.cursor/rules/roles-compliance-checklist.mdc` | — | final self-review of a change, area by area |
+| `.cursor/rules/project-roles.mdc` | — | index of the `roles-*` files and the two-file governance contract |
+| `.cursor/rules/multi-tenancy.mdc` | — | tenant-owned entities, repositories, cache keys, jobs, files; which package a module belongs to; core vs add-on imports |
+| `.cursor/rules/swagger-docs.mdc` | — | any change to what a route accepts or returns: the Swagger document is updated in the same commit (always loaded) |
+| `.cursor/rules/git-commits.mdc` | — | writing a commit message (always loaded) |
+
+If a task touches an area and you have not read its file in this session,
+read it first. A question that changes no code does not need them.
+
+### Limits you need on every edit (summary; the topic files are authoritative)
+
+- Method <= 80 lines, complexity <= 15, nesting <= 4, file <= 500 lines,
+  constructor dependencies <= 8, function parameters <= 4, port <= 20
+  methods (9, 9.1, 17.1).
+- No `any`, no magic numbers, no nested constants, no import cycles, no
+  `console`, no `process.env` outside config (9, 9.1, 12, 18.6, 19.2).
+- Booleans start with `is` / `has` / `can` / `should`; plain A1-B1 English
+  names; no class named `Helper`, `Manager`, `Part1`, `Service2` (9.1, 17.2).
+- `domain`, `use-case` and `infra` throw `AppException`, never Nest HTTP
+  exceptions (17.6).
+- Responses go through response factories with a flat `data` payload
+  (7, `flat-response-shape.mdc`). Pagination `limit <= 50` (17.10, 18.2).
+- No floating promises; `async` needs `await` or a declared `Promise<T>`
+  return type (17.4).
+- A migration that drops a column or table ships one release after the code
+  change; no N+1 queries; no external I/O inside a DB transaction (18.4, 19.1).
+- Tenant-owned data: every query, cache key and job is scoped by the tenant
+  id from the server-side request context, never from client input. A core
+  module never imports an add-on module (`multi-tenancy.mdc`).
+- Verification commands and forbidden heavy commands: `AGENTS.md`.
+
+---
+
+## 0) Intent
+
+This rule file balances two goals:
+- Keep codebase clean and consistent (Uncle Bob style)
+- Keep delivery speed practical (real-world team velocity)
+- Keep code extremely minimal and easy to read
+- Keep code easy to debug under production pressure
+
+Use fewer, stronger rules. Avoid duplicated policy text.
+
+---
+
+## 1) Operating Modes
+
+Use one mode per task.
+
+`PRAGMATIC` (default):
+- For MVP, bugfixes, routine features
+- Prefer speed with guardrails
+- Most style/maintainability rules are warning-level
+
+`STRICT`:
+- For critical security/payment/auth/data-integrity flows
+- For refactors with high blast radius
+- Harder enforcement and stricter validation
+
+If not specified, use `PRAGMATIC`.
+
+---
+
+## 2) Priority Order
+
+1. Correctness and security
+2. Minimal-first delivery
+3. Architecture boundaries
+4. Centralization and reuse
+5. Technology compatibility with `package.json`
+6. Readability and maintainability
+
+When rules conflict, follow higher priority.
+
+---
+
+## 3) Red Lines (Non-Negotiable)
+
+### 3.1 Repository Separation
+
+Forbidden in use-case layer:
+- `@InjectRepository(...)`
+- `Repository<T>` direct dependency
+- `createQueryBuilder`, `DataSource`, `EntityManager` (except explicit transaction service)
+
+Required:
+- Repository interfaces in `domain/interface`
+- Implementations in `infra/repository`
+- Services inject repository interfaces via DI tokens
+
+### 3.2 Architecture Direction
+
+- `domain` must not import from `use-case`/`infra`/`presentation`
+- `use-case` must not import from `infra`/`presentation`
+- `presentation` may import `use-case` and `domain`, never `infra`
+- `infra` can depend on `use-case` and `domain`
+
+### 3.2.1 Base vs Modules Boundary (Mandatory)
+
+- `src/base` is for business-independent modules/files only (platform, shared foundation, cross-cutting concerns).
+- `src/modules` is for business-dependent features and domain-specific flows.
+- Project bootstrap and core runtime must not require `src/modules` to exist; removing business modules must not break project creation/startup flow.
+- `src/base` must not depend on `src/modules` (no direct imports, no runtime coupling, no reverse dependency).
+- `src/modules` may depend on `src/base` through public exports and stable contracts.
+
+### 3.3 Message Language Safety
+
+- Code/comments: English only
+- User-facing Persian/Farsi only from message constant files
+- No inline Persian text in business code
+- Persian/Farsi is forbidden everywhere in source code, including comments, JSDoc, identifiers, decorators, and error strings.
+- Allowed Persian/Farsi locations are limited to:
+  - Dedicated message files (`*_MESSAGES`, `*_I18N`, and approved validation/common message constant files)
+  - JSON and data files (non-source content such as fixtures, seed data, static content payloads)
+
+### 3.4 Security No-Regression
+
+- No secret exposure in logs/responses
+- No weakening of auth/rate-limit/idempotency in sensitive flows
+
+### 3.5 Tenant Isolation
+
+- One tenant never reads, changes or infers another tenant's data.
+- The tenant id comes from the authenticated session on the server only.
+- Details and the package boundaries: `.cursor/rules/multi-tenancy.mdc`.
+
+---
+
+## 4) Minimal-First Delivery (Context-Based Limits)
+
+Decision order:
+1. No-code first
+2. Reuse before create
+3. Edit before add
+4. Simple before abstract
+5. Single-purpose scope
+
+Guideline limits (not absolute):
+- Typical simple task: 1-5 files
+- New files: 0-2
+- Avoid full-module rewrites unless explicitly requested
+
+If scope must grow for correctness/security, grow deliberately and explain why.
+
+---
+
+## 5) Centralization Rules (Single Source)
+
+Before writing new logic, check existing centralized modules first:
+- Retrieval: `core/` or `repository/`
+- Caching/invalidation: `cache/`
+- HTTP external calls: `http-client/`
+- Response creation: `response/`
+- Messages/constants: domain constant files
+
+Do not duplicate shared logic across modules.
+
+### 5.1 Constant Source-of-Truth Rule (Mandatory)
+
+- Any reusable business value must be read from centralized constant files, not inline literals.
+- If one value is used in multiple layers/modules, it must have one canonical key in a constants file.
+- Reuse existing constant keys first; add new keys only when no suitable key exists.
+- Keep constant ownership in meaningful modules (for example: `domain/constant`, `infra/config`), then import from there.
+- Avoid redefining the same semantic value with different names in different modules.
+
+---
+
+Sections 6 and 7 (API, mapping, admin/support routes, caching, responses):
+`.cursor/rules/api-cache-response.mdc`.
+
+---
+
+## 8) Tech Contracts from `package.json`
+
+Implementations must remain compatible with current stack:
+- NestJS v11 + Fastify
+- TypeORM + PostgreSQL
+- Redis + Bull
+- Axios via centralized resilient client
+- OpenTelemetry + Sentry
+- AWS S3 SDK
+- class-validator/class-transformer
+
+The skeleton installs only what it uses (Nest, Fastify, TypeORM, PostgreSQL,
+class-validator, Joi). Redis, Bull, Axios, OpenTelemetry, Sentry and the S3
+SDK are the chosen tools for their jobs: add them, at Talazo's major
+versions, with the first feature that needs them, never an alternative.
+
+Do not introduce competing runtime patterns unless explicitly requested.
+
+Do not add Pino, BullMQ, Nest 12, or a second HTTP client for performance.
+Keep Nest 11, Bull, Nest Logger / `LoggerUtil`, and the centralized Axios
+resilient client unless a dedicated migration project is approved.
+
+Any `package.json` `overrides` entry must record why it exists, which advisory
+or bug required it, and the condition for removing it. Treat overrides as
+temporary patches, not normal architecture.
+
+---
+
+Sections 9 and 10 (quality profile, lint and formatting policy):
+`.cursor/rules/quality-lint.mdc`.
+
+---
+
+## 11) Definition of Done (Operational)
+
+Bugfix:
+- Root cause addressed
+- No new hard regressions
+- Relevant validation/test evidence provided
+
+Feature:
+- End-to-end path complete
+- DTO + mapper + response consistency respected
+- Mutation invalidation done if applicable
+
+Refactor:
+- Behavior preserved
+- Readability/complexity improved
+- No hidden scope creep
+
+---
+
+## 12) Pass/Fail Gates
+
+Hard fail (must fix before finalizing):
+- Typecheck fails
+- Security regression
+- Tenant isolation gap (a query, cache key or job not scoped by tenant)
+- Architecture direction violation
+- Repository separation violation
+- Manual response envelope where factory is required
+- Unresolved lint errors in changed files
+- Missing required tests for changed critical paths
+- New magic numbers/strings without centralized constant
+- New nested constants in constant files
+- New N+1 query patterns in changed code paths
+- Missing index/constraint considerations for new high-volume query paths
+- Sensitive data exposure risk in logs/responses/errors
+- Long-running transactions with external I/O inside transaction scope
+- Missing production-readiness safeguards on critical data paths (pooling, slow-query visibility, restore readiness)
+
+Soft fail (can ship with note):
+- Warning-level lint/style issues
+- Optional low-risk test gap
+- Minor naming/readability inconsistency
+
+---
+
+## 13) Senior-Level Code Standard
+
+Target output quality:
+- Intentional, simple, and production-safe
+- Clear boundaries and dependency direction
+- Predictable error handling and observability
+- Easy to maintain under pressure
+- Minimal and readable by default (avoid unnecessary abstraction)
+- Easy to debug (clear control flow, actionable logs, explicit failures)
+
+Debuggability requirements:
+- Prefer explicit control flow over hidden side effects
+- Use clear error messages with enough safe context for troubleshooting
+- Keep logs short, specific, and searchable
+- Avoid clever patterns that make runtime behavior hard to trace
+
+---
+
+## 14) Rule Override (Controlled)
+
+Rules can be overridden only when at least one of these is true:
+- It improves correctness or security
+- It significantly reduces complexity
+- It avoids a large unnecessary refactor
+
+Override requirements:
+- Must be explicitly stated in the final task summary
+- Must be localized to the smallest possible scope
+- Must not create architecture direction violations
+- Must not weaken security baselines
+
+---
+
+## 15) Quick Execution Checklist
+
+Before finalizing:
+- [ ] Request solved exactly
+- [ ] Mode chosen (`PRAGMATIC`/`STRICT`)
+- [ ] No red-line violation
+- [ ] Reuse checked before creating new logic
+- [ ] DTO/mapper/response consistency kept
+- [ ] Cache invalidation handled for mutations (if applicable)
+- [ ] Typecheck passed
+
+---
+
+Sections 16 to 19 are in the topic files listed in "How this file is
+organized" above.

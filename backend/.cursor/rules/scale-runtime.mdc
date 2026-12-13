@@ -1,0 +1,114 @@
+---
+description: Scale readiness: DB pooling and load, NestJS runtime, health checks, process roles, web failover, observability cost (.cursorrules section 19)
+alwaysApply: true
+paths:
+  - "src/main.ts"
+  - "src/worker.ts"
+  - "src/**/infra/queue/**"
+  - "src/**/infra/processor/**"
+  - "src/**/infra/listener/**"
+  - "src/**/presentation/gateway/**"
+  - "src/base/job/**"
+  - "src/base/observation/**"
+---
+
+# Scale and Runtime Rules
+
+Moved without changes from `.cursorrules` (section numbers are kept, so a
+reference such as ".cursorrules 19.x" in ESLint messages points here).
+The index and the always-loaded core are in `.cursorrules`.
+
+## 19) Scale-Readiness Baseline for Database and NestJS
+
+### 19.1 Database Load and Reliability Rules (Mandatory)
+
+- Every frequent/high-volume query path must have a verified index strategy.
+- N+1 query patterns are forbidden in changed code.
+- Pagination must be cursor-based for large lists; offset pagination is allowed only for small/admin datasets with explicit cap.
+- Contact/lead/deal/search/list endpoints must enforce precise filter whitelist, deterministic sort, and bounded limit.
+- Transactions must be short-lived; external I/O (HTTP, queue publish, file/S3, email/SMS) is forbidden inside active DB transactions.
+- Production PostgreSQL deployments must use connection pooling (for example PgBouncer or equivalent).
+- Size TypeORM `extra.max` so that
+  `pool_per_process × (web + worker + scheduler replicas) ≤ PgBouncer pool ≤ Postgres max_connections`
+  (leave reserve for admin, migrations, and monitoring).
+- Monitor pool wait time separately from query execution time.
+- Slow query logging must be enabled in production with actionable threshold and alert routing.
+- Backup and restore must be tested regularly (not only backup creation); recovery drill evidence must exist.
+- Financial flows must be ledger-based and idempotent with append-only integrity and reconciliation capability.
+
+### 19.2 NestJS Runtime and Throughput Rules (Mandatory)
+
+- Application runtime must be stateless; do not rely on in-container session/file persistence.
+- Redis cache must cover high-read shared data paths (at minimum list/config/pipeline-stage/permission data where applicable).
+- Rate limiting must be explicitly configured for login, OTP, search, and payment-sensitive endpoints.
+- Heavy/slow workloads must run in queues (SMS, notification, report generation, media processing).
+- All external API calls must use explicit timeout budget and retry/circuit-breaker policy via centralized client.
+- `/api/health/live` (liveness) must only prove the process is up. Do not run
+  database, Redis, queue, or other dependency I/O on liveness.
+- `/api/health/ready` (readiness) must probe traffic dependencies (at minimum
+  database and Redis / queue store). Do not send traffic to an unready replica.
+- Graceful shutdown must drain in-flight requests/jobs and close DB/queue connections safely.
+- Error handling must be standardized (global exception mapping + safe error envelopes).
+- Logs must be structured and include `requestId` for request-scoped flows.
+- Socket.IO on multiple instances requires sticky sessions when HTTP long-polling
+  is enabled (Redis adapter does not replace affinity for polling).
+- Production `APP_PROCESS_ROLE` must be `web`, `worker`, or `scheduler`, never `all`.
+
+### 19.3 Golden Rule Before Scale
+
+Before horizontal scale-up, verify this baseline first:
+
+```text
+cache + index + queue + pool + monitoring
+```
+
+Without this baseline, adding more backend instances only amplifies database pressure.
+
+### 19.4 Process Roles (Mandatory)
+
+- `web`: HTTP / WebSocket in normal operation. Do not run Bull processors or
+  cron while dedicated worker and scheduler helpers are healthy.
+- `worker`: queue and CPU/background jobs.
+- `scheduler`: scheduled tasks. Run one active replica, or use a distributed lock.
+  Scheduled jobs must stay idempotent.
+- `all` is for local development only. Production and staging must reject it.
+- API may publish via outbox; workers consume. `@nestjs/event-emitter` is
+  in-process only, not a distributed bus.
+
+#### 19.4.1 Web background failover exception (controlled)
+
+A web process may preload dormant worker and scheduler capability and run that
+work inside the same Node process only while a dedicated helper is absent or
+stalled. This exception exists so user-facing HTTP work can continue when the
+helper processes are down. It does not allow `APP_PROCESS_ROLE=all`.
+
+The exception is valid only when all of these stay true:
+
+- Normal web operation remains HTTP / WebSocket only.
+- Fallback starts only after Redis heartbeat and progress checks show the
+  dedicated helper is missing or stalled past a grace period.
+- One renewable Redis lease selects one web replica per failed role.
+- Fallback concurrency stays bounded and pauses when the web event loop or
+  heap is under pressure.
+- Queue handlers and scheduled tasks are idempotent, claim-owned, and fenced.
+- Helper recovery drains in-flight fallback work and releases the lease.
+- Redis or lease loss fails closed and leaves web serving HTTP only.
+
+#### 19.4.2 Web socket fan-out queues (controlled exception)
+
+A Bull queue may be consumed on every web replica only when its jobs end in
+a socket emit to clients held by web replicas (for example a fan-out of
+operator notifications). Such a queue must stay small (socket hand-off plus
+row state), bounded by its `@Process` concurrency, and paused before the
+shutdown drain. Each one is named here when it is added; there is none yet.
+Heavy work goes to the worker.
+
+### 19.5 Observability Cost Controls (Mandatory)
+
+- OpenTelemetry and Sentry tracing/profiling must use explicit sample rates.
+  Do not leave production traces at 100% unless debugging a time-boxed incident.
+- Configure the existing OTel SDK and Sentry init. Do not add a second tracer.
+- Prometheus labels must stay bounded. Use route templates (`/users/:id`), never
+  raw URLs, user ids, emails, or other unbounded values.
+- Keep request CLS/context small (`requestId`, `userId`, `tenantId`, `traceId`).
+  Do not store request bodies, ORM entities, or large permission graphs.

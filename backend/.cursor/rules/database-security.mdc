@@ -1,0 +1,135 @@
+---
+description: Database modeling, query performance, transactions, migration safety, secrets, authz, crypto, filter load protection (.cursorrules section 18)
+alwaysApply: true
+paths:
+  - "src/**/infra/repository/**"
+  - "src/**/domain/entity/**"
+  - "migrations/**"
+  - "migrations-pending/**"
+  - "src/base/repository/**"
+  - "src/base/auth/**"
+  - "src/base/security/**"
+  - "src/base/token/**"
+---
+
+# Database and Security Rules
+
+Moved without changes from `.cursorrules` (section numbers are kept, so a
+reference such as ".cursorrules 18.x" in ESLint messages points here).
+The index and the always-loaded core are in `.cursorrules`.
+
+## 18) Database Optimization and High-Security Engineering Rules
+
+### 18.1 Database Modeling and Constraints (Mandatory)
+
+- Every table must have explicit primary key, ownership semantics, and lifecycle state.
+- Model business invariants with database constraints when possible (`UNIQUE`, `CHECK`, `FK`, `NOT NULL`).
+- Soft-delete tables must define uniqueness strategy that remains correct after soft delete.
+- Add explicit index strategy for read-heavy and write-heavy paths (single/composite/partial).
+
+### 18.2 Query Performance and Access Patterns (Mandatory)
+
+- Avoid N+1 queries; prefer explicit joins/preloading or batched fetch patterns.
+- New list endpoints must use bounded pagination (`limit <= 50` unless approved exception).
+- Query filters and sort keys must map to supporting indexes.
+- Avoid `SELECT *` in hot paths; select required fields explicitly.
+- For high-volume paths, capture `EXPLAIN` evidence before and after significant query changes.
+
+### 18.3 Transactions, Concurrency, and Consistency (Mandatory)
+
+- Define transaction boundaries at use-case orchestration layer.
+- Use row-level locking only when necessary and document lock scope.
+- For concurrent mutation scenarios, define idempotency key/unique guard strategy.
+- Event publication after mutation must follow outbox/atomicity policy.
+
+### 18.4 Migration Safety (Mandatory)
+
+- Migrations must be forward-only, deterministic, and reviewable.
+- Destructive schema changes require staged rollout (expand -> migrate data -> contract).
+- Expand -> contract is two releases, never one. Migrations run before the
+  new code is rolled out, so the released code still runs against the new
+  schema. A migration that drops a column or table (`DROP COLUMN`,
+  `DROP TABLE`, `dropColumn`, `dropTable`) ships one release after the code
+  that stopped reading and writing it. Same for a rename: add the new name,
+  release, then drop the old one.
+- `npm run migration:check:contract` (pre-commit and CI) fails when a new
+  drop migration comes with an entity change that is not released on `main`
+  yet. When the code change is already released, name its commit in the
+  migration: `// contract-after: <sha>` (the sha must be on `main`).
+- A new index on a table with production traffic uses
+  `CREATE INDEX CONCURRENTLY` in a migration with `transaction = false`.
+- High-risk migrations require rollback or recovery plan documentation.
+- New indexes on large tables must consider lock impact and deployment timing.
+- Manual queries on production never use a session-level `SET` (for example
+  `SET default_transaction_read_only = on`): PgBouncer in transaction mode
+  hands the server connection, with the setting, to the application. Use
+  `BEGIN READ ONLY; ...; COMMIT`.
+
+### 18.5 Cache and Database Coordination (Mandatory)
+
+- Cache is optimization, not source of truth; correctness must hold without cache hits.
+- Mutations must trigger standardized cache invalidation events.
+- Avoid stale-read hazards in critical financial/security flows.
+- Process-local L1 is allowed only through `CacheService` for disposable data.
+
+### 18.6 Secret and Configuration Security (Mandatory)
+
+- No plaintext secrets in code, logs, fixtures, migrations, or test snapshots.
+- Use `ConfigService`/environment providers only; no ad-hoc secret loaders.
+- Secret rotation assumptions must be explicit for token keys, external APIs, and encryption keys.
+
+### 18.7 Authentication, Authorization, and Access Control (Mandatory)
+
+- Enforce least privilege by default for every route/use-case.
+- Authorization must be server-side and independent from client claims/UI checks.
+- Sensitive admin/support flows must include explicit role checks and auditability.
+- Never trust identifiers from client scope when server can derive trusted ownership.
+
+### 18.8 Input, Output, and Transport Security (Mandatory)
+
+- Validate and sanitize all inbound DTO fields.
+- Protect outbound HTTP/database access from SSRF/injection vectors.
+- Do not leak internal topology, SQL details, or stack traces in API errors.
+- Mask PII and token-like data in all logs and error payloads.
+
+### 18.9 Cryptography and Token Hygiene (Mandatory)
+
+- Use approved algorithms and key sizes from project security baseline.
+- Financial/signature/idempotency comparisons must be constant-time when applicable.
+- Token/session revocation and expiry handling must be explicit and test-covered.
+- Never implement custom crypto primitives when audited libraries exist.
+- Password hashing must use async `bcrypt.hash` / `bcrypt.compare` only.
+  `hashSync` / `compareSync` are forbidden on the request path.
+
+### 18.10 Security and Database Testing Evidence (Mandatory)
+
+- Add unit/integration tests for new authz logic and repository query behavior.
+- Add regression tests for fixed vulnerabilities and data-integrity bugs.
+- Critical-path changes require evidence for both correctness and abuse-case handling.
+- Schema/index/query changes on critical flows must include performance verification evidence.
+
+### 18.11 Operational Monitoring and Auditability (Mandatory)
+
+- Security-sensitive mutations must emit structured audit logs/events.
+- Database error classes (deadlock, timeout, constraint violation) must be mapped to predictable app behavior.
+- Alert-worthy failures (auth anomalies, repeated permission denial, high DB latency) should be observable.
+
+### 18.12 Non-Negotiable Failure Conditions
+
+- Any change that weakens access control, data integrity, or secret safety is a release blocker.
+- Any critical-path query change without index/performance consideration is a release blocker.
+- Any migration with unreviewed destructive behavior is a release blocker.
+
+### 18.13 List/Filter Load Protection (Mandatory)
+
+- Contact, lead, deal and user listing/filter endpoints must be cursor-paginated and bounded (`limit <= 50`).
+- Reject unbounded multi-field filters that can trigger full table scans on high-cardinality entities.
+- Filterable fields on contact/lead/deal/user endpoints must map to indexed columns or approved materialized/search paths.
+- For optional filters, keep query plans stable: avoid dynamic OR-heavy predicates that bypass indexes.
+- Use projection/select lists for listing endpoints; never hydrate full entity graphs by default.
+- Eager loading on contact/lead/deal/user list filters is forbidden unless justified and benchmarked.
+- Expensive relation counts/aggregations must be precomputed, cached, or moved to asynchronous jobs.
+- Sort fields must be whitelist-based and index-backed; never allow arbitrary client-defined sort fields.
+- Text search on contact/lead/deal/user filters must use approved search strategy (indexed prefix/full-text/trigram), not `%term%` scans on large tables.
+- Add abuse guardrails: rate limit + max filter complexity (field count, range width, and wildcard usage).
+- New/changed contact/lead/deal/user filter queries require repository-level tests and performance evidence on realistic data volume.

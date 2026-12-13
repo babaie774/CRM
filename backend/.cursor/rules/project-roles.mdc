@@ -1,0 +1,85 @@
+---
+alwaysApply: true
+---
+
+# 🚨 MANDATORY PROJECT RULES - ALWAYS APPLY
+
+**CRITICAL: You MUST read and follow ALL rules in `.cursorrules` file before ANY code change, suggestion, or answer.**
+
+---
+
+## 🔴 CENTRALIZATION: REUSE BEFORE YOU WRITE
+
+> Rule: `.cursorrules` section 5. Its priority is the one in `.cursorrules` 2 (after correctness, minimal-first delivery and architecture boundaries).
+
+**Before ANY code change:**
+
+1. ✅ Check meaningful modules (cache/, http-client/, response/, repository/, core/, etc.) for existing solutions
+2. ✅ Use centralized services (EntityRetrievalService, CacheService, ResponseFactories)
+3. ✅ NEVER duplicate logic - if it exists, USE IT
+4. ✅ NEVER copy-paste code between modules
+5. ✅ Centralized logic goes in meaningful modules (cache/, http-client/, response/, etc.), NOT in a single common/ module
+
+Duplicated logic is fixed before the task is reported as done.
+
+---
+
+## ⚠️ ZERO-TOLERANCE ENFORCEMENT
+
+**BEFORE YOU DO ANYTHING:**
+
+1. ✅ Read the `.cursorrules` file (located at project root) - ESPECIALLY the RED LINE sections
+2. ✅ Check meaningful modules (cache/, http-client/, response/, repository/, etc.) for existing solutions
+3. ✅ Verify your suggestion/code complies with ALL rules (SRP, Clean Code, Clean Architecture, Centralization)
+4. ✅ Reference specific rule sections when making changes
+5. ✅ If unsure about compliance, ASK the user before proceeding
+
+## 🧭 TWO-FILE GOVERNANCE CONTRACT (COMPREHENSIVE MODE)
+
+Use both rule files together as a single governance system:
+
+1. `.cursorrules` = canonical architecture and clean-code standard (source of truth).
+2. `project-roles.mdc` = operational enforcement checklist, red lines, and execution guardrails.
+3. When overlap exists, apply the stricter rule.
+   Do not copy rule text from `.cursorrules` into this file. Reference the
+   `.cursorrules` section number instead, so the two files cannot drift.
+4. If a rule exists in only one file, it is still mandatory.
+5. `.cursorrules` sections 16 and 17 are required for deep clean-architecture and precision clean-code decisions.
+6. `.cursorrules` sections 18 and 19 are required for database, security, scale, and runtime decisions.
+
+Comprehensive compliance means all of these are satisfied together:
+
+- Dependency direction and layer boundaries
+- Centralization and reuse policy
+- DTO/mapper/controller/service boundaries
+- Security and sensitive-flow hardening
+- Logging/observability and safe log policy
+- Configuration centralization (`environment.*` + reader service)
+- Performance and queue/offloading policy
+- Testing expectations (unit/integration/e2e based on change risk)
+- Language/message policy
+- Flat constants policy for constant files
+
+If any axis is missing, the implementation is not considered complete.
+
+### Strictness synchronization (mandatory)
+
+- Quality gates are strict-by-default for changed code: method <= 80 lines, complexity <= 15 (ESLint-enforced; targets 50 and 10), file <= 500 lines, constructor dependencies <= 8.
+- Lint/type warnings in changed files are treated as failures unless explicitly marked as approved legacy scope.
+- Any exception must be minimal, justified, and documented in final summary with follow-up action.
+
+## How this file is organized
+
+This file is the index. The rest of its content was moved, without changes,
+to the `roles-*.mdc` files next to it. Cursor loads every one of them by
+itself (`alwaysApply: true`). Other assistants (Claude Code, Codex, …) read
+the matching file before editing, once per task:
+
+| Read this file | When |
+|---|---|
+| `roles-workflow-checklists.mdc` | before writing code for a feature, a refactor or a non-trivial fix: the 8-step pre-code checklist and the before / during / after workflow |
+| `roles-centralization.mdc` | before adding a helper, util, constant, cache, HTTP call, error handling or response formatting. "project-roles 6.1" (nested constants) is in this file |
+| `roles-key-rules-reference.mdc` | DTO names, mappers, layers, admin/support routes, logging, configuration and environment config, log cleanup (with code examples) |
+| `roles-compliance-checklist.mdc` | final self-review of a change, area by area |
+| `roles-language-messages.mdc` | any user-facing text, error message, `@ApiProperty` description or comment |
+| `roles-module-independence.mdc` | one business module importing or calling another. 'project-roles "Module independence"' is this file |

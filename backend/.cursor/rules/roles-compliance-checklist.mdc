@@ -1,0 +1,168 @@
+---
+description: Quick compliance checklist by area: architecture, routes, DTO and mapper, security, performance, database, observability, cache and queue, testing
+alwaysApply: true
+---
+
+# Quick Compliance Checklist
+
+Split out of `project-roles.mdc`; corrected against the code on 2026-12-03. The index is in
+`project-roles.mdc`; the always-loaded core rules are in `.cursorrules`.
+
+## 📋 QUICK COMPLIANCE CHECKLIST
+
+Check only the areas the change touches. An item about code you did not change is out of scope. Sections marked "platform baseline" describe the running system, not a single change: check them only when the change touches that part of the platform.
+
+### Architecture (MANDATORY)
+
+- [ ] All DTOs end with `RequestDto` or `ResponseDto` suffix
+- [ ] A module that turns entities into response DTOs does it in a mapper class in `use-case/mapper/`. A module with nothing to map needs no mapper
+- [ ] Controllers only call service + mapper (NO business logic)
+- [ ] Repository interfaces in `domain/interface/`, implementations in `infra/repository/`
+- [ ] A repository that owns one entity's reads and writes extends `BaseRepository<T>` (`src/base/repository`). A query-only or raw-SQL repository (read model, link table, outbox) may stand alone
+- [ ] Layers and import direction follow `.cursorrules` 3.2 (`domain`, `use-case`, `infra`, `presentation`)
+- [ ] Each interface/type/enum has its own file and is exported from `index.ts`
+- [ ] Types are imported from `index.ts` files, not directly from individual files
+- [ ] All module exports go through `index.ts` files (entities, services, controllers, repositories, etc.)
+- [ ] All imports from other modules use `index.ts` files from subdirectories, not direct file paths
+- [ ] NO `process.env` usage outside config files (read values through `EnvironmentReaderService`)
+- [ ] NO `console.log` usage (use `LoggerUtil`)
+
+### Admin/Support Routes (MANDATORY)
+
+- [ ] Shared admin/support management routes outside billing and subscription end with `/support` and use `@Roles(RoleType.ADMIN, RoleType.SUPPORT)`
+- [ ] `ADMIN` has access to every management route ending with `/support`
+- [ ] `SUPPORT` has access to management `/support` routes except billing and subscription management
+- [ ] `@Roles(...)` is the exact access list; `@Roles(RoleType.SUPPORT)` means support-only
+- [ ] `/admin` URL segments are used ONLY for billing, subscription, and global staff audit log routes
+- [ ] Routes ending with `/admin` use `@Roles(RoleType.ADMIN)` and never include `RoleType.SUPPORT`
+- [ ] `SUPPORT` has no access to billing or subscription management routes
+- [ ] `admin` and `support` path segments are always the final URL segment (`:id/support`, not `support/:id`)
+
+### DTO & Mapping (MANDATORY)
+
+- [ ] Input DTOs: `*RequestDto` suffix (e.g., `CreateUserRequestDto`)
+- [ ] Output DTOs: `*ResponseDto` suffix (e.g., `UserResponseDto`)
+- [ ] Base/Common DTOs: Can omit suffix if they're base classes (e.g., `BaseRequestDto`)
+- [ ] Every DTO has validation decorators (`@IsString()`, `@IsEmail()`, etc.)
+- [ ] Mapper follows an existing pattern: `BaseMapper`, `IdentityMapper<T>`, or a plain custom mapper class
+- [ ] Controllers use mapper to convert entities to ResponseDto
+- [ ] Mapping from entity to response DTO lives in the mapper, not in the controller and not spread through service logic
+
+### Mapper Pattern Selection (Choose based on module type)
+
+- [ ] Business modules → `BaseMapper<T>` with full transformation
+- [ ] Modules whose service already returns the response shape → `IdentityMapper<T>`
+- [ ] Complex scenarios → Custom mapper with specialized methods
+- [ ] All mappers must be `@Injectable()` and in `use-case/mapper/`
+
+### Three-Layer Architecture (MANDATORY)
+
+- [ ] `domain/` → no `@nestjs/*`, no queries; TypeORM mapping decorators on entities are the one allowed exception (16.4)
+- [ ] `use-case/` → Can import from `domain/` (and `src/base` public exports)
+- [ ] `infra/` → Can import from `use-case/` and `domain/`
+- [ ] FORBIDDEN: `domain/` importing from `infra/` or `use-case/`
+- [ ] FORBIDDEN: `use-case/` importing from `infra/`
+
+### Security (MANDATORY)
+
+- [ ] JWT uses EdDSA (Ed25519), not HS256
+- [ ] JWKS endpoint exposed at `/.well-known/jwks.json`
+- [ ] All URL inputs validated against SSRF attacks
+- [ ] Rate limiting configured for auth endpoints
+- [ ] No secrets in code or logs
+
+### Performance (MANDATORY)
+
+- [ ] Cursor-based pagination with `limit <= 50`
+- [ ] Heavy operations moved to Bull queues
+- [ ] Circuit breaker configured for external HTTP clients
+- [ ] No N+1 queries
+- [ ] External API calls use explicit timeout budget
+- [ ] bcrypt uses async hash/compare only (no hashSync/compareSync on request path)
+- [ ] Do not add Pino, BullMQ, Nest 12, or a second HTTP client for performance
+
+### Database Optimization (MANDATORY)
+
+Per change:
+
+- [ ] New high-volume query paths have supporting indexes (single/composite/partial as needed)
+- [ ] Query filters/sort keys align with index strategy
+- [ ] No `SELECT *` in hot paths; select only needed fields
+- [ ] Migration plan is safe for large tables (expand/migrate/contract when needed)
+- [ ] Constraints (`UNIQUE`, `CHECK`, `FK`, `NOT NULL`) enforce business invariants where appropriate
+- [ ] Transactions are short-lived and exclude external I/O
+
+Platform baseline (only when the change touches pooling, database config or deployment):
+
+- [ ] PostgreSQL connection pool is configured (PgBouncer/equivalent)
+- [ ] Pool size is replica-aware (TypeORM pool x replicas <= PgBouncer <= Postgres max)
+- [ ] Pool wait time is monitored separately from query time
+- [ ] Slow query logging is enabled with actionable threshold/alerting
+- [ ] Backup + restore drill is tested and documented
+
+Per change, financial code only:
+
+- [ ] Financial tables/flows are ledger-based and idempotent
+
+### List/Filter Load Protection (MANDATORY)
+
+- [ ] Contact/lead/deal/user list filters are cursor-paginated and hard-bounded (`limit <= 50`)
+- [ ] Filter fields are whitelist-based and index-backed
+- [ ] No unbounded OR-heavy filter logic that causes full scans
+- [ ] Sort fields are whitelist-based and index-backed (no arbitrary client sort keys)
+- [ ] No full entity-graph hydration for list filters (projection/select only)
+- [ ] Relation counts/aggregations are cached, precomputed, or async when expensive
+- [ ] Text search uses approved indexed strategy (no `%term%` scan on large tables)
+- [ ] Filter complexity guardrails exist (max fields/range/wildcards) with rate limiting
+- [ ] Query plan/performance evidence exists for changed high-traffic filter endpoints
+
+### Security Hardening (MANDATORY)
+
+- [ ] Input validation and sanitization are complete at DTO boundary
+- [ ] Authorization/ownership checks are explicit and server-side
+- [ ] No secret/PII/token-like value leakage in logs/errors/responses
+- [ ] SSRF-safe URL validation is applied before outbound calls
+- [ ] Critical auth/payment/billing/tenant-access/admin changes include abuse-case test evidence
+- [ ] Runtime stays stateless (no session/file dependency inside container)
+
+### Observability (MANDATORY)
+
+- [ ] Every request has unique `requestId` (via RequestIdMiddleware)
+- [ ] Logging goes through `LoggerUtil` with structured context
+- [ ] Standard response envelope, built only by the factories: `{ success, status, logId, timestamp, message, data }`
+- [ ] All responses use factory classes (AuthResponseFactory, GetResponseFactory, etc.)
+- [ ] Every response has auto-generated `logId` (UUID v4)
+- [ ] NO manual response creation with inline objects
+- [ ] Audit logging for sensitive operations
+- [ ] `/api/health/live` is liveness only (process up, no dependency I/O)
+- [ ] `/api/health/ready` probes traffic dependencies (DB, Redis/queue store)
+- [ ] OpenTelemetry/Sentry tracing and profiling use explicit sample rates
+- [ ] Prometheus labels are bounded (route templates; no userId or raw URLs)
+- [ ] Graceful shutdown drains in-flight requests/jobs and closes resources safely
+- [ ] Mutating operations emit `cache.invalidate` events (no direct cacheService deletes)
+- [ ] Entity/list cache invalidation: emit `cache.invalidate` with typed events only; do not call `CacheService.invalidateByTags` or `invalidateByPattern` from feature modules
+
+### Cache and Queue Baseline (platform baseline)
+
+- [ ] Redis cache covers high-read paths (list/config/pipeline-stage/permission data where applicable)
+- [ ] In-process L1 cache exists only inside CacheService (no feature-level node-cache/Map)
+- [ ] Rate limits exist for login, OTP, search, and payment-sensitive endpoints
+- [ ] Heavy jobs run asynchronously in queue (SMS, notification, report, media)
+- [ ] Production APP_PROCESS_ROLE is web, worker, or scheduler (never all)
+- [ ] Web runs background work only through the dormant failover exception:
+      verified helper loss, one Redis lease, bounded concurrency, fenced
+      handlers, pressure protection, and drain on helper recovery
+
+### Scale Readiness Golden Rule (platform baseline)
+
+- [ ] Before scaling, baseline is verified: `cache + index + queue + pool + monitoring`
+- [ ] Process roles stay split before horizontal scale-out. Web fallback is a
+      temporary same-process bridge, not a reason to run `APP_PROCESS_ROLE=all`
+- [ ] Socket.IO multi-instance uses sticky sessions when polling is enabled
+
+### Testing (MANDATORY)
+
+- [ ] Complex business logic has unit tests
+- [ ] A pure helper with branches has a spec that covers each branch (no coverage threshold is enforced; do not quote one)
+- [ ] Critical flows include integration/e2e evidence
+- [ ] Spec files of the changed code pass (MANDATORY; run them as `AGENTS.md` says, never the whole suite)

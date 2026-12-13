@@ -1,0 +1,30 @@
+{
+  "mcpServers": {
+    "serena": {
+      "command": "serena",
+      "args": [
+        "start-mcp-server",
+        "--context",
+        "claude-code",
+        "--project-from-cwd",
+        "--open-web-dashboard",
+        "False"
+      ],
+      "env": {
+        "NODE_OPTIONS": "--max-old-space-size=2048"
+      }
+    },
+    "context7": {
+      "type": "http",
+      "url": "https://mcp.context7.com/mcp"
+    },
+    "postgres-local": {
+      "command": "node",
+      "args": [".claude/mcp/postgres-readonly.mjs", "local"]
+    },
+    "postgres-dev": {
+      "command": "node",
+      "args": [".claude/mcp/postgres-readonly.mjs", "dev"]
+    }
+  }
+}

@@ -1,0 +1,178 @@
+---
+description: Key rules with code examples: DTO naming, mapper pattern, layers, admin/support URL policy, logging, configuration, environment config, log cleanup
+alwaysApply: true
+paths:
+  - "src/**/use-case/dto/**"
+  - "src/**/use-case/mapper/**"
+  - "src/**/presentation/controller/**"
+  - "src/**/infra/config/**"
+---
+
+# Key Rules Reference
+
+Split out of `project-roles.mdc`; corrected against the code on 2026-12-03. The index is in
+`project-roles.mdc`; the always-loaded core rules are in `.cursorrules`.
+
+## 📖 KEY RULES REFERENCE
+
+### DTO Naming (NON-NEGOTIABLE)
+
+- ✅ `CreateUserRequestDto` (input)
+- ✅ `UserResponseDto` (output)
+- ❌ `CreateUserDto` (WRONG - missing RequestDto)
+- ❌ `UserDto` (WRONG - missing ResponseDto)
+
+### Mapper Pattern (MANDATORY)
+
+```typescript
+// ✅ CORRECT
+@Injectable()
+export class UserMapper {
+  toResponseDto(user: User): UserResponseDto {
+    return { id: user.id, email: user.email };
+  }
+
+}
+
+// Controller usage: one service call, the mapper, then a response factory
+@Get(':id')
+@ApiEndpoint(getUserEndpoint())
+async findOne(@Param('id') id: string) {
+  const user = await this.userService.findOne(id);
+  return GetResponseFactory.createGetResponse({
+    data: this.userMapper.toResponseDto(user),
+    message: COMMON_MESSAGES.OPERATION_COMPLETED,
+  });
+}
+```
+
+A real handler to copy, until the first business module exists: `src/base/health/presentation/controller/health.controller.ts`.
+
+### Architecture Layers (STRICT)
+
+```
+domain/        → no @nestjs/*, no queries; TypeORM mapping decorators on entities only (16.4)
+use-case/      → imports domain/
+infra/         → imports use-case/ and domain/
+presentation/  → imports use-case/ and domain/, never infra/
+```
+
+Authoritative text: `.cursorrules` 3.2.
+
+### Admin/Support URL & Access Policy (MANDATORY)
+
+```typescript
+// ✅ Shared admin/support route: support is the final URL segment.
+@Get(':id/support')
+@Roles(RoleType.ADMIN, RoleType.SUPPORT)
+
+// ✅ Admin-only exceptions: billing and subscription only.
+@Get('reports/daily/admin')
+@Roles(RoleType.ADMIN)
+
+// ❌ Forbidden outside billing/subscription.
+@Get('admin/:id')
+@Roles(RoleType.ADMIN, RoleType.SUPPORT)
+```
+
+- Use `/support` for all shared admin/support management URLs outside billing and subscription.
+- Use `@Roles(RoleType.ADMIN, RoleType.SUPPORT)` on every management route ending with `/support`.
+- Use `/admin` only for billing, subscription, and global staff audit log admin-only URLs.
+- Never grant `RoleType.SUPPORT` to billing or subscription management routes.
+- Never put `admin` or `support` before another path segment.
+
+### Logging (FORBIDDEN)
+
+```typescript
+// ❌ FORBIDDEN
+console.log('User created', user);
+
+// ✅ CORRECT: all logging goes through LoggerUtil (see "Log Cleanup Policy" below)
+LoggerUtil.logOperationError('user create', error, { userId: user.id });
+```
+
+Do not add `new Logger(...)` in new code. Older files still have it; move them to `LoggerUtil` only when the task already changes that file's logging.
+
+### Configuration (FORBIDDEN)
+
+```typescript
+// ❌ FORBIDDEN (in domain/application layers)
+const apiKey = process.env.API_KEY;
+
+// ❌ Also wrong in feature and business services
+const apiKey = this.configService.get<string>('API_KEY');
+
+// ✅ CORRECT: a typed accessor on EnvironmentReaderService
+constructor(private readonly env: EnvironmentReaderService) {}
+const isEnabled = this.env.token.signupGrantEnabled();
+```
+
+### Centralized Environment Configuration (MANDATORY)
+
+**Single source**
+
+- Runtime env composition: `src/base/core/infra/config/environment.config.ts`
+- Per-domain builders: `src/base/core/infra/config/sections/*.ts`
+
+**Consumption**
+
+- Use `ConfigService` with the `environment.*` namespace (for example: `environment.app.nodeEnv`, `environment.price.api.enabled`).
+- Prefer `EnvironmentReaderService` for runtime reads to maximize readability:
+  - `env.app.nodeEnv()`
+  - `env.jwt.issuer()`
+  - `env.timeout.http.default()`
+- Avoid direct `ConfigService.get('environment.*')` in feature/business services; if a value is needed, add an accessor to `EnvironmentReaderService`.
+- Do not read `process.env` in application code; allow only narrow infra/bootstrap exceptions.
+
+**Legacy registerAs namespaces**
+
+- Removed from `ConfigModule.forRoot({ load: [...] })`.
+- Former top-level keys (`timeout`, `rateLimit`, `sms`, `price`, etc.) are now under `environment.*`.
+
+### Log Cleanup Policy (MANDATORY)
+
+**Purpose**
+
+- Reduce noisy/low-value logs while preserving security, audit, and error observability.
+
+**Keep (must log)**
+
+- All `ERROR` and `WARN` logs related to auth failures, token/session handling, security events, and request-affecting application failures (`5xx`).
+- Startup/boot failures and configuration validation failures.
+- Critical business operations (auth, payment, billing, tenant access, admin actions, reversals).
+- Structured request context for request-bound errors (`requestId`, `traceId`, `method`, `path`, `statusCode`, `durationMs`).
+
+**Gate / sample (log volume control)**
+
+- `DEBUG` and non-security `INFO` logs in development.
+- Success/completion/retrieval informational logs that are not needed for incident debugging.
+- Use `LoggerUtil.isCriticalOperation()` and `LoggerUtil.isNoisyOperation()` for filtering.
+
+**Remove (high-confidence noise)**
+
+- Repetitive `logOperationStart()` / `logOperationComplete()` on every service method.
+- Per-message or high-frequency logs.
+- Static configuration logs on application init.
+- Non-critical “service initialized” or “completed successfully” messages in production.
+
+**Security constraints (non-negotiable)**
+
+- Never output plaintext credentials or token-like values.
+- Prefer masked/sanitized logging utilities (for example: `LogSanitizerUtil`).
+- Do not rely on “DEBUG won’t be enabled” as a safety mechanism.
+
+**Implementation guidelines**
+
+- Centralize all logging through `LoggerUtil`.
+- Use `shouldLog(level, operation)` before any `INFO` log.
+- Add operations to `isCriticalOperation()` if they are security or financial related.
+- Add noisy patterns to `isNoisyOperation()` when cleaning up services.
+- Keep error logging in catch blocks.
+
+**Acceptance checklist**
+
+- No token/credential/password values appear in logs.
+- Errors/warns for security and request failures still appear.
+- Log volume decreases significantly in production.
+- No architecture boundary violations.
+- All logging goes through centralized `LoggerUtil`.

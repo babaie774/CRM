@@ -1,0 +1,95 @@
+{
+  "name": "crm-service",
+  "version": "0.1.0",
+  "description": "Backend API service for the multi-tenant CRM",
+  "private": true,
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "build": "nest build",
+    "format": "prettier --write \"src/**/*.ts\"",
+    "format:check": "prettier --check \"src/**/*.ts\"",
+    "start": "ts-node --files -r tsconfig-paths/register src/main.ts",
+    "start:dev": "ts-node-dev --files --respawn -r tsconfig-paths/register -r reflect-metadata src/main.ts",
+    "start:debug": "ts-node-dev --files --inspect -r tsconfig-paths/register src/main.ts",
+    "start:prod": "node dist/src/main.js",
+    "lint": "eslint \"src/**/*.ts\" --fix",
+    "lint:ci": "eslint \"src/**/*.ts\" --max-warnings=0",
+    "typecheck": "tsc --noEmit",
+    "quality:check": "npm run lint:ci && npm run format:check && npm run typecheck && npm run architecture:check",
+    "compliance:gate": "node scripts/pr-compliance-gate.mjs",
+    "quality:fix": "npm run lint && npm run format",
+    "security:audit": "npm audit --audit-level=high",
+    "test": "jest",
+    "test:cov": "jest --coverage",
+    "architecture:check": "node scripts/architecture-check.mjs",
+    "migration:run": "ts-node -r tsconfig-paths/register ./node_modules/typeorm/cli.js migration:run -d src/base/repository/infra/config/typeorm.config.ts --transaction each",
+    "migration:revert": "ts-node -r tsconfig-paths/register ./node_modules/typeorm/cli.js migration:revert -d src/base/repository/infra/config/typeorm.config.ts",
+    "migration:generate": "ts-node -r tsconfig-paths/register ./node_modules/typeorm/cli.js migration:generate -d src/base/repository/infra/config/typeorm.config.ts",
+    "migration:validate": "ts-node -r tsconfig-paths/register scripts/validate-pending-migrations.ts",
+    "migration:check:contract": "sh scripts/check-migration-contract.sh",
+    "check:unused": "knip",
+    "check:unused-methods": "ts-node -r tsconfig-paths/register scripts/find-unused-service-methods.ts",
+    "check:unused-port-methods": "ts-node -r tsconfig-paths/register scripts/find-unused-port-methods.ts",
+    "check:duplicates": "jscpd --silent"
+  },
+  "dependencies": {
+    "@fastify/helmet": "^13.2.1",
+    "@fastify/static": "^10.1.12",
+    "@nestjs/common": "^11.2.12",
+    "@nestjs/config": "^4.0.4",
+    "@nestjs/core": "^11.2.12",
+    "@nestjs/platform-fastify": "^11.2.12",
+    "@nestjs/swagger": "^11.4.8",
+    "@nestjs/terminus": "^11.1.1",
+    "@nestjs/typeorm": "^11.0.3",
+    "class-transformer": "^0.5.1",
+    "class-validator": "^0.14.4",
+    "fastify": "^5.12.9",
+    "joi": "^17.13.9",
+    "pg": "^8.23.1",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "tsconfig-paths": "^4.2.0",
+    "typeorm": "^0.3.31"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@nestjs/cli": "^11.0.24",
+    "@nestjs/schematics": "^11.1.0",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^24.19.5",
+    "@typescript-eslint/eslint-plugin": "^8.75.0",
+    "@typescript-eslint/parser": "^8.75.0",
+    "eslint": "^9.39.5",
+    "eslint-config-prettier": "^9.1.0",
+    "eslint-import-resolver-typescript": "^4.4.4",
+    "eslint-plugin-import": "^2.32.0",
+    "eslint-plugin-prettier": "^5.5.5",
+    "eslint-plugin-unused-imports": "^4.3.0",
+    "globals": "^16.5.0",
+    "jest": "^30.2.0",
+    "jscpd": "^5.4.3",
+    "knip": "^5.82.1",
+    "lint-staged": "^15.2.7",
+    "prettier": "^3.3.3",
+    "ts-jest": "^29.4.5",
+    "ts-node": "^10.9.2",
+    "ts-node-dev": "^2.0.0",
+    "typescript": "~5.9.3"
+  },
+  "lint-staged": {
+    "src/**/*.{ts,tsx}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,yml,yaml}": [
+      "prettier --write"
+    ]
+  },
+  "overrides": {
+    "fastify": "$fastify"
+  }
+}

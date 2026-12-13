@@ -1,0 +1,1 @@
+../../.cursor/rules/api-cache-response.mdc

@@ -1,0 +1,44 @@
+---
+description: Language and messages: English-only source, Persian only in message constant files, how to add a message
+alwaysApply: true
+paths:
+  - "src/**/*messages*"
+  - "src/**/use-case/dto/**"
+---
+
+# Language and Messages Rule
+
+Moved without changes from `project-roles.mdc`. The index is in
+`project-roles.mdc`; the always-loaded core rules are in `.cursorrules`.
+
+#### Language & Messages Rule (Merged)
+
+**Policy**
+
+1. **Code and comments**: **English only.** No Persian/Farsi in source files except inside dedicated message/constant files. JSON/data files are exempt.
+2. **User-facing messages**: Must come from **message constant files only.** Persian text is allowed only in those files.
+3. **Message files**: Use `*_MESSAGES`, `*_I18N`, or validation constants from:
+   - `core/domain/constant/common-messages.constant.ts` (COMMON_MESSAGES)
+   - `{module}/domain/constant/{module}-messages.constants.ts`
+   - `validation/domain/constant/validation-messages.constants.ts`
+   - `{module}/infra/config/{module}-i18n.ts`
+
+**Forbidden**
+
+- Inline Persian in services, controllers, DTOs, entities, or comments
+- Any Persian/Farsi in source code outside approved message files (including comments and JSDoc). JSON/data files are exempt.
+- `throw new Error('متن فارسی')` or `message: 'متن'`
+- `@ApiProperty({ description: 'توضیح فارسی' })` with Persian
+- JSDoc or comments in Persian
+
+**Correct**
+
+- `throw AppException.notFound(COMMON_MESSAGES.NO_USER_FOUND);`
+- `message: CONTACT_MESSAGES.CONTACT_NOT_FOUND`
+- Comments in English; user-visible text from message constants (which hold Persian)
+
+**When Adding New Messages**
+
+1. Add the key and Persian value to the appropriate module message file (e.g. `DEAL_MESSAGES.INVALID_STAGE = 'مرحله فرصت فروش نامعتبر است'`).
+2. Use the constant in code: `throw AppException.badRequest(DEAL_MESSAGES.INVALID_STAGE);`
+3. Do not add Persian strings directly in the service/controller/DTO.

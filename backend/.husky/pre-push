@@ -1,0 +1,4 @@
+#!/bin/sh
+
+# Backend part of the pre-push hook, called by the root .husky/pre-push.
+npm run build || exit 1

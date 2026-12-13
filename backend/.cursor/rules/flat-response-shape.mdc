@@ -1,0 +1,57 @@
+---
+description: Enforce flat response payloads and forbid nested objects
+alwaysApply: true
+paths:
+  - "src/**/use-case/dto/**"
+  - "src/**/use-case/mapper/**"
+  - "src/base/response/**"
+---
+
+# Flat Response Shape (Mandatory)
+
+All API response payloads must be flat. Nested objects are forbidden unless the user explicitly approves an exception.
+
+## Required
+
+- Response `data` must use flat key-value pairs.
+- Prefer prefixed keys for grouped meaning (for example: `userId`, `userPhone`, `inviterPhone`).
+- Keep response contracts simple and predictable for client parsing.
+
+## Forbidden
+
+- Nested object structures in response payloads.
+- Deeply nested fields such as `data.user.profile.name`.
+- Introducing new nested envelopes under `data` without explicit approval.
+- Fastify/OpenAPI response schemas that nest `data` or bypass ResponseFactories.
+- Schema generation that diverges from flat DTO / `*ResponseDto` contracts.
+
+## Approved exceptions
+
+None yet. A nested shape is added here, with its exact fields and the routes
+that use it, only after the developer approves it. Talazo's approved shapes
+(unified media object, tag and landing slices) are not carried over; if the
+CRM needs one of them, it is approved again and written here.
+
+Any other nested response shape still needs explicit approval.
+
+## Example
+
+```typescript
+// ❌ Forbidden
+{
+  data: {
+    user: { id: 'u1', phone: '0912...' },
+    inviter: { id: 'u2', phone: '0935...' },
+  },
+}
+
+// ✅ Required
+{
+  data: {
+    userId: 'u1',
+    userPhone: '0912...',
+    inviterId: 'u2',
+    inviterPhone: '0935...',
+  },
+}
+```

@@ -1,0 +1,68 @@
+---
+description: Which ESLint rule or script enforces each project rule, and what is review-only (.cursorrules section 17.12)
+alwaysApply: true
+---
+
+# Enforcement Map
+
+Moved without changes from `.cursorrules` (section numbers are kept, so a
+reference such as ".cursorrules 17.12" in ESLint messages points here).
+The index and the always-loaded core are in `.cursorrules`.
+
+### 17.12 Enforcement Mapping (Operational)
+
+- Architecture boundaries: enforce with import/layer lint rules.
+- Code style and safety: enforce with ESLint + TypeScript strict checks.
+- Coverage and risk evidence: enforce through CI gates.
+- Rule text without automated or review enforcement is incomplete; add enforcement where missing.
+
+Where each rule is enforced (pre-commit runs all automated checks):
+
+| Rule | Enforced by |
+|---|---|
+| 3.1 repository separation | `no-restricted-imports` (use-case), `architecture:check` |
+| 3.2, 16.1 layer direction; 3.2.1 base must not import modules | `import/no-restricted-paths` (error, TS alias resolver) |
+| 16.4 domain imports no framework / IO; TypeORM only for entity mapping | `local/domain-purity` |
+| 16.4.1 module public API | `local/module-boundaries` |
+| 17.6 no Nest HTTP exceptions created outside presentation (`instanceof` checks are fine; `error-monitoring` and pipes map them) | `local/no-http-exception-outside-presentation` |
+| 9 file length and constructor dependencies | `max-lines`, `local/max-injected-dependencies` |
+| 3.3 Persian text only in message / i18n / sample files (specs hold test data and are exempt; `\u` escapes for single characters are allowed) | `local/no-persian-text` |
+| 5, 8 one HTTP client, Bull, Nest Logger | `local/no-forbidden-packages` (axios only in `src/base/resilience`) |
+| 6 `*RequestDto` / `*ResponseDto` names | `@typescript-eslint/naming-convention` |
+| 6.1 admin/support route placement and `@Roles` | `local/route-policy` (literal paths only) |
+| 7 no direct cache delete in feature modules | `local/no-direct-cache-delete` |
+| 7 no local caches outside `CacheService` | `local/no-forbidden-packages` |
+| 9, 17.1 size limits | `complexity`, `max-depth`, `max-lines-per-function` + `eslint-size-baseline.mjs` |
+| 9 no `any` | `@typescript-eslint/no-explicit-any` |
+| 12 / project-roles 6.1 flat constants (no nested UPPER_CASE groups; value objects like `{ age, count }` are fine) | `local/flat-constants` (constant files) |
+| 17.2 boolean prefixes | `@typescript-eslint/naming-convention` |
+| 17.2 plain A1-B1 words | `local/simple-words` (word list) |
+| 17.4 no floating promises; `async` needs `await` or a declared `Promise<T>` return type | `no-floating-promises`, `local/async-needs-await-or-return-type` |
+| 17.5 no input mutation; `readonly` | `no-param-reassign`, `prefer-readonly` |
+| 17.10, 18.2 page limit <= 50 | `local/max-pagination-limit` (`@Max` on `limit`/`take`/…) |
+| 18.4 a drop migration ships one release after the code change | `migration:check:contract` (`scripts/check-migration-contract.sh`, pre-commit and CI `check` stage) |
+| 18.6 no `process.env` outside config | `no-restricted-properties` |
+| 18.9 async bcrypt only | `local/no-sync-bcrypt` |
+| 19.2 no `console` | `no-console` |
+| unused exports / service methods | `check:unused`, `check:unused-methods` |
+| port methods nothing calls (legacy frozen in `scripts/unused-port-methods-baseline.json`, may only shrink) | `check:unused-port-methods` |
+| 9.1 no numbered or generic class names | `local/meaningful-class-names` |
+| 9.1 no chains of abstract base classes | `local/no-abstract-base-chain` |
+| 9.1 helper fields count as dependencies | `local/max-injected-dependencies` |
+| 9.1 at most 4 parameters | `local/max-params` |
+| 9.1 no import cycles | `import/no-cycle` |
+| 9.1 ports have at most 20 methods | `local/max-interface-members` |
+| 5.1, 9.1, 17.5 no magic numbers | `@typescript-eslint/no-magic-numbers` |
+| 9.1 related specs pass before commit | `.husky/pre-commit` (`jest --findRelatedTests`) |
+| 9.1 duplicated logic | `check:duplicates` (jscpd threshold in `.jscpd.json`) |
+
+Review only (no reliable automated check): whether a constant name carries
+business meaning (5.1, 17.5), null vs undefined (17.3), error mapping by layer (17.6),
+thin controllers and mapper use (6), flat response shapes
+(`flat-response-shape.mdc`), N+1 and index strategy (18, 19), transaction
+scope and outbox (17.8, 18.3), secrets and PII in logs (3.4, 18.8),
+idempotency, observability sampling (19.5), and module independence beyond
+layer imports.
+
+Frozen legacy violations: `eslint-size-baseline.mjs` (size rules) and
+`eslint-suppressions.json` (all other error rules). Both may only shrink.

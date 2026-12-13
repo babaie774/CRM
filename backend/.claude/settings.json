@@ -1,0 +1,40 @@
+{
+  "env": {
+    "NODE_OPTIONS": "--max-old-space-size=3072"
+  },
+  "permissions": {
+    "deny": [
+      "Read(./package-lock.json)",
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./dist/**)",
+      "Read(./coverage/**)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/block-heavy-commands.mjs\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/lint-format.mjs\"",
+            "timeout": 120
+          }
+        ]
+      }
+    ]
+  }
+}

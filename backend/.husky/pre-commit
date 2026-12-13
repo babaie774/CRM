@@ -1,0 +1,30 @@
+#!/bin/sh
+
+# Backend part of the pre-commit hook, called by the root .husky/pre-commit
+# from inside backend/ when backend files are staged.
+# Lightweight on purpose (see AGENTS.md "Memory budget" and verification):
+# every step runs alone, with a capped Node heap.
+export NODE_OPTIONS="--max-old-space-size=3072"
+
+# Staged files only: autofix, one task at a time.
+npx lint-staged --concurrent false || exit 1
+
+# Zero-warning lint on the staged .ts files only (not all of src/).
+STAGED_TS=$(git diff --cached --name-only --relative --diff-filter=ACMR -- 'src/*.ts')
+if [ -n "$STAGED_TS" ]; then
+  # shellcheck disable=SC2086
+  npx eslint --max-warnings=0 $STAGED_TS || exit 1
+  # Specs that import the staged files, in one worker (AGENTS.md memory budget).
+  # shellcheck disable=SC2086
+  npx jest --findRelatedTests $STAGED_TS --maxWorkers=1 --passWithNoTests || exit 1
+fi
+
+# Repo checks, once each, in order.
+npm run typecheck || exit 1
+npm run architecture:check || exit 1
+npm run check:unused || exit 1
+npm run check:unused-methods || exit 1
+npm run check:unused-port-methods || exit 1
+npm run check:duplicates || exit 1
+# git only: a new drop migration must not ship with the entity change.
+npm run migration:check:contract || exit 1

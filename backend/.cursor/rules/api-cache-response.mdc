@@ -1,0 +1,67 @@
+---
+description: API, DTO, mapping, admin/support routes, caching and response factories (.cursorrules sections 6-7)
+alwaysApply: true
+paths:
+  - "src/**/presentation/**"
+  - "src/**/use-case/dto/**"
+  - "src/**/use-case/mapper/**"
+  - "src/**/use-case/config/**"
+  - "src/base/cache/**"
+  - "src/base/response/**"
+---
+
+# API, Caching and Response Rules
+
+Moved without changes from `.cursorrules` (section numbers are kept, so a
+reference such as ".cursorrules 6, 6.1 or 7" in ESLint messages points here).
+The index and the always-loaded core are in `.cursorrules`.
+
+## 6) API and Mapping Rules
+
+- Request DTOs: `*RequestDto`
+- Response DTOs: `*ResponseDto` (except approved shared base DTOs)
+- DTO input must have validation decorators
+- Controllers are thin: parse/validate/call/map
+- Mapping belongs in `use-case/mapper`
+- Do not return raw entities directly from controllers
+- Prefer subdirectory `index.ts` imports over deep-file imports
+- Fastify/OpenAPI response schemas may document shape; they must not replace
+  class-validator DTOs, ResponseFactories, or the flat `data` contract
+
+### 6.1 Admin/Support Route Policy
+
+- Shared admin/support management routes outside billing and subscription must
+  end with `/support` and use `@Roles(RoleType.ADMIN, RoleType.SUPPORT)`.
+- `ADMIN` must have access to every management route that ends with `/support`.
+- `SUPPORT` must have access to management `/support` routes except billing and
+  subscription management routes.
+- `@Roles(...)` is the exact access list. `@Roles(RoleType.SUPPORT)` means
+  support-only and must not grant implicit admin access through `RolesGuard`.
+- Routes ending with `/admin` are admin-only: use `@Roles(RoleType.ADMIN)` and
+  do not include `RoleType.SUPPORT`.
+- `/admin` URL segments are allowed only for `billing` and `subscription`
+  management routes and for the global staff audit log (`system/log/admin`,
+  `system/log/:id/admin`). Support must not access billing, subscription, or
+  audit log routes. All other management URLs must use `/support`.
+- `admin` and `support` path segments must always be the final URL segment.
+  Correct: `:id/support`, `reports/daily/admin`. Wrong: `support/:id`,
+  `admin/:id`, `admin/reports/daily`.
+
+---
+
+## 7) Caching and Response Rules
+
+Caching:
+- Use `EntityRetrievalService` for entity fetch/cache flows
+- Mutation paths should emit `cache.invalidate`
+- Avoid direct low-level cache delete from feature services
+- In-process L1 memory cache is allowed only inside `CacheService` / the cache
+  module, with max entries, TTL, and eviction. Feature modules must not add
+  `node-cache`, `Map`, or other local caches. L1 must honor `cache.invalidate`.
+
+Responses:
+- Use response factories (`Auth/Get/List/Mutation/Error`)
+- Avoid manual response envelope construction
+- Keep `logId` generation consistent (factory path)
+- Fastify serialization schemas must serialize factory output (envelope + flat
+  `data`), not entities or a second public shape

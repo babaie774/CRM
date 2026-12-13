@@ -1,0 +1,17 @@
+{
+  "path": ["src"],
+  "format": ["typescript"],
+  "ignore": [
+    "**/*.spec.ts",
+    "**/migrations/**",
+    "**/*.sample.ts",
+    "**/*.dto.ts",
+    "**/domain/constant/**"
+  ],
+  "minTokens": 70,
+  "minLines": 8,
+  "reporters": ["console"],
+  "absolute": false,
+  "gitignore": true,
+  "threshold": 0.24
+}

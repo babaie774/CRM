@@ -1,0 +1,109 @@
+---
+description: Clean architecture: dependency rule, layer responsibilities, domain modeling, module public API, testing by risk (.cursorrules section 16)
+alwaysApply: true
+paths:
+  - "src/**/*.module.ts"
+  - "src/**/domain/interface/**"
+  - "src/**/domain/entity/**"
+  - "src/**/domain/token/**"
+  - "src/**/use-case/port/**"
+---
+
+# Clean Architecture Coverage
+
+Moved without changes from `.cursorrules` (section numbers are kept, so a
+reference such as ".cursorrules 16.x" in ESLint messages points here).
+The index and the always-loaded core are in `.cursorrules`.
+
+## 16) Comprehensive Clean Architecture & Clean Code Coverage
+
+This section defines the full architecture baseline for this codebase.
+Use it with `project-roles.mdc` as a combined system.
+
+### 16.1 Dependency Rule (Mandatory)
+
+- Source code dependencies must point inward to business rules.
+- `domain` never depends on frameworks, transport, database, queue, cache, or web
+  (one exception: TypeORM mapping in `domain/entity`, see 16.4).
+- `use-case` depends on domain contracts and policy, not on infra implementations.
+- `infra` implements ports/adapters and may depend on both `domain` and `use-case`.
+
+### 16.2 Boundary Responsibilities (Mandatory)
+
+- `domain/`: entities, value objects, domain services, domain events, invariants.
+- `use-case/`: interactors/application services, orchestration, transaction boundaries, policies.
+- `infra/`: repositories, external clients, queue processors, persistence and integration adapters.
+- `presentation/`: controllers, request parsing, auth decorators, response mapping only.
+
+### 16.3 SOLID + Clean Code Baseline (Mandatory)
+
+- Single responsibility for classes/modules.
+- Open/closed by extension through interfaces and composition.
+- Liskov-safe abstractions (derived behavior must not break contracts).
+- Interface segregation for focused ports.
+- Dependency inversion for cross-layer communication.
+- Keep functions small, explicit, and intention-revealing.
+- Prefer descriptive names over comments; use comments only for non-obvious rationale.
+
+### 16.4 Domain Modeling Rules (Mandatory)
+
+- Protect invariants inside domain entities/value objects (not in controllers).
+- Avoid anemic domain for complex business rules; keep critical rules close to domain/use-case boundary.
+- Use explicit domain errors/messages via message constants.
+- Keep domain deterministic and side-effect free where possible.
+- The domain imports no framework or IO package (`@nestjs/*`, Bull, Redis,
+  axios, Fastify, Express, AWS SDK).
+- Pragmatic exception: entities in `domain/entity` (and value transformers in
+  `domain/transformer`) are also the TypeORM persistence model, so they may
+  use TypeORM mapping decorators and types. Queries never appear in the
+  domain: no `Repository`, `DataSource`, `EntityManager`, `QueryRunner` or
+  query builders; those belong in `infra/repository`.
+
+### 16.4.1 Module Public API and Shared Kernel (Mandatory)
+
+- Another business module may import only a module's public API:
+  `domain/**` (entities, enums, constants, interfaces, tokens, events,
+  policies, pure utils), `use-case/dto/**`, `use-case/port/**`,
+  `presentation/decorator|guard/**`, and its `<name>.module`.
+- Everything else is internal: services, utils, mappers, config, strategies,
+  other presentation files, and all of `infra`. To use another module's
+  behavior, depend on a port that the owning module provides with
+  `useExisting` and exports: `domain/interface` + `domain/token` when the
+  signatures use only domain types, otherwise `use-case/port` (interface
+  and token in one file, DTO types allowed).
+- `src/base` gets user identity only through the shared kernel
+  (`@modules/base/shared-kernel`: `IUserReference`, `USER_REFERENCE_PORT`,
+  `HUMAN_USER_REGISTRATION_PORT_TOKEN`), never from `@modules/users` or
+  `@modules/role`. Add a shared-kernel contract when base needs more.
+
+### 16.5 Use-Case Orchestration Rules (Mandatory)
+
+- One use case method should represent one business intent.
+- Orchestrate via ports/repositories/services; avoid transport/database details in use-case code.
+- Keep idempotency, authorization checks, and state transitions explicit.
+- Emit domain/application events for side effects when appropriate.
+
+### 16.6 Adapter & Integration Rules (Mandatory)
+
+- External systems must be behind adapters/interfaces.
+- Retry/circuit-breaker/timeouts belong to integration layer, not domain.
+- Mapping between external DTOs and internal models must be explicit.
+- Preserve observability and error context without leaking secrets.
+
+### 16.7 Testing Strategy by Risk (Mandatory)
+
+- Unit tests for domain logic, mappers, pure helpers, and policy decisions.
+- Integration tests for repositories/adapters and framework wiring.
+- E2E tests for critical flows: auth, payment, billing, tenant isolation, admin-sensitive operations.
+- High-risk or security-sensitive changes require stronger evidence before completion.
+
+### 16.8 Done Criteria for “Comprehensive Compliance”
+
+A change is comprehensively compliant only if all are true:
+
+- Architecture direction and repository separation are respected.
+- Centralization and reuse rules are respected.
+- DTO/mapper/response and thin-controller rules are respected.
+- Logging, configuration, and message language rules are respected.
+- Security and performance constraints are not regressed.
+- Test evidence is appropriate for the risk level of the change.

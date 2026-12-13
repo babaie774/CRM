@@ -1,0 +1,13 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "entry": [
+    "src/**/*.module.ts",
+    "src/**/*.controller.ts",
+    "src/**/*.filter.ts",
+    "src/base/repository/infra/config/typeorm.config.ts"
+  ],
+  "project": ["src/**/*.ts"],
+  "ignoreDependencies": ["lint-staged"],
+  "ignoreExportsUsedInFile": true,
+  "exclude": ["enumMembers", "unlisted"]
+}
