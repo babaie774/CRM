@@ -1,0 +1,26 @@
+---
+description: Frontend security and environment rules - HTML injection, URLs, tokens, CSP, env values
+alwaysApply: true
+---
+
+# Security and Environment
+
+HTML and URLs:
+
+- No new `dangerouslySetInnerHTML`. The allowed uses exist already: sanitized backend HTML through `SeoSafeHtml` (`sanitizeSeoHtml`, built on `sanitize-html`), JSON-LD through `serializeJsonLd`, and fixed first-party snippets. Anything else needs the developer's approval.
+- Text from the backend or the user is rendered as text. Never build HTML strings from it.
+- A URL that comes from the backend, the query string or the user is validated before it is used in `href`, `src`, a redirect or `router.push`: http(s) only, and an internal path for redirects after login. Use the helpers in `src/shared/lib/url` and `src/shared/lib/seo/isSafeSeoUrl.mjs`.
+- A new external script, font, image host, frame or API origin also needs the Content-Security-Policy and `images` config in `next.config.mjs` updated. Say so in the task summary; it is a security change.
+
+Auth and tokens:
+
+- The Authorization header and credentials are handled in one place, `src/api/http/request.ts`. Features and UI never read, store or attach a token.
+- Do not add a new place that stores a token or session value (`localStorage`, `sessionStorage`, a cookie, a store). Do not log tokens, phone numbers or request bodies.
+- Hiding a button is not access control. A page or action that needs login or a role is still guarded by the route protection (the Next.js proxy, `src/proxy.ts`, added with login) and by the backend.
+
+Environment:
+
+- Read environment values through `src/api/config/env.ts`. Do not add `process.env.*` reads in features or shared code (`NODE_ENV` checks excepted).
+- Everything named `NEXT_PUBLIC_*` is shipped to the browser. A secret never gets that prefix and is used only in server code (`src/app/api/**`, `*.server.ts`).
+- No hostname or URL of an environment is written in code; it comes from env (root `CLAUDE.md`).
+- A new env value is added to `web/.env.example` and to `scripts/validate-env.js`. Say so; do not edit `.env`.

@@ -1,0 +1,45 @@
+---
+description: Spacing - the scale, the 4px grid, proximity and rhythm, RTL sides - for every change to layout or Tailwind classes
+alwaysApply: true
+paths:
+  - "src/**/*.tsx"
+  - "src/**/*.css"
+  - "src/**/ui/**"
+  - "src/app/**"
+  - "src/shared/components/**"
+---
+
+# Spacing (whitespace, margin, padding, gap)
+
+Spacing is part of the design system, not a free choice per element. The scale is Tailwind 4's default spacing; design tokens live in the `@theme` block of `src/app/globals.css`.
+
+## The scale
+
+- **Use Tailwind's numeric steps.** They are the only spacing values in use: `1` 4px, `2` 8px, `3` 12px, `4` 16px, `5` 20px, `6` 24px, `8` 32px, `10` 40px, `12` 48px, `16` 64px. Write `px-4`, `gap-2`, `mt-6`.
+- Do not add named spacing tokens (`xs`, `sm`, `md` ...) to `@theme`: they would be the same sizes under another name.
+- **Everything sits on the 4px grid.** `0.5` (2px) and `px` (1px) only for optical alignment inside a small control (icon, badge, border). `1.5`, `2.5`, `3.5` (6, 10, 14px) are not used in new code.
+- No arbitrary spacing (`p-[13px]`, `mt-[3rem]`). An arbitrary value is allowed only when it is computed from the environment: `env(safe-area-inset-*)`, `var(--...)`, `calc()`, `max()` with a token inside.
+- No spacing in inline `style`. A value computed at runtime (virtual list row gap) comes from a named constant.
+
+## Proximity and rhythm (Laws of UX: proximity, common region)
+
+- **Inside is tighter than between.** The space inside a group (label to field, icon to text, title to its text) is smaller than the space between groups. If two groups are as close as the items inside them, the user cannot see where one ends.
+- **Use a few steps per screen**, roughly: 4-8px inside a control, 8-12px between related items, 16-24px between groups, 32-64px between page sections. Same level, same step, everywhere on the screen.
+- **The parent owns the spacing between its children.** Use `gap` (flex or grid) or `space-y` on the parent. Do not put outer margins on a reusable component's root element: where it sits is the caller's decision.
+- **One direction for vertical flow.** Stack with `gap-y` / `space-y`, or with `mt` only; never `mt` on one item and `mb` on its sibling.
+- **Same component, same padding.** A button, input, card, chip or list row has one padding per size in the whole app. Use the shared component; do not restyle its padding in a feature.
+- **Touch targets:** padding is what makes a small icon reach 24x24 px (44x44 for primary actions on touch). Add padding, not margin, to grow the target (WCAG 2.5.8).
+- **Responsive:** page and section spacing grows with the screen (`px-md md:px-xl`, or `px-4 md:px-8`); spacing inside a component usually does not.
+- **Whitespace over lines:** separate groups with space first, then a background (common region), and only then a border or divider.
+
+## RTL
+
+- The UI is right-to-left. Use logical sides: `ps` / `pe`, `ms` / `me`, `start-*` / `end-*`, `text-start`. `pl`, `pr`, `ml`, `mr` put the space on the wrong side when the direction changes. Keep a physical side only for something that is physically left or right in both directions, and say why in a comment.
+- No `space-x`: it adds margins on one side and breaks in RTL. Use `gap-x` on a flex or grid parent.
+- No negative margins to pull something into place. Fix the parent's padding or gap.
+
+## How it is checked
+
+- `.claude/hooks/ui-guard.mjs` refuses an edit that adds any of these (`spacing/...` rules): a step outside the scale, an off-grid value, an arbitrary value, inline style spacing, a physical side, `space-x`, a negative margin. Spacing that was already in the file before the edit is not refused.
+- `npm run audit:ui` counts all of them in `src/` (group "Spacing" in `.ui-audit/report.md`).
+- Proximity, rhythm and consistency are judged by the `ui-reviewer` subagent; no tool can.

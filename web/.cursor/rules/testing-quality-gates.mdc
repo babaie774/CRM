@@ -1,0 +1,29 @@
+---
+description: Testing, linting, validation, and completion gates
+alwaysApply: true
+---
+
+# Testing and Quality Gates
+
+Test files:
+
+- Do not create a test file (`*.test.*`, `*.spec.*`, fixtures, mocks, test helpers), a test dependency or a test script on your own. Create one only when the developer asks for it in that task.
+- Protection against regressions in this app is the tester's pass in `regression-testing.mdc`. It is mandatory for every change that alters behavior.
+
+Validation rules:
+
+- After substantive edits run, one at a time:
+  - `npx eslint --max-warnings=0 <changed files>`
+  - `npm run typecheck` (TypeScript strict; `any` is a lint error)
+  - `npm run validate:imports` (layer direction and the single `process.env` reader)
+- There is no test suite yet; say so instead of reporting tests as passed. Run `npm run build` only when the developer asks or before a release.
+- If validation is skipped, state why.
+- Do not mark work complete while known introduced lint, type or import errors remain.
+
+Completion gate:
+
+- Layer boundaries and dependency direction still hold.
+- Touched files are simpler or at least not more complex.
+- Introduced or exposed dead code, unused imports, duplicate local logic, and unclear names are cleaned.
+- Meaningful errors and user-facing states are preserved.
+- The regression pass is done and its result is in the report.

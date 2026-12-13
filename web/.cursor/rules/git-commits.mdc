@@ -1,0 +1,30 @@
+---
+description: Commit messages - a Conventional Commits subject and one plain paragraph, written as the developer writes them
+alwaysApply: true
+---
+
+# Commit messages
+
+Every commit reads as if the developer typed it by hand. The history is read by people; it is not a log of how the change was produced.
+
+## Format
+
+```
+fix(orders): keep the open item open after a reorder
+
+Moving an item above the open one closed the wrong panel, because the open index was not shifted with the move. The open index now follows the item, so the form the user is editing stays in view.
+```
+
+- **Subject:** `type(scope): summary`.
+  - `type` is one of `feat`, `fix`, `refactor`, `perf`, `docs`, `test`, `chore`, `build`, `ci`, `style`.
+  - `scope` is optional: the module or area (`orders`, `auth`, `dev`).
+  - The summary is lower case, imperative ("add", "fix", "keep"), has no full stop and fits in 72 characters with the prefix. It says what changed for the reader, not which files were touched.
+- **Body:** one blank line, then **one paragraph** of plain sentences. It says why the change was needed and what behaves differently now. Add a risk, a migration step or a follow-up only when there is one. Leave the body out when the subject already says everything.
+- English, like the rest of the history.
+
+## Not in a commit
+
+- No lists, headings, file-by-file inventories, test output or "this commit…" narration in the body.
+- Nothing that shows a tool wrote it: no `Co-Authored-By` line for an AI, no "Generated with" line, no emoji, and no mention of Claude, Anthropic, AI, an assistant or an agent. The same holds for branch names, tags, pull request titles and descriptions, and code comments.
+- Commit with the git identity that is already configured. Never change `user.name` or `user.email`.
+- One concern per commit. If the subject needs "and" to join two unrelated changes, make two commits.

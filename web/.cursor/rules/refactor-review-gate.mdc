@@ -1,0 +1,28 @@
+---
+description: Require architecture review before multi-file refactors
+alwaysApply: true
+---
+
+# Refactor Review Gate
+
+Before any refactor affecting more than 5 files, provide:
+
+- Architecture assessment
+- Existing pattern
+- Proposed pattern
+- Benefits
+- Risks
+- Estimated files affected
+
+Large-scale refactors must not proceed until this review is complete.
+
+Reject refactors that:
+
+- introduce a second API for an existing capability
+- increase abstraction without reducing duplication
+- add wrapper components without clear business value
+- increase indirection without improving maintainability
+
+Prefer deleting code over adding abstractions.
+
+Prefer consolidating patterns over introducing new ones.

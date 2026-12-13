@@ -1,0 +1,13 @@
+# CRM WEB PANEL - Cursor Rules Index
+
+Canonical rules: `.cursor/rules/*.mdc`. Do not write rule bodies in this file.
+
+Rule priority when rules conflict: security, tenant isolation and access control, runtime correctness, layer boundaries, simplicity, local conventions.
+
+Always applied: `architecture-boundaries.mdc`, `layer-boundary-enforcement.mdc`, `clean-code-discipline.mdc`, `testing-quality-gates.mdc`, `panel-security.mdc`, `regression-testing.mdc`, `ux-accessibility.mdc`, `spacing-layout.mdc`, `git-commits.mdc`.
+
+Scoped: `next-react-rules.mdc` (React / Next.js files), `tailwind-ui-rules.mdc` (UI, CSS, Tailwind 4, RTL), `api-data-access-rules.mdc` and `canonical-api.mdc` (`src/api/**`, hooks that call it), `security-env.mdc` (env, request, proxy), `socket-realtime-rules.mdc` (socket code), `refactor-review-gate.mdc` (refactors).
+
+Layers: `route (src/app) -> feature ui -> feature hooks -> @/api`. Root of `src` is limited to `app`, `feature`, `api`, `shared`.
+
+An intentional shortcut is marked `TODO[debt][owner][low|med|high]: reason`.

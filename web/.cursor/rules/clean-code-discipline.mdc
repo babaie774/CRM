@@ -1,0 +1,58 @@
+---
+description: Require disciplined pre-task cleanup and clean TypeScript standards
+alwaysApply: true
+---
+
+# Clean Code Discipline
+
+Before changing code, the agent must:
+
+- Read nearby code and follow existing patterns.
+- Identify directly related duplication, unclear names, dead code, misplaced responsibility, missing cleanup, and fragile error handling.
+- Improve small, directly related cleanliness issues while completing the task.
+- Avoid broad refactors, folder moves, API redesigns, dependency swaps, or unrelated cleanup without explicit approval.
+
+Leave touched code cleaner than you found it, but only inside the task boundary.
+
+Clean code means:
+
+- Names reveal intent and avoid vague words when a domain term exists.
+- Functions do one thing at one level of abstraction.
+- Conditionals stay simple; extract named predicates when logic grows.
+- Magic numbers and strings in logic become named constants.
+- Boolean parameter traps are avoided; use explicit option objects for multi-mode behavior.
+- Transformations are pure unless mutation is intentional and localized.
+- Modules stay cohesive and do not mix unrelated responsibilities.
+- Dead code, commented-out blocks, unused imports, and unused exports are removed when touched or introduced.
+
+## Comments: minimal
+
+The code has too many comments. Write almost none, and reduce them in the code you touch.
+
+- Default: no comment. A clear name, a small function or a named constant replaces it.
+- Write a comment only for what the code cannot say: why a non-obvious decision was made, a browser or library bug being worked around, a backend contract that looks wrong but is intended. One or two lines, English.
+- Never write: a comment that repeats the code (`// set loading to true`), section banners (`// ===== Handlers =====`), a JSDoc block that only restates names and parameters, a change note (`// added for X`, `// fixed`, `// new`), commented-out code, or an explanation of the task you were given.
+- No file header that describes what the file is.
+- In a function you are already changing, delete comments of the kinds above. Do not go through other functions or files to remove comments: that is unrelated cleanup.
+- Keep comments that carry real information: a `TODO[debt]...` mark, a lint-disable with its reason, a warning about a known trap.
+
+## Types are checked, behavior is not
+
+The panel is TypeScript (`strict`), so `npm run typecheck` catches broken props, return values and payload fields. There is no UI test suite: behavior is only caught by your own reading and the regression pass. So:
+
+- No `any` (ESLint refuses it) and no `as` cast to silence the compiler; type the backend payload in `src/api` once and let the types flow.
+
+- Before changing an export, a component's props, a hook's return value or a field name, list every reference (Serena references or Grep) and update all of them in the same change.
+- Never assume a field of a backend payload exists when its type says it can be missing; handle `undefined` or `null` explicitly.
+- New pure logic (formatters, normalizers, validators) is written as a pure function in `utils/`; keep it out of components.
+- Every change gets the regression pass in `regression-testing.mdc`. In the report, say what you checked and how, and what nobody verified.
+
+## Size
+
+Talazo's dashboard measured: half of the files under 65 lines, 90% under 180. Keep the CRM in that range; no lint rule enforces a limit.
+
+- A file you are adding to that is already over 250 lines: extract the part you are touching (a hook, a subcomponent, a pure helper) before adding more.
+- A component with more than about 5 `useState` / `useEffect` calls: move the flow to a hook in the feature's `hooks/`.
+- A function with more than 4 positional parameters: take one options object.
+
+A task is not complete until touched files are simpler or at least not more complex.

@@ -1,0 +1,28 @@
+---
+description: Panel layers and dependency direction
+alwaysApply: true
+---
+
+# Architecture Boundaries
+
+The panel is a thin client of the backend. It has three layers (Talazo's admin dashboard layout, kept on purpose). Do not create `application/`, `data/` or port folders here.
+
+`route (src/app) -> feature ui -> feature hooks -> @/api`
+
+- `src/app`: routes and layouts. A page composes feature components; it holds no data fetching logic and no business rules.
+- `src/feature/<name>/ui`: components. They render, collect input and own view state. They get data and actions from hooks.
+- `src/feature/<name>/hooks`: the feature's data and flow. This is the only feature layer that imports `@/api` (`npm run validate:imports` checks it).
+- `src/feature/<name>/utils`, `constants`: pure helpers and constants of that feature.
+- `src/api`: everything that knows the backend (endpoints, HTTP, socket, query hooks, mappers). Import it through the barrel, `from '@/api'`.
+- `src/shared`: generic building blocks (`components/base/*`, `hooks`, `utils`, `store`, `constants`, `providers`).
+
+Add-on packages: a feature belongs to one package (core, marketing, education, clinic), like its backend module. A core feature never imports an add-on feature; add-on menu items and routes are shown only when the tenant has the package (`panel-security.mdc`).
+
+Forbidden:
+
+- A `ui` component or a page calling `@/api`, axios, a socket client or storage directly. Add or extend a hook in the feature's `hooks/`.
+- A cross-feature import (`src/feature/a` importing `@/feature/b/...`). Move the generic part to `src/shared`, or compose the two features in the page (`npm run validate:imports` refuses it).
+- Feature-specific behavior, hostnames or endpoints inside `src/shared`.
+- A second way to do something that already has one (a second table, modal, form field, fetch helper). Search `src/shared/components/base` and `src/shared/hooks` first; prefer deleting to wrapping.
+
+A refactor that touches more than 5 files: state the current pattern, the proposed one, the risk and the file count, and wait for approval.

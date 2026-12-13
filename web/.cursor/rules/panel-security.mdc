@@ -1,0 +1,33 @@
+---
+description: Panel security - tenant roles, platform staff, packages, destructive actions, HTML, sensitive data, env
+alwaysApply: true
+---
+
+# Panel Security
+
+Tenant users manage their customers' personal data in this panel (phones, national ids, student and patient files). A mistake here is a production incident and a privacy breach.
+
+Roles and access:
+
+- Tenant users have tenant roles and permissions; the tenant also has a set of enabled packages (core plus add-ons). Platform staff (`admin`, `support`) run the service for all tenants. The route guard is the Next.js proxy (`src/proxy.ts`, added with login); the real access control is the backend. Hiding a button or a menu item is convenience, never protection.
+- Add-on screens (marketing, education, clinic) are shown only when the tenant has that package, and still handle a 403 from the backend with a clear message.
+- Backend URLs ending in `/support` are open to platform admin and support; URLs ending in `/admin` (billing, subscriptions, the staff audit log) are admin only. A screen that calls an `/admin` endpoint must not be reachable or rendered for support.
+- The panel never sends a tenant id that the user chose: the backend takes the tenant from the session.
+- The role, permissions and packages are read through one auth hook in `src/shared/hooks/auth` (added with login). Do not parse the session cookie in a feature.
+
+Destructive and financial actions:
+
+- Delete, merge, block, refund, invoice cancel, package change and bulk actions (bulk SMS, bulk assign) need a confirmation step (the existing modal) that names the target, and a disabled/loading state that prevents a double submit.
+- After a mutation, invalidate or refetch the affected queries. Do not patch the list by hand and assume the server agreed.
+- Show the server's error message for a failed mutation; never report success before the response.
+
+HTML and input:
+
+- No `dangerouslySetInnerHTML`. Rich text, when a feature needs it, is shown through one sanitized component in `src/shared/components/base`, added once.
+- A URL from the backend or a form is validated (http(s) only) before it is used in `href`, `src` or a redirect.
+
+Sensitive data and env:
+
+- Do not log tokens, phone numbers, national ids, medical or student data, or whole contact objects. Remove debug logging before finishing.
+- Environment values come from `src/api/config/env.ts`. Everything named `NEXT_PUBLIC_*` is shipped to the browser; a secret never gets that prefix.
+- No hostname of an environment is written in code. A new env value is added to `web/.env.example` and checked in `scripts/validate-env.js`; do not edit `.env`.

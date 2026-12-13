@@ -1,0 +1,24 @@
+---
+description: Next.js and React rendering, component, hook, and effect rules
+globs: src/**/*.{ts,tsx},next.config.mjs
+alwaysApply: false
+---
+
+# Next.js and React Rules
+
+- Prefer Server Components by default.
+- Use Client Components only for interactivity, browser APIs, subscriptions, client-only libraries, or local client state.
+- Keep `use client` files thin; delegate data and flow to the feature's hooks.
+- Do not put data-fetching transport details directly in presentational components.
+- Route files in `src/app` should compose features and framework concerns, not accumulate business logic.
+
+React discipline:
+
+- Components should render one clear UI concept.
+- Split large components by responsibility, not by arbitrary line count.
+- Avoid unnecessary effects; derive values during render when possible.
+- Effects must cleanup subscriptions, timers, observers, sockets, and event listeners.
+- Keep dependency arrays honest; do not silence hook warnings by hiding dependencies.
+- Use `useMemo`, `useCallback`, and `memo` only for clear referential stability or measured performance needs.
+
+User-facing UI must include relevant loading, error, empty, disabled, and success states.

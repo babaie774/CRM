@@ -1,0 +1,34 @@
+@import 'tailwindcss';
+
+/*
+ * Design tokens of the CRM mockup (dark petrol sidebar, amber accent, grey
+ * page, white bordered panels). Use these names, never raw hex values in
+ * components (tailwind-ui-rules.mdc). The package colours mark add-on
+ * screens: marketing orange, education blue, clinic pink.
+ */
+@theme {
+  --font-sans:
+    'IRANSansX', 'Vazirmatn', Tahoma, system-ui, -apple-system, sans-serif;
+
+  --color-page: #f1f3f1;
+  --color-surface: #ffffff;
+  --color-line: #dfe3df;
+  --color-ink: #1d2b2c;
+  --color-muted: #5b6b6c;
+  --color-danger: #b42318;
+
+  --color-sidebar: #0f3d42;
+  --color-sidebar-hover: #17525a;
+  --color-sidebar-text: #e6efee;
+  --color-accent: #f5b83d;
+
+  --color-package-marketing: #e8702a;
+  --color-package-education: #2f6fd6;
+  --color-package-clinic: #d6457a;
+}
+
+body {
+  font-family: var(--font-sans);
+  color: var(--color-ink);
+  background: var(--color-page);
+}

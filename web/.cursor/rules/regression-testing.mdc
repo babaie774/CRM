@@ -1,0 +1,56 @@
+---
+description: Mandatory tester's regression pass for every panel change, so a new feature does not break an existing one
+alwaysApply: true
+---
+
+# Regression Pass (work like a professional tester)
+
+The panel has no automated UI tests and none are created automatically. The typecheck catches broken types, not broken behavior. What keeps a new feature from breaking an old one is this pass. Do it for every change that alters behavior; a text-only or style-only change needs steps 1 and 5 only.
+
+## 1. Find the blast radius before editing
+
+List everything that uses what you are about to change, with Serena references or Grep, not from memory:
+
+- a component in `src/shared/components/base/*`: every feature screen that renders it;
+- a hook in `src/shared/hooks` or a feature's `hooks/`: every caller, and what each one reads from the return value;
+- a util, normalizer, formatter or constant: every import;
+- anything in `src/api`: every hook and feature that uses it;
+- a table column, filter, form field or query key: the list page, the detail or edit page, the URL filter state, and every mutation that invalidates that query.
+
+If more than about 10 places depend on it, prefer adding to it over changing its behavior, and say so.
+
+## 2. Write the scenarios before you call it done
+
+For the changed feature and for each affected screen from step 1, write the cases a tester would run. Cover the ones that apply:
+
+- **Roles and tenants:** each tenant role that can reach the screen (manager, agent, read-only), and platform staff (`admin`, `support`) where the screen is a staff screen. A 403 shows a message, not a blank page. A tenant without the add-on package does not see or reach its screens.
+- **Packages:** the screen with and without each add-on enabled; core screens must not break when no add-on is on.
+- **Data states:** loading, empty list, one row, many rows (pagination and virtual scroll), a missing or null field, a very long Persian text, a failed request.
+- **Forms:** valid submit, each validation error, submit twice quickly, submit then server error (values kept, error shown), edit an existing record (initial values load), cancel and reopen (no stale values).
+- **Filters and tables:** filter, clear, combine two filters, sort, change page, reload the page (state comes back from the URL), open a link with filters in a new tab, hide and show a column.
+- **Mutations:** the list and the detail view both show the new value afterwards; related counters and badges update; delete or block asks for confirmation and names the target.
+- **Money, invoices and payments:** amounts, signs and units are right; nothing is sent twice.
+- **Navigation:** direct URL, browser back, an id that does not exist, an expired session (goes to login, then back).
+- **Layout:** RTL, narrow width (mobile cards) and desktop, open modal or drawer on a small screen.
+
+Add the cases specific to the feature. Leave out a group only when the change cannot reach it, and say which ones you left out.
+
+## 3. Run them
+
+- If a dev server is already running, or the developer asks you to run it, exercise the scenarios in the browser, including the affected screens of **other** features from step 1, and read the console and the network tab for errors.
+- If it is not running, do not start one on your own (8 GB machine). Trace each scenario through the code instead: follow the props, the hook return value and the request payload on every caller found in step 1, and confirm each still gets what it reads.
+- Lint the changed files.
+
+## 4. Fix what the pass finds
+
+A scenario that fails because of your change is part of the task: fix it before reporting. A failure that was already there is reported, not fixed silently.
+
+## 5. Report
+
+End the task with a short test report:
+
+- the screens and features that depend on the change (from step 1);
+- the scenarios, each marked **checked in the browser**, **traced in code**, or **not checked** with the reason;
+- anything the developer should try by hand before release.
+
+Never write "tested" for something that was only traced in code.

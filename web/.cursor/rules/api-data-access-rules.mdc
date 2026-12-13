@@ -1,0 +1,29 @@
+---
+description: API, data access, state ownership, and contract rules
+globs: src/**/*.{ts,tsx}
+alwaysApply: false
+---
+
+# API, Data, and State Rules
+
+- All backend/network access lives in `src/api`.
+- `src/api` is a plain folder of this app (in Talazo it was a shared submodule). It follows the backend contract; a contract change follows the `api-contract-change` skill in the workspace root.
+- There is no HTTP client outside `src/api`. Do not create one in `src/shared` or a feature.
+- UI calls the feature's hooks; hooks call `@/api`. UI never touches an endpoint, HTTP, socket, storage or mapper.
+- Response shapes are the backend's Swagger document (`/docs` on the API) and the envelope in `src/api/http/request.ts`. The backend owns the contract: when a field is missing, do not invent it on the client; report it.
+- Data code converts transport payloads into stable application/UI-safe shapes.
+- External payloads must be validated, normalized, or mapped before they drive UI/application decisions.
+
+State ownership:
+
+- Prefer local state first.
+- Derive state when possible; do not duplicate source-of-truth.
+- Global state is allowed only for cross-app concerns and must live in `src/shared/store`. Filters, pagination and table state belong in the URL (one shared hook for it, added with the first list screen), not in a store.
+- Server state belongs in query/cache primitives, not duplicated into global stores without a clear reason.
+- Socket/server data must not be copied into multiple stores and components without a single ownership decision.
+
+Error contracts:
+
+- Do not swallow low-level errors silently.
+- Convert transport errors into predictable domain/UI-safe messages at boundaries.
+- Keep loading, success, empty, and failure contracts explicit.

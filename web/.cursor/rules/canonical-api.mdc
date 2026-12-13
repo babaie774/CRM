@@ -1,0 +1,40 @@
+---
+description: One canonical API per capability; no duplicate entry points or permanent dual systems
+alwaysApply: true
+---
+
+# Canonical API Rule
+
+For every capability there must be exactly one canonical API.
+
+Creating aliases, wrappers, adapters, compatibility layers, forwarding abstractions, or alternative entry points requires explicit architectural justification.
+
+Before introducing a new API, helper, hook, component, utility, or abstraction:
+
+1. Search for an existing implementation.
+2. Verify the capability is not already available.
+3. Reuse the existing solution whenever possible.
+
+If a new entry point is introduced, explain:
+
+- why the existing API is insufficient
+- why reuse is not possible
+- what maintenance cost is added
+- how duplication is avoided
+
+Multiple names for the same behavior are forbidden.
+
+Prefer consolidation over expansion.
+
+Prefer deletion over indirection.
+
+## Migration requirement
+
+When replacing an existing API:
+
+1. Audit current usage.
+2. Migrate consumers.
+3. Validate build/lint/tests.
+4. Remove the legacy implementation.
+
+Do not leave permanent dual systems in the codebase.

@@ -1,0 +1,1 @@
+../../.cursor/rules/spacing-layout.mdc

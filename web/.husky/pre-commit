@@ -1,0 +1,14 @@
+#!/bin/sh
+
+# Web part of the pre-commit hook, called by the root .husky/pre-commit from
+# inside web/ when web files are staged. One step at a time (8 GB machine).
+npx lint-staged --concurrent false || exit 1
+
+STAGED=$(git diff --cached --name-only --relative --diff-filter=ACMR -- 'src/*.ts' 'src/*.tsx')
+if [ -n "$STAGED" ]; then
+  # shellcheck disable=SC2086
+  npx eslint --max-warnings=0 $STAGED || exit 1
+fi
+
+npm run typecheck || exit 1
+npm run validate:imports || exit 1

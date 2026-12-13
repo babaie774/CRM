@@ -1,0 +1,60 @@
+{
+  "name": "crm-web",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "dev:http": "next dev -p 3001",
+    "build": "next build",
+    "start": "next start -p 3001",
+    "lint": "eslint .",
+    "audit:ui": "node scripts/ui-audit.mjs",
+    "format": "prettier --write 'src/**/*.{ts,tsx,json,css}'",
+    "typecheck": "tsc --noEmit",
+    "check:env": "node scripts/validate-env.js",
+    "validate:imports": "node scripts/validate-imports.js"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "^5.108.7",
+    "next": "16.5.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "16.5.1",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-security": "^4.2.1",
+    "lint-staged": "^17.7.0",
+    "playwright": "~1.66.0",
+    "postcss": "^8.5.35",
+    "prettier": "^3.10.2",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.75.0"
+  },
+  "lint-staged": {
+    "src/**/*.{ts,tsx}": [
+      "prettier --write",
+      "eslint --fix"
+    ],
+    "src/**/*.{json,css,md}": [
+      "prettier --write"
+    ]
+  },
+  "browserslist": {
+    "production": [
+      "defaults and supports es6-module"
+    ],
+    "development": [
+      "last 1 chrome version"
+    ]
+  }
+}

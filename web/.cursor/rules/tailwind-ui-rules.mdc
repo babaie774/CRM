@@ -1,0 +1,27 @@
+---
+description: Tailwind 4, reusable UI, RTL and accessibility rules for the CRM panel
+globs: src/**/*.{ts,tsx,css}
+alwaysApply: false
+---
+
+# Tailwind and UI Rules
+
+- This app is **Tailwind 4**. Design tokens live in `src/app/globals.css` under `@theme` (page, surface, line, ink, muted, danger, sidebar, accent and one colour per package). There is no `tailwind.config.*`; do not add one or use Tailwind 3 syntax.
+- Use the token classes (`bg-surface`, `text-muted`, `border-line`, `bg-sidebar`, `text-accent` …). A raw hex, `px` value or z-index in a class is allowed only when no token fits, and then a new token is the better fix.
+- Build screens from `src/shared/components/base/*` first (`Panel` and the base parts added next to it). Add a new base component only when a second feature needs it; until then keep it in the feature.
+- The panel is Persian and RTL (`<html lang="fa" dir="rtl">`). Use logical classes (`ms-*`, `me-*`, `ps-*`, `pe-*`, `start-*`, `end-*`, `text-start`) instead of `ml/mr/left/right`. Check every layout change in RTL.
+- Persian UI text: keep labels short and `whitespace-nowrap` where they sit in a row (the font is wide); no abbreviations; every number says what it is. Numbers and dates are shown with Persian digits and the Jalali calendar through one shared formatter, not ad hoc.
+- A package (marketing, education, clinic) has its own colour token; use it only for that package's marks (chips, badges, sidebar group), not for general state.
+- Repeated class groups become a small component or a local constant when reuse is real.
+- Keep className conditions readable; extract named predicates or variant helpers when conditions carry meaning.
+- Do not hide business rules inside className expressions.
+
+Accessibility is mandatory:
+
+- Interactive elements must have accessible names.
+- Buttons and links must use the correct semantic element.
+- Forms must connect labels, errors, hints, and disabled/loading states.
+- Modals, menus, drawers, and popovers must support focus management, keyboard use, and escape/close behavior.
+- Visual state changes must not rely on color alone.
+
+UI quality includes loading, error, empty, disabled, success, and responsive states where relevant.

@@ -1,0 +1,29 @@
+---
+description: Enforce strict layer boundaries between shared and feature
+alwaysApply: true
+---
+
+# Strict Layer Boundary Enforcement
+
+Cursor must strictly respect project layer boundaries in every change.
+
+## Mandatory Rules
+
+- `shared` is generic and reusable. It must not include domain-specific logic, hostnames, endpoints, feature names, or business decisions.
+- `feature/*` contains feature-specific decisions and may consume `shared`.
+- Dependency direction is one-way: `feature -> shared` is allowed, `shared -> feature` is forbidden.
+- If a rule conflict appears, do not break boundaries. Refactor by extracting shared abstractions into `shared` and keep feature details in `feature/*`.
+
+## Examples
+
+- **Forbidden in shared**: checks like `hostname === 'api.example.com'`, contact/deal/invoice specific conditions, or feature-only constants.
+- **Allowed in shared**: generic helpers such as URL parsing, validation utilities, reusable UI primitives, and neutral policies.
+- **Required in feature**: selecting policy behavior for feature-specific flows and passing options to shared components.
+
+`npm run validate:imports` (`scripts/validate-imports.js`) checks this boundary and the other layer rules; run it after editing `src/shared`, a feature or `src/api`. There are no known exceptions; keep it that way.
+
+## Enforcement
+
+- Never place feature-specific fallback logic inside `shared` files.
+- When editing `shared`, verify the code remains domain-agnostic before finalizing.
+- If uncertain, prefer a neutral API in `shared` and perform concrete decisions in `feature/*`.

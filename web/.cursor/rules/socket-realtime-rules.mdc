@@ -1,0 +1,27 @@
+---
+description: Socket.io and realtime event ownership rules
+globs: src/**/*.{ts,tsx}
+alwaysApply: false
+---
+
+# Socket and Realtime Rules
+
+Socket.io is a data/detail concern, not a UI concern.
+
+- There is no socket in the CRM yet. When one is added, connection setup belongs in `src/api` adapters or clearly isolated integration code.
+- UI must not scatter raw `socket.on`, `socket.emit`, reconnection, or payload mapping logic.
+- Event names must be centralized near the socket adapter or feature data boundary.
+- Payload mapping must happen before data reaches UI/application code.
+- Reconnection, authentication, stale connection, and error behavior must be explicit when touched.
+
+Lifecycle rules:
+
+- Every subscription must have a matching cleanup.
+- Effects that register listeners must unregister the exact same listener.
+- Avoid creating multiple connections for the same runtime concern.
+- Do not emit events from presentational components; route through a hook/application contract.
+- Realtime state must have one clear owner and must not fight query/server cache state.
+
+Testing expectation:
+
+- For behavior changes, check subscription, unsubscription, emitted payloads, received payload mapping, and error/reconnect behavior as part of the regression pass. Write a test file only when the developer asks.
