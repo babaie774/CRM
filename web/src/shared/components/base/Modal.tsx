@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { COMMON_TEXT } from '@/shared/constants/common-text';
 
 interface ModalProps {
   title: string;
@@ -8,8 +9,6 @@ interface ModalProps {
   onClose: () => void;
   children: ReactNode;
 }
-
-const CLOSE_LABEL = 'بستن';
 
 /** Native <dialog>: focus trap, Escape and the backdrop come from the browser. */
 export function Modal({ title, isOpen, onClose, children }: ModalProps) {
@@ -39,7 +38,7 @@ export function Modal({ title, isOpen, onClose, children }: ModalProps) {
           onClick={onClose}
           className="min-h-9 rounded-md px-3 text-sm text-muted hover:bg-page focus-visible:outline-2 focus-visible:outline-accent"
         >
-          {CLOSE_LABEL}
+          {COMMON_TEXT.CLOSE}
         </button>
       </div>
       <div className="p-4">{isOpen ? children : null}</div>

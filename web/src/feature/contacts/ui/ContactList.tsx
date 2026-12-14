@@ -26,6 +26,7 @@ import { useContactList } from '../hooks/useContactList';
 
 import { ContactForm } from './ContactForm';
 import { SendSmsForm } from './SendSmsForm';
+import { COMMON_TEXT } from '@/shared/constants/common-text';
 
 const STAGE_OPTIONS = Object.entries(STAGE_LABELS).map(([value, label]) => ({
   value,
@@ -150,7 +151,7 @@ export function ContactList({ savedFilters }: { savedFilters?: ReactNode }) {
                   <td className="px-4 py-2 font-bold whitespace-nowrap">
                     <Link
                       href={`/contacts/${contact.id}`}
-                      className="inline-flex min-h-6 items-center hover:underline focus-visible:outline-2 focus-visible:outline-accent"
+                      className="inline-flex min-h-6 min-w-6 items-center hover:underline focus-visible:outline-2 focus-visible:outline-accent"
                     >
                       {contact.name}
                     </Link>
@@ -179,7 +180,7 @@ export function ContactList({ savedFilters }: { savedFilters?: ReactNode }) {
       {list.result ? (
         <>
           <p className="text-xs text-muted">
-            {formatNumber(list.result.total)} مخاطب
+            {COMMON_TEXT.CONTACT_COUNT(formatNumber(list.result.total))}
           </p>
           <Pagination
             page={list.page}

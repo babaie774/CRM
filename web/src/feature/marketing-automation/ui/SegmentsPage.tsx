@@ -1,5 +1,6 @@
 'use client';
 
+import { COMMON_TEXT } from '@/shared/constants/common-text';
 import { useState } from 'react';
 
 import { EditableList } from '@/shared/components/base/EditableList';
@@ -54,7 +55,7 @@ export function SegmentsPage() {
           title: segment.name,
           details: `${TEXT.SIZE(formatNumber(segment.size))} · ${segment.conditions
             .map(describe)
-            .join('، ')}`,
+            .join(COMMON_TEXT.LIST_SEPARATOR)}`,
           deleteMessage: TEXT.DELETE_CONFIRM(segment.name),
         }))}
         isDeleting={page.isDeleting}

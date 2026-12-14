@@ -1,4 +1,6 @@
-export const PORTAL_PAGES_TEXT = {
+import { localized } from '@/shared/i18n/localized';
+
+export const PORTAL_PAGES_TEXT = localized({
   LOADING: 'در حال بارگیری…',
   LOAD_ERROR: 'این صفحه پیدا نشد یا بارگیری نشد.',
   BACK: 'بازگشت به پورتال',
@@ -12,7 +14,7 @@ export const PORTAL_PAGES_TEXT = {
   YES: 'بله',
   NO: 'خیر',
   DOWNLOAD: (name: string) => `دریافت ${name}`,
-} as const;
+} as const);
 
 export const PORTAL_PAGES_PATHS = {
   HOME: '/portal',

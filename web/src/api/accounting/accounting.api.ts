@@ -4,6 +4,7 @@ import { ApiError } from '../http/api-error';
 import { apiDownload, apiGet, apiPage, apiSend } from '../http/request';
 import { INVOICES_AREA } from '../invoices/invoices.api';
 import { invalidateAreas, useTenantQuery } from '../shared/tenant-query';
+import { COMMON_TEXT } from '@/shared/constants/common-text';
 
 export type AccountingProvider = 'http_json' | 'file';
 export type AccountingCurrency = 'IRR' | 'IRT';
@@ -174,7 +175,6 @@ export const useRetryAccountingItemMutation = () =>
     apiSend<AccountingSyncItem>('POST', `/accounting/items/${id}/retry`)
   );
 
-const INVOICE_NOT_FOUND = 'فاکتوری با این شماره پیدا نشد';
 const INVOICE_NOT_FOUND_CODE = 'INVOICE_NOT_FOUND';
 const NOT_FOUND = 404;
 
@@ -190,7 +190,11 @@ const matchSettlement = async (input: {
   });
   const invoice = page.items[0];
   if (!invoice)
-    throw new ApiError(INVOICE_NOT_FOUND, NOT_FOUND, INVOICE_NOT_FOUND_CODE);
+    throw new ApiError(
+      COMMON_TEXT.INVOICE_NUMBER_NOT_FOUND,
+      NOT_FOUND,
+      INVOICE_NOT_FOUND_CODE
+    );
   return apiSend<AccountingSyncItem>(
     'POST',
     `/accounting/items/${input.id}/match`,

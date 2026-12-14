@@ -1,10 +1,15 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 
-export const metadata: Metadata = {
-  title: 'گفت‌وگوی آنلاین',
-  robots: { index: false, follow: false },
-};
+import { COMMON_TEXT } from '@/shared/constants/common-text';
+import { localizedTitle } from '@/shared/i18n/locale-server';
+
+export async function generateMetadata(): Promise<Metadata> {
+  return {
+    title: await localizedTitle(COMMON_TEXT.TITLE_CHAT),
+    robots: { index: false, follow: false },
+  };
+}
 
 export default function WebChatLayout({ children }: { children: ReactNode }) {
   return (

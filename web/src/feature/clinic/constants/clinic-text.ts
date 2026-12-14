@@ -1,3 +1,4 @@
+import { localized } from '@/shared/i18n/localized';
 import type { ChipTone } from '@/shared/components/base/Chip';
 
 import type {
@@ -22,20 +23,20 @@ export const CLINIC_PATHS = {
   patientOf: (contactId: string) => `/clinic/patients/${contactId}`,
 };
 
-export const ROLE_LABELS: Record<ClinicRole, string> = {
+export const ROLE_LABELS: Record<ClinicRole, string> = localized({
   doctor: 'پزشک',
   nurse: 'پرستار',
   reception: 'منشی',
   cashier: 'صندوق',
-};
+});
 
-export const VISIT_STATUS_LABELS: Record<VisitStatus, string> = {
+export const VISIT_STATUS_LABELS: Record<VisitStatus, string> = localized({
   waiting: 'در انتظار',
   in_visit: 'در حال ویزیت',
   checkout: 'در صندوق',
   closed: 'بسته',
   cancelled: 'لغو',
-};
+});
 
 export const VISIT_STATUS_TONES: Record<VisitStatus, ChipTone> = {
   waiting: 'warn',
@@ -45,19 +46,19 @@ export const VISIT_STATUS_TONES: Record<VisitStatus, ChipTone> = {
   cancelled: 'neutral',
 };
 
-export const VISIT_SOURCE_LABELS: Record<VisitSource, string> = {
+export const VISIT_SOURCE_LABELS: Record<VisitSource, string> = localized({
   walk_in: 'حضوری',
   booking: 'نوبت',
   referral: 'ارجاع',
-};
+});
 
-export const BOOKING_STATUS_LABELS: Record<BookingStatus, string> = {
+export const BOOKING_STATUS_LABELS: Record<BookingStatus, string> = localized({
   booked: 'رزرو',
   checked_in: 'پذیرش شد',
   cancelled: 'لغو',
   late_cancelled: 'لغو دیرهنگام',
   no_show: 'نیامد',
-};
+});
 
 export const BOOKING_STATUS_TONES: Record<BookingStatus, ChipTone> = {
   booked: 'info',
@@ -67,52 +68,56 @@ export const BOOKING_STATUS_TONES: Record<BookingStatus, ChipTone> = {
   no_show: 'bad',
 };
 
-export const DEPOSIT_LABELS: Record<DepositStatus, string> = {
+export const DEPOSIT_LABELS: Record<DepositStatus, string> = localized({
   none: 'بدون بیعانه',
   paid: 'بیعانه پرداخت شد',
   applied: 'بیعانه به کیف پول رفت',
   refunded: 'بیعانه برگشت',
   forfeited: 'بیعانه سوخت',
-};
+});
 
-export const REFERRAL_STATUS_LABELS: Record<ReferralStatus, string> = {
-  open: 'باز',
-  accepted: 'پذیرفته',
-  cancelled: 'لغو',
-};
+export const REFERRAL_STATUS_LABELS: Record<ReferralStatus, string> = localized(
+  {
+    open: 'باز',
+    accepted: 'پذیرفته',
+    cancelled: 'لغو',
+  }
+);
 
-export const WAITLIST_STATUS_LABELS: Record<WaitlistStatus, string> = {
-  waiting: 'در انتظار',
-  offered: 'وقت پیشنهاد شد',
-  booked: 'نوبت گرفت',
-  removed: 'حذف شد',
-};
+export const WAITLIST_STATUS_LABELS: Record<WaitlistStatus, string> = localized(
+  {
+    waiting: 'در انتظار',
+    offered: 'وقت پیشنهاد شد',
+    booked: 'نوبت گرفت',
+    removed: 'حذف شد',
+  }
+);
 
-export const WALLET_KIND_LABELS: Record<WalletEntryKind, string> = {
+export const WALLET_KIND_LABELS: Record<WalletEntryKind, string> = localized({
   charge: 'شارژ',
   deposit: 'بیعانه',
   spend: 'پرداخت',
   refund: 'برگشت وجه',
   penalty: 'جریمه',
   adjust: 'اصلاح دستی',
-};
+});
 
-export const CONSENT_LEVEL_LABELS: Record<ConsentLevel, string> = {
+export const CONSENT_LEVEL_LABELS: Record<ConsentLevel, string> = localized({
   general: 'عمومی',
   clinical: 'درمانی',
-};
+});
 
-export const FIELD_TYPE_LABELS: Record<FormFieldType, string> = {
+export const FIELD_TYPE_LABELS: Record<FormFieldType, string> = localized({
   text: 'متن',
   number: 'عدد',
   choice: 'انتخابی',
   check: 'بله/خیر',
-};
+});
 
 export const toOptions = <T extends string>(labels: Record<T, string>) =>
   (Object.keys(labels) as T[]).map(value => ({ value, label: labels[value] }));
 
-export const CLINIC_TEXT = {
+export const CLINIC_TEXT = localized({
   QUEUE_TITLE: 'پذیرش و صف',
   FRONT_DESK_TITLE: 'صندوق و ارجاع‌ها',
   BOOKINGS_TITLE: 'نوبت‌های کلینیک',
@@ -267,4 +272,4 @@ export const CLINIC_TEXT = {
   YES: 'بله',
   NO: 'خیر',
   CLINIC_LINK: 'پرونده کلینیک',
-} as const;
+} as const);

@@ -10,7 +10,7 @@ import { formatDate } from '@/shared/utils/format';
 import {
   CONTENT_LABELS,
   EXT_TEXT as TEXT,
-  LIST_SEPARATOR,
+  listSeparator,
 } from '../constants/ext-text';
 import { usePackagesPage } from '../hooks/useConfigHub';
 
@@ -71,7 +71,7 @@ export function PackagesPage() {
                         ([kind, names]) =>
                           [
                             CONTENT_LABELS[kind] ?? kind,
-                            names.join(LIST_SEPARATOR),
+                            names.join(listSeparator()),
                           ] as [string, string]
                       ),
                   ]}

@@ -1,7 +1,8 @@
+import { localized } from '@/shared/i18n/localized';
 import type { TaskPriority, TaskView } from '@/api';
 import type { ChipTone } from '@/shared/components/base/Chip';
 
-export const TASKS_TEXT = {
+export const TASKS_TEXT = localized({
   TITLE: 'وظایف',
   NEW: 'وظیفه تازه',
   TASK_TITLE: 'عنوان',
@@ -19,22 +20,22 @@ export const TASKS_TEXT = {
   LOAD_ERROR: 'دریافت وظایف ممکن نشد',
   OVERDUE: 'عقب‌افتاده',
   VIEWS_LABEL: 'نمای وظایف',
-} as const;
+} as const);
 
-export const VIEW_TABS: { view: TaskView; label: string }[] = [
+export const VIEW_TABS: { view: TaskView; label: string }[] = localized([
   { view: 'today', label: 'امروز' },
   { view: 'overdue', label: 'عقب‌افتاده' },
   { view: 'upcoming', label: 'آینده' },
   { view: 'open', label: 'همه باز' },
   { view: 'done', label: 'انجام‌شده' },
-];
+]);
 
-export const PRIORITY_LABELS: Record<TaskPriority, string> = {
+export const PRIORITY_LABELS: Record<TaskPriority, string> = localized({
   low: 'کم',
   normal: 'عادی',
   high: 'زیاد',
   urgent: 'فوری',
-};
+});
 
 export const PRIORITY_TONES: Record<TaskPriority, ChipTone> = {
   low: 'neutral',

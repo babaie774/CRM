@@ -20,6 +20,7 @@ import type { Product } from '../hooks/types';
 import { useProductsPage, type ActiveFilter } from '../hooks/useProducts';
 
 import { ProductForm } from './ProductForm';
+import { COMMON_TEXT } from '@/shared/constants/common-text';
 
 const PAGE_LIMIT = 30;
 
@@ -89,7 +90,7 @@ export function ProductsPage() {
               product.sku ?? '—',
               product.category ?? '—',
               formatTomans(product.unitPrice),
-              `${formatNumber(product.taxRate)}٪`,
+              COMMON_TEXT.PERCENT(formatNumber(product.taxRate)),
               <Chip
                 key="status"
                 label={product.isActive ? TEXT.ACTIVE : TEXT.INACTIVE}

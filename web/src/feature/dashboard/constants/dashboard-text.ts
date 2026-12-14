@@ -1,4 +1,6 @@
-export const DASHBOARD_TEXT = {
+import { localized } from '@/shared/i18n/localized';
+
+export const DASHBOARD_TEXT = localized({
   TITLE: 'پیشخوان',
   OVERDUE_BAR: (count: string) => `${count} وظیفه از موعدش گذشته است`,
   OVERDUE_LINK: 'دیدن وظایف عقب‌افتاده',
@@ -17,4 +19,4 @@ export const DASHBOARD_TEXT = {
   NO_TASKS_TODAY: 'برای امروز کاری ثبت نشده است',
   DONE: 'انجام شد',
   LOAD_ERROR: 'دریافت اطلاعات پیشخوان ممکن نشد',
-} as const;
+} as const);

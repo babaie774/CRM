@@ -1,6 +1,7 @@
+import { localized } from '@/shared/i18n/localized';
 import type { DealRequiredField } from '../hooks/types';
 
-export const PIPELINE_SETTINGS_TEXT = {
+export const PIPELINE_SETTINGS_TEXT = localized({
   TITLE: 'قیف‌ها و مراحل فروش',
   HINT: 'برای هر مرحله احتمال موفقیت، مهلت بدون اقدام و فیلدهای لازم را تعیین کنید.',
   LIST: 'قیف‌های فروش',
@@ -24,12 +25,13 @@ export const PIPELINE_SETTINGS_TEXT = {
   DELETE_CONFIRM: (name: string) =>
     `قیف «${name}» حذف شود؟ قیفی که معامله باز دارد حذف نمی‌شود.`,
   STAGE_COUNT: (count: number, names: string) => `${count} مرحله: ${names}`,
-} as const;
+} as const);
 
-export const REQUIRED_FIELD_LABELS: Record<DealRequiredField, string> = {
-  value: 'مبلغ',
-  expectedCloseDate: 'تاریخ احتمالی بستن',
-  probability: 'احتمال',
-  notes: 'یادداشت',
-  competitors: 'رقبا',
-};
+export const REQUIRED_FIELD_LABELS: Record<DealRequiredField, string> =
+  localized({
+    value: 'مبلغ',
+    expectedCloseDate: 'تاریخ احتمالی بستن',
+    probability: 'احتمال',
+    notes: 'یادداشت',
+    competitors: 'رقبا',
+  });

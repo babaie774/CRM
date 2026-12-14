@@ -1,3 +1,4 @@
+import { localized } from '@/shared/i18n/localized';
 import type { ChipTone } from '@/shared/components/base/Chip';
 
 import type { BankRecordStatus, CallListKind } from '../hooks/types';
@@ -10,26 +11,26 @@ export const CALL_BANK_PATHS = {
   leadOf: (id: string) => `/leads/${id}`,
 };
 
-export const KIND_LABELS: Record<CallListKind, string> = {
+export const KIND_LABELS: Record<CallListKind, string> = localized({
   raw: 'خام',
   warm: 'گرم',
   customer: 'مشتریان',
-};
+});
 
-export const KIND_HINTS: Record<CallListKind, string> = {
+export const KIND_HINTS: Record<CallListKind, string> = localized({
   raw: 'شماره‌های ناشناس؛ پیش از ارسال به فروش فیلدهای الزامی پر شود',
   warm: 'آشنا با کسب‌وکار؛ بدون بررسی به فروش می‌رود',
   customer: 'مشتریان فعلی، برای پیگیری یا فروش دوباره',
-};
+});
 
-export const STATUS_LABELS: Record<BankRecordStatus, string> = {
+export const STATUS_LABELS: Record<BankRecordStatus, string> = localized({
   pool: 'در مخزن',
   active: 'در صف تماس',
   called: 'تماس گرفته شد',
   closed: 'بسته',
   sales: 'ارسال به فروش',
   dnc: 'منع تماس',
-};
+});
 
 export const STATUS_TONES: Record<BankRecordStatus, ChipTone> = {
   pool: 'neutral',
@@ -42,15 +43,15 @@ export const STATUS_TONES: Record<BankRecordStatus, ChipTone> = {
 
 export type CodeEffect = 'none' | 'retry' | 'close' | 'sales' | 'dnc';
 
-export const EFFECT_LABELS: Record<CodeEffect, string> = {
+export const EFFECT_LABELS: Record<CodeEffect, string> = localized({
   none: 'فقط ثبت',
   retry: 'تماس دوباره بعد از چند ساعت',
   close: 'بستن رکورد',
   sales: 'ارسال به فروش',
   dnc: 'منع تماس دائمی',
-};
+});
 
-export const CALL_BANK_TEXT = {
+export const CALL_BANK_TEXT = localized({
   NO_VALUE: '—',
   SEPARATOR: '، ',
   // queue
@@ -175,4 +176,4 @@ export const CALL_BANK_TEXT = {
   DNC_EMPTY: 'شماره‌ای در فهرست منع تماس نیست.',
   REASON: 'دلیل',
   DATE: 'تاریخ',
-} as const;
+} as const);

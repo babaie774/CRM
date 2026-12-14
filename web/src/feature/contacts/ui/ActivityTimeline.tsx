@@ -1,5 +1,6 @@
 'use client';
 
+import { COMMON_TEXT } from '@/shared/constants/common-text';
 import { useState, type FormEvent } from 'react';
 
 import type { Activity, ActivityType } from '../hooks/types';
@@ -153,7 +154,9 @@ export function ActivityTimeline({
               {activity.mentionedUserIds.length > 0 ? (
                 <p className="text-xs text-muted">
                   {CONTACTS_TEXT.MENTIONED}{' '}
-                  {activity.mentionedUserIds.map(userName).join('، ')}
+                  {activity.mentionedUserIds
+                    .map(userName)
+                    .join(COMMON_TEXT.LIST_SEPARATOR)}
                 </p>
               ) : null}
             </li>

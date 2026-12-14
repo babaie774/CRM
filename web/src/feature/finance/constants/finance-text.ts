@@ -1,3 +1,4 @@
+import { localized } from '@/shared/i18n/localized';
 import type { ChipTone } from '@/shared/components/base/Chip';
 
 import type {
@@ -8,7 +9,7 @@ import type {
   TaxSubmissionStatus,
 } from '../hooks/types';
 
-export const FINANCE_TEXT = {
+export const FINANCE_TEXT = localized({
   LOAD_ERROR: 'اطلاعات بارگیری نشد. صفحه را دوباره باز کنید.',
   SAVE: 'ذخیره',
   SAVED: 'ذخیره شد.',
@@ -139,20 +140,22 @@ export const FINANCE_TEXT = {
   SELLER_SIGN: 'مهر و امضای فروشنده',
   BUYER_SIGN: 'مهر و امضای خریدار',
   BACK: 'بازگشت به فاکتور',
-} as const;
+} as const);
 
-export const PERIOD_LABELS: Record<ContractPeriod, string> = {
+export const PERIOD_LABELS: Record<ContractPeriod, string> = localized({
   monthly: 'ماهانه',
   quarterly: 'سه‌ماهه',
   yearly: 'سالانه',
-};
+});
 
-export const CONTRACT_STATUS_LABELS: Record<ContractStatus, string> = {
-  active: 'فعال',
-  paused: 'متوقف',
-  cancelled: 'لغو شده',
-  ended: 'پایان یافته',
-};
+export const CONTRACT_STATUS_LABELS: Record<ContractStatus, string> = localized(
+  {
+    active: 'فعال',
+    paused: 'متوقف',
+    cancelled: 'لغو شده',
+    ended: 'پایان یافته',
+  }
+);
 
 export const CONTRACT_STATUS_TONES: Record<ContractStatus, ChipTone> = {
   active: 'good',
@@ -161,11 +164,11 @@ export const CONTRACT_STATUS_TONES: Record<ContractStatus, ChipTone> = {
   ended: 'neutral',
 };
 
-export const PAY_LINK_STATUS_LABELS: Record<PayLinkStatus, string> = {
+export const PAY_LINK_STATUS_LABELS: Record<PayLinkStatus, string> = localized({
   open: 'باز',
   paid: 'پرداخت شده',
   cancelled: 'باطل',
-};
+});
 
 export const PAY_LINK_STATUS_TONES: Record<PayLinkStatus, ChipTone> = {
   open: 'info',
@@ -173,12 +176,14 @@ export const PAY_LINK_STATUS_TONES: Record<PayLinkStatus, ChipTone> = {
   cancelled: 'neutral',
 };
 
-export const TAX_STATUS_LABELS: Record<TaxSubmissionStatus, string> = {
-  pending: 'در انتظار پاسخ',
-  accepted: 'پذیرفته شد',
-  rejected: 'رد شد',
-  failed: 'ارسال نشد',
-};
+export const TAX_STATUS_LABELS: Record<TaxSubmissionStatus, string> = localized(
+  {
+    pending: 'در انتظار پاسخ',
+    accepted: 'پذیرفته شد',
+    rejected: 'رد شد',
+    failed: 'ارسال نشد',
+  }
+);
 
 export const TAX_STATUS_TONES: Record<TaxSubmissionStatus, ChipTone> = {
   pending: 'warn',
@@ -187,10 +192,10 @@ export const TAX_STATUS_TONES: Record<TaxSubmissionStatus, ChipTone> = {
   failed: 'bad',
 };
 
-export const TAX_SUBJECT_LABELS: Record<TaxSubject, string> = {
+export const TAX_SUBJECT_LABELS: Record<TaxSubject, string> = localized({
   original: 'اصلی',
   cancellation: 'ابطال',
-};
+});
 
 export const FINANCE_PATHS = {
   settings: '/settings/finance',

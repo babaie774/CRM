@@ -1,5 +1,6 @@
 'use client';
 
+import { COMMON_TEXT } from '@/shared/constants/common-text';
 import { useState, type FormEvent } from 'react';
 
 import { SelectField, TextField } from '@/shared/components/base/Field';
@@ -73,7 +74,7 @@ export function WalletPanel(props: WalletPanelProps) {
                   <span>{WALLET_KIND_LABELS[row.kind]}</span>
                   <span className="text-xs text-muted">
                     {formatDateTime(row.createdAt)}
-                    {row.note ? `، ${row.note}` : ''}
+                    {row.note ? `${COMMON_TEXT.LIST_SEPARATOR}${row.note}` : ''}
                   </span>
                 </span>
                 <span

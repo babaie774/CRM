@@ -1,7 +1,8 @@
+import { localized } from '@/shared/i18n/localized';
 import type { InvoiceKind, InvoiceStatus, PaymentMethod } from '@/api';
 import type { ChipTone } from '@/shared/components/base/Chip';
 
-export const INVOICES_TEXT = {
+export const INVOICES_TEXT = localized({
   TITLE: 'فاکتورها و پیش‌فاکتورها',
   NEW: 'سند تازه',
   KIND: 'نوع سند',
@@ -42,14 +43,14 @@ export const INVOICES_TEXT = {
   SUMMARY_OVERDUE: 'سررسیدگذشته',
   SUMMARY_RECEIVED: 'دریافتی این ماه',
   SUMMARY_QUOTES: 'پیش‌فاکتورهای باز',
-} as const;
+} as const);
 
-export const KIND_LABELS: Record<InvoiceKind, string> = {
+export const KIND_LABELS: Record<InvoiceKind, string> = localized({
   invoice: 'فاکتور',
   quote: 'پیش‌فاکتور',
-};
+});
 
-export const STATUS_LABELS: Record<InvoiceStatus, string> = {
+export const STATUS_LABELS: Record<InvoiceStatus, string> = localized({
   draft: 'پیش‌نویس',
   sent: 'ارسال‌شده',
   accepted: 'پذیرفته',
@@ -61,7 +62,7 @@ export const STATUS_LABELS: Record<InvoiceStatus, string> = {
   partially_paid: 'بخشی پرداخت‌شده',
   paid: 'پرداخت‌شده',
   cancelled: 'لغوشده',
-};
+});
 
 export const STATUS_TONES: Record<InvoiceStatus, ChipTone> = {
   draft: 'neutral',
@@ -77,10 +78,10 @@ export const STATUS_TONES: Record<InvoiceStatus, ChipTone> = {
   cancelled: 'bad',
 };
 
-export const METHOD_LABELS: Record<PaymentMethod, string> = {
+export const METHOD_LABELS: Record<PaymentMethod, string> = localized({
   card: 'کارتخوان',
   transfer: 'انتقال بانکی',
   cash: 'نقد',
   cheque: 'چک',
   online: 'درگاه آنلاین',
-};
+});

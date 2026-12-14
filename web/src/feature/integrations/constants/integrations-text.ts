@@ -1,7 +1,8 @@
+import { localized } from '@/shared/i18n/localized';
 import type { WebhookDeliveryStatus } from '../hooks/types';
 import type { ChipTone } from '@/shared/components/base/Chip';
 
-export const INTEGRATIONS_TEXT = {
+export const INTEGRATIONS_TEXT = localized({
   TITLE: 'اتصال‌ها و وب‌هوک',
   KEYS: 'کلیدهای API',
   KEYS_HINT:
@@ -51,14 +52,16 @@ export const INTEGRATIONS_TEXT = {
   REDELIVER: 'ارسال دوباره',
   LOAD_ERROR: 'دریافت اطلاعات ممکن نشد',
   NONE: '—',
-} as const;
+} as const);
 
-export const DELIVERY_LABELS: Record<WebhookDeliveryStatus, string> = {
-  pending: 'در انتظار',
-  sending: 'در حال ارسال',
-  succeeded: 'رسید',
-  failed: 'ناموفق',
-};
+export const DELIVERY_LABELS: Record<WebhookDeliveryStatus, string> = localized(
+  {
+    pending: 'در انتظار',
+    sending: 'در حال ارسال',
+    succeeded: 'رسید',
+    failed: 'ناموفق',
+  }
+);
 
 export const DELIVERY_TONES: Record<WebhookDeliveryStatus, ChipTone> = {
   pending: 'warn',

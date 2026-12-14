@@ -1,4 +1,6 @@
-export const TRASH_TEXT = {
+import { localized } from '@/shared/i18n/localized';
+
+export const TRASH_TEXT = localized({
   TITLE: 'سطل بازیافت',
   HINT: 'موارد حذف‌شده تا ۳۰ روز اینجا می‌مانند و بعد برای همیشه پاک می‌شوند. مخاطب با یادداشت‌ها، وظایف، نوبت‌ها و فایل‌هایش برمی‌گردد.',
   TYPES: 'نوع رکورد',
@@ -10,9 +12,9 @@ export const TRASH_TEXT = {
   RESTORED: (title: string) => `«${title}» بازگردانده شد`,
   EMPTY: 'در این بخش چیزی حذف نشده است',
   LOAD_ERROR: 'دریافت سطل بازیافت ممکن نشد',
-} as const;
+} as const);
 
-const TYPE_LABELS: Record<string, string> = {
+const TYPE_LABELS: Record<string, string> = localized({
   contact: 'مخاطبان',
   activity: 'یادداشت‌ها و فعالیت‌ها',
   task: 'وظایف',
@@ -21,7 +23,7 @@ const TYPE_LABELS: Record<string, string> = {
   ticket: 'تیکت‌ها',
   product: 'محصولات',
   deal: 'فرصت‌های فروش',
-};
+});
 
 export const trashTypeLabel = (type: string): string =>
   TYPE_LABELS[type] ?? type;

@@ -1,3 +1,4 @@
+import { localized } from '@/shared/i18n/localized';
 import type { AttributionModel, TouchKind } from '../hooks/types';
 
 export const ATTRIBUTION_PATHS = {
@@ -6,7 +7,7 @@ export const ATTRIBUTION_PATHS = {
   contact: (id: string) => `/contacts/${id}`,
 };
 
-export const ATTRIBUTION_TEXT = {
+export const ATTRIBUTION_TEXT = localized({
   TITLE: 'اثر کانال‌های جذب',
   HINT: 'پولی که مشتریان در این بازه پرداخته‌اند، بین همه کمپین‌ها، معرف‌ها و منبع‌هایی که در مسیر آشنایی هر مشتری بوده‌اند تقسیم می‌شود.',
   FROM: 'از تاریخ',
@@ -40,17 +41,17 @@ export const ATTRIBUTION_TEXT = {
   NO_CONTACT: 'مخاطبی پیدا نشد',
   REMOVE: 'حذف',
   FROM_LEAD: 'از لید',
-} as const;
+} as const);
 
-export const TOUCH_KIND_LABELS: Record<TouchKind, string> = {
+export const TOUCH_KIND_LABELS: Record<TouchKind, string> = localized({
   campaign: 'کمپین',
   referral: 'معرفی',
   source: 'منبع دیگر',
-};
+});
 
-export const MODEL_LABELS: Record<AttributionModel, string> = {
+export const MODEL_LABELS: Record<AttributionModel, string> = localized({
   linear: 'سهم برابر برای همه',
   first: 'همه به اولین آشنایی',
   last: 'همه به آخرین آشنایی',
   position: '۴۰٪ اول، ۴۰٪ آخر، بقیه بین میانی‌ها',
-};
+});

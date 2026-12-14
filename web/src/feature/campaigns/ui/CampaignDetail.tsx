@@ -26,6 +26,7 @@ import { toFormValues } from '../utils/campaign-form.utils';
 
 import { CampaignCosts } from './CampaignCosts';
 import { CampaignForm } from './CampaignForm';
+import { COMMON_TEXT } from '@/shared/constants/common-text';
 
 type Dialog = 'edit' | 'delete' | null;
 
@@ -35,7 +36,7 @@ function InfoRow({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div className="flex justify-between gap-3 py-1 text-sm">
       <dt className="text-muted">{label}</dt>
-      <dd className="text-left">{value}</dd>
+      <dd className="text-end">{value}</dd>
     </div>
   );
 }
@@ -46,7 +47,7 @@ const moneyOrNone = (value: number | null) =>
 const percentOrNone = (rate: number | null) =>
   rate === null
     ? CAMPAIGNS_TEXT.NO_DATA
-    : `${formatNumber(Math.round(rate * PERCENT))}٪`;
+    : COMMON_TEXT.PERCENT(formatNumber(Math.round(rate * PERCENT)));
 
 export function CampaignDetail({ id }: { id: string }) {
   const detail = useCampaignDetail(id);

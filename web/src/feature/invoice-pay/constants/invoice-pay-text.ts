@@ -1,4 +1,6 @@
-export const INVOICE_PAY_TEXT = {
+import { localized } from '@/shared/i18n/localized';
+
+export const INVOICE_PAY_TEXT = localized({
   TITLE: 'پرداخت فاکتور',
   LOAD_ERROR: 'لینک پرداخت پیدا نشد. لینک را دوباره از پیامک باز کنید.',
   BUSINESS: 'فروشنده',
@@ -18,7 +20,7 @@ export const INVOICE_PAY_TEXT = {
   RESULT_FAILED:
     'پرداخت انجام نشد یا لغو شد. اگر مبلغی کم شده، تا ۷۲ ساعت به حسابتان برمی‌گردد.',
   BACK: 'بازگشت به صفحه پرداخت',
-} as const;
+} as const);
 
 export const INVOICE_PAY_PATHS = {
   link: (token: string) => `/p/${token}`,

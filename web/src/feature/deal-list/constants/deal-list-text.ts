@@ -1,6 +1,7 @@
+import { localized } from '@/shared/i18n/localized';
 import type { DealSortField, DealStatus } from '../hooks/types';
 
-export const DEAL_LIST_TEXT = {
+export const DEAL_LIST_TEXT = localized({
   TITLE: 'فهرست معاملات',
   BOARD: 'نمای ستونی',
   SEARCH: 'جست‌وجو در عنوان',
@@ -23,13 +24,13 @@ export const DEAL_LIST_TEXT = {
   OWNER: 'کارشناس',
   DAYS: (count: string) => `${count} روز`,
   PERCENT: (value: string) => `${value}٪`,
-} as const;
+} as const);
 
-export const DEAL_STATUS_LABELS: Record<DealStatus, string> = {
+export const DEAL_STATUS_LABELS: Record<DealStatus, string> = localized({
   open: 'باز',
   won: 'برنده',
   lost: 'از دست رفته',
-};
+});
 
 export const DEAL_STATUS_TONES = {
   open: 'info',
@@ -39,7 +40,7 @@ export const DEAL_STATUS_TONES = {
 
 /** Sort options as field and direction joined by a colon. */
 export const SORT_LABELS: Record<`${DealSortField}:${'ASC' | 'DESC'}`, string> =
-  {
+  localized({
     'createdAt:DESC': 'جدیدترین',
     'createdAt:ASC': 'قدیمی‌ترین',
     'value:DESC': 'بیشترین مبلغ',
@@ -50,4 +51,4 @@ export const SORT_LABELS: Record<`${DealSortField}:${'ASC' | 'DESC'}`, string> =
     'stageEnteredAt:DESC': 'کوتاه‌ترین ماندن در مرحله',
     'title:ASC': 'عنوان (الف تا ی)',
     'title:DESC': 'عنوان (ی تا الف)',
-  };
+  });

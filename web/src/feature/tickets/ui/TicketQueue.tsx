@@ -29,6 +29,7 @@ import {
 import { useTicketQueue } from '../hooks/useTicketQueue';
 
 import { TicketForm } from './TicketForm';
+import { COMMON_TEXT } from '@/shared/constants/common-text';
 
 export function TicketQueue() {
   const queue = useTicketQueue();
@@ -70,7 +71,7 @@ export function TicketQueue() {
             value={
               summary.onTimeRatePercent === null
                 ? TICKETS_TEXT.NO_DATA
-                : `${formatNumber(summary.onTimeRatePercent)}٪`
+                : COMMON_TEXT.PERCENT(formatNumber(summary.onTimeRatePercent))
             }
             note={TICKETS_TEXT.ON_TIME_NOTE(
               formatNumber(summary.resolvedLastMonthCount)

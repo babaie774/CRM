@@ -1,5 +1,6 @@
 'use client';
 
+import { COMMON_TEXT } from '@/shared/constants/common-text';
 import Link from 'next/link';
 
 import type { PortalField } from '../hooks/types';
@@ -32,7 +33,7 @@ const showValue = (field: PortalField): string => {
   if (typeof value === 'boolean')
     return value ? PORTAL_TEXT.YES : PORTAL_TEXT.NO;
   if (typeof value === 'number') return formatNumber(value);
-  if (Array.isArray(value)) return value.join('، ');
+  if (Array.isArray(value)) return value.join(COMMON_TEXT.LIST_SEPARATOR);
   if (field.type === 'date') return formatDate(value);
   if (field.type === 'datetime') return formatDateTime(value);
   return value;

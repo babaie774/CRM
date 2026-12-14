@@ -1,3 +1,4 @@
+import { localized } from '@/shared/i18n/localized';
 import { formatNumber as n } from '@/shared/utils/format';
 
 import type {
@@ -11,7 +12,7 @@ import type {
 } from '../hooks/types';
 
 /** Labels shared by the workflow and sequence forms. */
-export const ACTION_TEXT = {
+export const ACTION_TEXT = localized({
   ACTIONS: 'کارها',
   TYPE: 'نوع کار',
   TEXT: 'متن',
@@ -25,28 +26,28 @@ export const ACTION_TEXT = {
   REMOVE: 'حذف کار',
   DELAY_HOURS: 'فاصله از قدم قبل (ساعت)',
   STEP: (index: number) => `قدم ${n(index)}`,
-} as const;
+} as const);
 
-export const ACTION_LABELS: Record<RuleActionType, string> = {
+export const ACTION_LABELS: Record<RuleActionType, string> = localized({
   create_task: 'ساخت وظیفه',
   notify: 'اعلان به کاربر',
   send_sms: 'ارسال پیامک',
   assign_lead: 'سپردن لید به کاربر',
   enroll_sequence: 'افزودن به توالی پیگیری',
-};
+});
 
-export const ENTITY_LABELS: Record<RuleEntityType, string> = {
+export const ENTITY_LABELS: Record<RuleEntityType, string> = localized({
   lead: 'لید',
   deal: 'معامله',
   contact: 'مخاطب',
-};
+});
 
-export const EVENT_LABELS: Record<RuleEvent, string> = {
+export const EVENT_LABELS: Record<RuleEvent, string> = localized({
   created: 'ساخته شد',
   updated: 'تغییر کرد',
-};
+});
 
-export const OPERATOR_LABELS: Record<ConditionOperator, string> = {
+export const OPERATOR_LABELS: Record<ConditionOperator, string> = localized({
   equals: 'برابر با',
   not_equals: 'نابرابر با',
   contains: 'شامل',
@@ -54,13 +55,13 @@ export const OPERATOR_LABELS: Record<ConditionOperator, string> = {
   at_most: 'حداکثر',
   is_set: 'پر شده',
   is_empty: 'خالی',
-};
+});
 
 /** Fields a workflow may test; the keys match the backend's list. */
 export const RULE_FIELD_LABELS: Record<
   RuleEntityType,
   Record<string, string>
-> = {
+> = localized({
   lead: {
     status: 'وضعیت',
     quality: 'کیفیت',
@@ -93,9 +94,9 @@ export const RULE_FIELD_LABELS: Record<
     hasMarketingConsent: 'رضایت بازاریابی',
     ownerUserId: 'شناسه مسئول',
   },
-};
+});
 
-export const WORKFLOW_TEXT = {
+export const WORKFLOW_TEXT = localized({
   TITLE: 'قانون‌های خودکار',
   HINT: 'وقتی رکوردی ساخته شد یا تغییر کرد و شرط‌ها درست بود، کارها انجام می‌شود؛ وگرنه کارهای «در غیر این صورت».',
   LIST: 'قانون‌ها',
@@ -134,9 +135,9 @@ export const WORKFLOW_TEXT = {
   SUMMARY: (entity: string, event: string, actions: number, runs: number) =>
     `${entity} ${event} · ${n(actions)} کار · ${n(runs)} بار اجرا شده`,
   DELETE_CONFIRM: (name: string) => `قانون «${name}» حذف شود؟`,
-} as const;
+} as const);
 
-export const SEQUENCE_TEXT = {
+export const SEQUENCE_TEXT = localized({
   TITLE: 'توالی‌های پیگیری',
   HINT: 'چند قدم پیگیری با فاصله زمانی. اگر مخاطب پاسخ دهد، توالی می‌تواند خودکار متوقف شود.',
   LIST: 'توالی‌ها',
@@ -160,28 +161,31 @@ export const SEQUENCE_TEXT = {
   NO_CONTACT: 'مخاطبی پیدا نشد.',
   ENROLL: 'افزودن به توالی',
   ENROLLED: (added: number, skipped: number) =>
-    `${n(added)} نفر اضافه شد${skipped ? `؛ ${n(skipped)} نفر از قبل در توالی بود` : ''}.`,
+    skipped
+      ? `${n(added)} نفر اضافه شد؛ ${n(skipped)} نفر از قبل در توالی بود.`
+      : `${n(added)} نفر اضافه شد.`,
   STEP_AT: (step: number, total: number) => `قدم ${n(step)} از ${n(total)}`,
   NEXT_RUN: 'قدم بعدی',
   STATUS: 'وضعیت',
   STOP: 'توقف',
   NO_ENROLLMENTS: 'کسی در این توالی نیست.',
-} as const;
+} as const);
 
-export const ENROLLMENT_STATUS_LABELS: Record<EnrollmentStatus, string> = {
-  active: 'در جریان',
-  completed: 'تمام شده',
-  stopped: 'متوقف',
-};
+export const ENROLLMENT_STATUS_LABELS: Record<EnrollmentStatus, string> =
+  localized({
+    active: 'در جریان',
+    completed: 'تمام شده',
+    stopped: 'متوقف',
+  });
 
-export const STOP_REASON_LABELS: Record<string, string> = {
+export const STOP_REASON_LABELS: Record<string, string> = localized({
   replied: 'پاسخ داد',
   manual: 'توقف دستی',
   no_contact: 'مخاطب حذف شد',
   sequence_off: 'توالی خاموش شد',
-};
+});
 
-export const SEGMENT_TEXT = {
+export const SEGMENT_TEXT = localized({
   TITLE: 'گروه‌های هوشمند',
   HINT: 'مخاطبانی که همه شرط‌ها را دارند. اعضا هر بار تازه حساب می‌شوند.',
   LIST: 'گروه‌ها',
@@ -201,9 +205,9 @@ export const SEGMENT_TEXT = {
   SIZE: (size: string) => `${size} مخاطب`,
   DELETE_CONFIRM: (name: string) =>
     `گروه «${name}» حذف شود؟ پیامک‌های زمان‌بندی‌شده برای آن لغو نمی‌شوند.`,
-} as const;
+} as const);
 
-export const SEGMENT_FIELD_LABELS: Record<SegmentField, string> = {
+export const SEGMENT_FIELD_LABELS: Record<SegmentField, string> = localized({
   city: 'شهر',
   lifecycle_stage: 'مرحله مشتری',
   source: 'منبع',
@@ -211,16 +215,16 @@ export const SEGMENT_FIELD_LABELS: Record<SegmentField, string> = {
   owner: 'مسئول',
   no_purchase_days: 'خرید نکرده در این چند روز',
   created_within_days: 'ساخته شده در این چند روز',
-};
+});
 
-export const LIFECYCLE_LABELS: Record<string, string> = {
+export const LIFECYCLE_LABELS: Record<string, string> = localized({
   lead: 'سرنخ',
   prospect: 'مشتری بالقوه',
   customer: 'مشتری',
   inactive: 'غیرفعال',
-};
+});
 
-export const MESSAGE_TEXT = {
+export const MESSAGE_TEXT = localized({
   TITLE: 'پیامک کمپین',
   HINT: 'برای یک گروه هوشمند پیامک زمان‌بندی کنید. با نسخه دوم، بخشی از گروه متن دیگری می‌گیرد (آزمون A/B).',
   LIST: 'پیامک‌های زمان‌بندی‌شده',
@@ -249,11 +253,12 @@ export const MESSAGE_TEXT = {
   STATS: (sent: string, total: string, replied: string, converted: string) =>
     `${sent} از ${total} ارسال · ${replied} پاسخ · ${converted} خرید`,
   NO_VALUE: '—',
-} as const;
+} as const);
 
-export const MESSAGE_STATUS_LABELS: Record<CampaignMessageStatus, string> = {
-  scheduled: 'در صف',
-  sending: 'در حال ارسال',
-  sent: 'ارسال شد',
-  cancelled: 'لغو شد',
-};
+export const MESSAGE_STATUS_LABELS: Record<CampaignMessageStatus, string> =
+  localized({
+    scheduled: 'در صف',
+    sending: 'در حال ارسال',
+    sent: 'ارسال شد',
+    cancelled: 'لغو شد',
+  });

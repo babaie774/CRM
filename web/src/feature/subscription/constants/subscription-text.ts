@@ -1,4 +1,6 @@
-export const SUBSCRIPTION_TEXT = {
+import { localized } from '@/shared/i18n/localized';
+
+export const SUBSCRIPTION_TEXT = localized({
   TITLE: 'اشتراک و صورتحساب',
   LOAD_ERROR: 'اطلاعات اشتراک دریافت نشد',
   CURRENT: 'اشتراک فعلی',
@@ -61,7 +63,7 @@ export const SUBSCRIPTION_TEXT = {
   APPROVE: 'تأیید',
   DENY: 'رد',
   REVOKE: 'لغو دسترسی',
-} as const;
+} as const);
 
 export const PAY_PATH = (token: string) => `/pay/${token}`;
 export const LIMIT_WARNING_RATIO = 0.8;

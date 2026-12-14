@@ -1,9 +1,9 @@
-const LOADING_TEXT = 'در حال دریافت…';
+import { COMMON_TEXT } from '@/shared/constants/common-text';
 
 export function LoadingRows() {
   return (
     <p role="status" className="py-6 text-center text-sm text-muted">
-      {LOADING_TEXT}
+      {COMMON_TEXT.LOADING}
     </p>
   );
 }

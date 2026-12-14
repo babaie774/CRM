@@ -1,3 +1,4 @@
+import { localized } from '@/shared/i18n/localized';
 import type {
   AccountingDocumentType,
   AccountingMappingKind,
@@ -6,7 +7,7 @@ import type {
 } from '../hooks/types';
 import type { ChipTone } from '@/shared/components/base/Chip';
 
-export const ACCOUNTING_TEXT = {
+export const ACCOUNTING_TEXT = localized({
   TITLE: 'اتصال به حسابداری',
   LOAD_ERROR: 'دریافت اطلاعات حسابداری ممکن نشد',
   CONNECTION: 'تنظیمات اتصال',
@@ -93,51 +94,57 @@ export const ACCOUNTING_TEXT = {
   EMPTY_MAPPINGS: 'هنوز کدی ثبت نشده است',
   NEVER: 'هرگز',
   NONE: '—',
-} as const;
+} as const);
 
-export const PROVIDER_LABELS = {
+export const PROVIDER_LABELS = localized({
   http_json: 'واسط API (ارسال خودکار)',
   file: 'فایل CSV (خروجی و ورودی دستی)',
-} as const;
+} as const);
 
-export const CURRENCY_LABELS = { IRR: 'ریال', IRT: 'تومان' } as const;
+export const CURRENCY_LABELS = localized({
+  IRR: 'ریال',
+  IRT: 'تومان',
+} as const);
 
-export const ROUNDING_LABELS = {
+export const ROUNDING_LABELS = localized({
   half_up: 'به نزدیک‌ترین عدد',
   down: 'به پایین',
   up: 'به بالا',
-} as const;
+} as const);
 
-export const OWNER_LABELS: Record<AccountingOwner, string> = {
+export const OWNER_LABELS: Record<AccountingOwner, string> = localized({
   crm: 'سی‌آر‌ام',
   accounting: 'نرم‌افزار حسابداری',
-};
+});
 
-export const DOCUMENT_LABELS: Record<AccountingDocumentType, string> = {
-  invoice: 'فاکتور فروش',
-  credit_note: 'ابطال فاکتور',
-  receipt: 'رسید دریافت',
-  settlement: 'تسویه',
-};
+export const DOCUMENT_LABELS: Record<AccountingDocumentType, string> =
+  localized({
+    invoice: 'فاکتور فروش',
+    credit_note: 'ابطال فاکتور',
+    receipt: 'رسید دریافت',
+    settlement: 'تسویه',
+  });
 
-export const MAPPING_KIND_LABELS: Record<AccountingMappingKind, string> = {
-  counterparty: 'طرف حساب',
-  product: 'کالا یا خدمت',
-  revenue_account: 'حساب درآمد',
-  cost_center: 'مرکز هزینه',
-  tax_code: 'کد مالیات',
-};
+export const MAPPING_KIND_LABELS: Record<AccountingMappingKind, string> =
+  localized({
+    counterparty: 'طرف حساب',
+    product: 'کالا یا خدمت',
+    revenue_account: 'حساب درآمد',
+    cost_center: 'مرکز هزینه',
+    tax_code: 'کد مالیات',
+  });
 
-export const SYNC_STATUS_LABELS: Record<AccountingSyncStatus, string> = {
-  pending: 'در صف ارسال',
-  sent: 'ارسال شد',
-  awaiting_export: 'منتظر خروجی فایل',
-  exported: 'در فایل خارج شد',
-  failed: 'ناموفق',
-  applied: 'دریافت ثبت شد',
-  unmatched: 'منتظر وصل به فاکتور',
-  ignored: 'نیازی به ارسال نبود',
-};
+export const SYNC_STATUS_LABELS: Record<AccountingSyncStatus, string> =
+  localized({
+    pending: 'در صف ارسال',
+    sent: 'ارسال شد',
+    awaiting_export: 'منتظر خروجی فایل',
+    exported: 'در فایل خارج شد',
+    failed: 'ناموفق',
+    applied: 'دریافت ثبت شد',
+    unmatched: 'منتظر وصل به فاکتور',
+    ignored: 'نیازی به ارسال نبود',
+  });
 
 export const SYNC_STATUS_TONES: Record<AccountingSyncStatus, ChipTone> = {
   pending: 'info',

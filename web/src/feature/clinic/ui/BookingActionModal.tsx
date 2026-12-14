@@ -1,5 +1,6 @@
 'use client';
 
+import { COMMON_TEXT } from '@/shared/constants/common-text';
 import { useState, type FormEvent } from 'react';
 
 import { CheckboxField, TextField } from '@/shared/components/base/Field';
@@ -61,7 +62,9 @@ export function BookingActionModal(props: BookingActionModalProps) {
   return (
     <Modal title={TITLES[action]} isOpen onClose={props.onClose}>
       <p className="mb-3 text-sm">
-        {booking.contactName}، {formatDateTime(booking.startsAt)}
+        {booking.contactName}
+        {COMMON_TEXT.LIST_SEPARATOR}
+        {formatDateTime(booking.startsAt)}
       </p>
       {result ? (
         <p role="status" className="text-sm">

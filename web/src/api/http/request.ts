@@ -1,6 +1,11 @@
 import { API_URL } from '../config/env';
 
 import { ApiError } from './api-error';
+import { COMMON_TEXT } from '@/shared/constants/common-text';
+import { getLocaleSettings } from '@/shared/i18n/locale-state';
+
+/** The backend answers messages in this language (base/i18n LOCALE_HEADER). */
+const LOCALE_HEADER = 'x-crm-locale';
 
 /** The backend envelope (backend: base/response). `data` is flat. */
 interface ApiEnvelope<T> {
@@ -35,7 +40,6 @@ interface RequestOptions {
   query?: QueryParams;
 }
 
-const NETWORK_ERROR_MESSAGE = 'ارتباط با سرور برقرار نشد';
 const NETWORK_ERROR_CODE = 'NETWORK_ERROR';
 const UNAUTHORIZED = 401;
 /** Staff and portal customers have separate sessions and refresh routes. */
@@ -70,6 +74,7 @@ async function send<T>(
       method: options.method ?? 'GET',
       headers: {
         Accept: 'application/json',
+        [LOCALE_HEADER]: getLocaleSettings().locale,
         ...(hasBody ? { 'Content-Type': 'application/json' } : {}),
       },
       body:
@@ -78,7 +83,7 @@ async function send<T>(
       cache: 'no-store',
     });
   } catch {
-    throw new ApiError(NETWORK_ERROR_MESSAGE, 0, NETWORK_ERROR_CODE);
+    throw new ApiError(COMMON_TEXT.NETWORK_ERROR, 0, NETWORK_ERROR_CODE);
   }
   const body = (await response
     .json()
@@ -116,7 +121,7 @@ async function request<T>(
   const { response, body } = result;
   if (!response.ok || !body?.success) {
     throw new ApiError(
-      body?.message ?? NETWORK_ERROR_MESSAGE,
+      body?.message ?? COMMON_TEXT.NETWORK_ERROR,
       response.status,
       body?.errorCode ?? NETWORK_ERROR_CODE
     );
@@ -173,18 +178,19 @@ export async function apiDownload(path: string): Promise<Blob> {
   try {
     response = await fetch(buildUrl(path), {
       method: 'POST',
+      headers: { [LOCALE_HEADER]: getLocaleSettings().locale },
       credentials: 'include',
       cache: 'no-store',
     });
   } catch {
-    throw new ApiError(NETWORK_ERROR_MESSAGE, 0, NETWORK_ERROR_CODE);
+    throw new ApiError(COMMON_TEXT.NETWORK_ERROR, 0, NETWORK_ERROR_CODE);
   }
   if (!response.ok) {
     const body = (await response
       .json()
       .catch(() => null)) as ApiEnvelope<unknown> | null;
     throw new ApiError(
-      body?.message ?? NETWORK_ERROR_MESSAGE,
+      body?.message ?? COMMON_TEXT.NETWORK_ERROR,
       response.status,
       body?.errorCode ?? NETWORK_ERROR_CODE
     );

@@ -1,3 +1,4 @@
+import { localized } from '@/shared/i18n/localized';
 import type { ChipTone } from '@/shared/components/base/Chip';
 
 import type { UpsellOfferStatus } from '../hooks/types';
@@ -9,7 +10,7 @@ export const UPSELL_PATHS = {
   invoice: (id: string) => `/invoices/${id}`,
 };
 
-export const UPSELL_TEXT = {
+export const UPSELL_TEXT = localized({
   TITLE: 'پیشنهاد مکمل',
   HINT: 'پیشنهاد ارتقا یا خدمت مکمل پس از خرید. قانون‌ها بعد از پرداخت کامل فاکتور، پیشنهاد را برای مسئول فاکتور می‌سازند؛ از پرونده مشتری هم می‌شود دستی ثبت کرد.',
   MINE: 'پیشنهادهای من',
@@ -58,13 +59,14 @@ export const UPSELL_TEXT = {
   PRODUCT: 'محصول',
   NONE_OPEN: 'پیشنهاد بازی برای این مشتری نیست.',
   ALL_OFFERS: 'همه پیشنهادها',
-} as const;
+} as const);
 
-export const UPSELL_STATUS_LABELS: Record<UpsellOfferStatus, string> = {
-  open: 'باز',
-  accepted: 'خرید کرد',
-  declined: 'نخواست',
-};
+export const UPSELL_STATUS_LABELS: Record<UpsellOfferStatus, string> =
+  localized({
+    open: 'باز',
+    accepted: 'خرید کرد',
+    declined: 'نخواست',
+  });
 
 export const UPSELL_STATUS_TONES: Record<UpsellOfferStatus, ChipTone> = {
   open: 'info',

@@ -1,4 +1,6 @@
-export const REPORTS_TEXT = {
+import { localized } from '@/shared/i18n/localized';
+
+export const REPORTS_TEXT = localized({
   TITLE: 'گزارش‌ها',
   FROM: 'از تاریخ',
   UNIT: 'شعبه یا واحد',
@@ -37,6 +39,6 @@ export const REPORTS_TEXT = {
   UP: (percent: string) => `${percent}٪ بیشتر`,
   DOWN: (percent: string) => `${percent}٪ کمتر`,
   SAME: 'بدون تغییر',
-} as const;
+} as const);
 
 export const DEFAULT_RANGE_DAYS = 30;

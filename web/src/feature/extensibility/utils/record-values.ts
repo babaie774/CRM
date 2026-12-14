@@ -1,6 +1,6 @@
 import { formatDate, formatNumber } from '@/shared/utils/format';
 
-import { EXT_TEXT as TEXT, LIST_SEPARATOR } from '../constants/ext-text';
+import { EXT_TEXT as TEXT, listSeparator } from '../constants/ext-text';
 import type { ObjectField, RecordValue } from '../hooks/types';
 
 /** Shows a stored value the way its field type reads best. */
@@ -42,4 +42,5 @@ export const splitList = (text: string): string[] =>
     .map(part => part.trim())
     .filter(Boolean);
 
-export const joinList = (items: string[]): string => items.join(LIST_SEPARATOR);
+export const joinList = (items: string[]): string =>
+  items.join(listSeparator());

@@ -11,6 +11,7 @@ import { DASHBOARD_TEXT } from '../constants/dashboard-text';
 import { useDashboard } from '../hooks/useDashboard';
 
 import { TodayTasks } from './TodayTasks';
+import { COMMON_TEXT } from '@/shared/constants/common-text';
 
 export function DashboardHome() {
   const dashboard = useDashboard();
@@ -34,7 +35,7 @@ export function DashboardHome() {
           </span>
           <Link
             href="/tasks?view=overdue"
-            className="underline underline-offset-4"
+            className="inline-flex min-h-6 items-center underline underline-offset-4"
           >
             {DASHBOARD_TEXT.OVERDUE_LINK}
           </Link>
@@ -52,7 +53,7 @@ export function DashboardHome() {
             value={
               tasks.onTimeRatePercent === null
                 ? DASHBOARD_TEXT.NO_ON_TIME
-                : `${formatNumber(tasks.onTimeRatePercent)}٪`
+                : COMMON_TEXT.PERCENT(formatNumber(tasks.onTimeRatePercent))
             }
             note={DASHBOARD_TEXT.ON_TIME_NOTE}
           />

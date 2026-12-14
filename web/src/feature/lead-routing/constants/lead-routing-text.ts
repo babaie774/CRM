@@ -1,15 +1,16 @@
+import { localized } from '@/shared/i18n/localized';
 import type {
   RoutingStrategy,
   ScoreField,
   ScoreOperator,
 } from '../hooks/types';
 
-export const STRATEGY_LABELS: Record<RoutingStrategy, string> = {
+export const STRATEGY_LABELS: Record<RoutingStrategy, string> = localized({
   round_robin: 'نوبتی (گردشی)',
   least_loaded: 'کم‌کارترین کارشناس',
-};
+});
 
-export const SCORE_FIELD_LABELS: Record<ScoreField, string> = {
+export const SCORE_FIELD_LABELS: Record<ScoreField, string> = localized({
   source: 'منبع',
   channel: 'روش ثبت',
   campaign: 'کمپین',
@@ -21,15 +22,15 @@ export const SCORE_FIELD_LABELS: Record<ScoreField, string> = {
   has_need: 'نیاز را نوشته',
   interest_count: 'تعداد محصول مورد علاقه',
   budget: 'بودجه (ریال)',
-};
+});
 
-export const SCORE_OPERATOR_LABELS: Record<ScoreOperator, string> = {
+export const SCORE_OPERATOR_LABELS: Record<ScoreOperator, string> = localized({
   equals: 'برابر باشد با',
   at_least: 'دست‌کم',
   is_set: 'پر شده باشد',
-};
+});
 
-export const ROUTING_TEXT = {
+export const ROUTING_TEXT = localized({
   TITLE: 'تقسیم و امتیاز لیدها',
   HINT: 'لید تازه به‌ترتیب اولویت با قانون‌ها سنجیده می‌شود و اولین قانونی که بخورد، کارشناس را انتخاب می‌کند. اگر هیچ قانونی نخورد، لید در صف بی‌مسئول می‌ماند.',
   LOAD_ERROR: 'دریافت تنظیمات ممکن نشد',
@@ -90,4 +91,4 @@ export const ROUTING_TEXT = {
   POINTS_VALUE: (points: string) => `${points} امتیاز`,
   DELETE_SCORE: 'این قانون امتیاز حذف شود؟',
   CONFIRM_TITLE: 'تأیید حذف',
-} as const;
+} as const);

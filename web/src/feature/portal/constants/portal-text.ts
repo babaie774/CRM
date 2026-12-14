@@ -1,4 +1,6 @@
-export const PORTAL_TEXT = {
+import { localized } from '@/shared/i18n/localized';
+
+export const PORTAL_TEXT = localized({
   BRAND: 'پورتال مشتریان',
   LOGIN_TITLE: 'ورود به پورتال مشتریان',
   TENANT: 'کد کسب‌وکار',
@@ -52,7 +54,7 @@ export const PORTAL_TEXT = {
   YES: 'بله',
   NO: 'خیر',
   EMPTY_VALUE: '—',
-} as const;
+} as const);
 
 export const PORTAL_PATHS = {
   HOME: '/portal',

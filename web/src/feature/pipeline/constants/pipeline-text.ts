@@ -1,4 +1,6 @@
-export const PIPELINE_TEXT = {
+import { localized } from '@/shared/i18n/localized';
+
+export const PIPELINE_TEXT = localized({
   TITLE: 'قیف فروش',
   NEW: 'فرصت تازه',
   DEAL_TITLE: 'عنوان فرصت',
@@ -24,4 +26,4 @@ export const PIPELINE_TEXT = {
   NO_PACKAGE:
     'قیف فروش بخشی از افزونه بازاریابی است و برای این مرکز فعال نیست.',
   DROP_HINT: 'برای جابه‌جایی معامله از فهرست «انتقال به مرحله» استفاده کنید',
-} as const;
+} as const);

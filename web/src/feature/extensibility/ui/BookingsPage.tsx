@@ -22,7 +22,7 @@ import { formatTime } from '@/shared/utils/format';
 
 import {
   EXT_TEXT as TEXT,
-  LIST_SEPARATOR,
+  listSeparator,
   RESOURCE_KIND_LABELS,
 } from '../constants/ext-text';
 import type { ResourceKind } from '../hooks/types';
@@ -132,7 +132,7 @@ export function BookingsPage() {
                     {formatTime(booking.endsAt)} · {booking.title}
                   </span>
                   <span className="text-muted">
-                    {booking.resourceIds.map(nameOf).join(LIST_SEPARATOR)}
+                    {booking.resourceIds.map(nameOf).join(listSeparator())}
                   </span>
                 </span>
                 {booking.status === 'cancelled' ? (

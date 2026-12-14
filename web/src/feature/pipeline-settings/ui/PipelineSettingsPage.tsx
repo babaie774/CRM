@@ -1,5 +1,6 @@
 'use client';
 
+import { COMMON_TEXT } from '@/shared/constants/common-text';
 import { useState } from 'react';
 
 import { Chip } from '@/shared/components/base/Chip';
@@ -41,7 +42,9 @@ export function PipelineSettingsPage() {
           ) : null,
           details: TEXT.STAGE_COUNT(
             pipeline.stages.length,
-            pipeline.stages.map(stage => stage.name).join('، ')
+            pipeline.stages
+              .map(stage => stage.name)
+              .join(COMMON_TEXT.LIST_SEPARATOR)
           ),
           deleteMessage: TEXT.DELETE_CONFIRM(pipeline.name),
         }))}

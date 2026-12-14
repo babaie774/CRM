@@ -1,3 +1,5 @@
+import { localized } from '@/shared/i18n/localized';
+
 export const INBOX_PATHS = {
   inbox: '/inbox',
   settings: '/settings/inbox',
@@ -6,7 +8,7 @@ export const INBOX_PATHS = {
   conversation: (id: string) => `/inbox?id=${id}`,
 };
 
-export const INBOX_TEXT = {
+export const INBOX_TEXT = localized({
   TITLE: 'صندوق پیام',
   HINT: 'گفت‌وگوهای سایت و پیام‌رسان‌ها در یک جا. هر گفت‌وگو یک مسئول دارد و با مخاطب یا لید وصل می‌شود.',
   SETTINGS_LINK: 'کانال‌های پیام',
@@ -85,43 +87,43 @@ export const INBOX_TEXT = {
   CHAT_LINK: 'نشانی صفحه گفت‌وگو',
   COPY: 'کپی',
   COPIED: 'کپی شد',
-} as const;
+} as const);
 
-export const KIND_LABELS = {
+export const KIND_LABELS = localized({
   website: 'گفت‌وگوی سایت',
   telegram: 'تلگرام',
   bale: 'بله',
   eitaa: 'ایتا',
   rubika: 'روبیکا',
   whatsapp: 'واتس‌اپ',
-} as const;
+} as const);
 
-export const STATUS_LABELS = {
+export const STATUS_LABELS = localized({
   bot: 'با ربات',
   open: 'باز',
   closed: 'بسته',
-} as const;
+} as const);
 
-export const SCOPE_LABELS = {
+export const SCOPE_LABELS = localized({
   mine: 'گفت‌وگوهای من',
   queue: 'در صف',
   all: 'همه',
-} as const;
+} as const);
 
-export const BOT_FIELD_LABELS = {
+export const BOT_FIELD_LABELS = localized({
   name: 'نام',
   phone: 'شماره موبایل',
   need: 'درخواست',
-} as const;
+} as const);
 
-export const SECRET_LABELS = {
+export const SECRET_LABELS = localized({
   botToken: 'توکن ربات',
   phoneNumberId: 'شناسه شماره واتس‌اپ',
   accessToken: 'توکن دسترسی واتس‌اپ',
   verifyToken: 'رمز تأیید وب‌هوک',
-} as const;
+} as const);
 
-export const EVENT_LABELS = {
+export const EVENT_LABELS = localized({
   created: 'گفت‌وگو شروع شد',
   handoff: 'ربات گفت‌وگو را به کارشناس سپرد',
   assigned: 'مسئول شد',
@@ -129,7 +131,7 @@ export const EVENT_LABELS = {
   closed: 'بسته شد',
   reopened: 'دوباره باز شد',
   linked: 'به مخاطب وصل شد',
-} as const;
+} as const);
 
 /** Which secrets each kind needs; the website box needs none. */
 export const KIND_SECRETS = {

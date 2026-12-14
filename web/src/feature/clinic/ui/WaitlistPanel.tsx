@@ -1,5 +1,6 @@
 'use client';
 
+import { COMMON_TEXT } from '@/shared/constants/common-text';
 import { useState, type FormEvent } from 'react';
 
 import { Button } from '@/shared/components/base/Button';
@@ -56,7 +57,9 @@ export function WaitlistPanel({ page }: { page: ClinicBookingsPageState }) {
                 <span className="flex flex-col">
                   <strong>{row.contactName}</strong>
                   <span className="text-xs text-muted">
-                    {row.doctorName ?? TEXT.ANY}، {row.serviceName ?? TEXT.ANY}
+                    {row.doctorName ?? TEXT.ANY}
+                    {COMMON_TEXT.LIST_SEPARATOR}
+                    {row.serviceName ?? TEXT.ANY}
                   </span>
                   <span className="text-xs text-muted">
                     {row.offeredStartsAt

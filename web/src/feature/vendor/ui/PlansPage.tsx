@@ -1,5 +1,6 @@
 'use client';
 
+import { COMMON_TEXT } from '@/shared/constants/common-text';
 import { Button } from '@/shared/components/base/Button';
 import { Chip } from '@/shared/components/base/Chip';
 import { DataTable } from '@/shared/components/base/DataTable';
@@ -27,7 +28,9 @@ const cellsOf = (plan: SubscriptionPlan, onEdit: (() => void) | null) => [
       {plan.code}
     </span>
   </div>,
-  plan.packages.map(key => PACKAGE_LABELS[key]).join('، '),
+  plan.packages
+    .map(key => PACKAGE_LABELS[key])
+    .join(COMMON_TEXT.LIST_SEPARATOR),
   TEXT.LIMITS_VALUE(
     formatNumber(plan.maxUsers),
     formatNumber(plan.maxStorageMb),

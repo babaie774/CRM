@@ -31,6 +31,7 @@ import { useContactProfile } from '../hooks/useContactProfile';
 import { ActivityTimeline } from './ActivityTimeline';
 import { ContactForm } from './ContactForm';
 import { SendSmsForm } from './SendSmsForm';
+import { COMMON_TEXT } from '@/shared/constants/common-text';
 
 interface ContactProfileProps {
   id: string;
@@ -51,12 +52,21 @@ export function ContactProfile({ id, aside }: ContactProfileProps) {
     return <ErrorNote text={CONTACTS_TEXT.NOT_FOUND} />;
 
   const details: [string, string][] = [
-    [CONTACTS_TEXT.PHONES, contact.phones.join('، ') || CONTACTS_TEXT.NONE],
-    [CONTACTS_TEXT.EMAILS, contact.emails.join('، ') || CONTACTS_TEXT.NONE],
+    [
+      CONTACTS_TEXT.PHONES,
+      contact.phones.join(COMMON_TEXT.LIST_SEPARATOR) || CONTACTS_TEXT.NONE,
+    ],
+    [
+      CONTACTS_TEXT.EMAILS,
+      contact.emails.join(COMMON_TEXT.LIST_SEPARATOR) || CONTACTS_TEXT.NONE,
+    ],
     [CONTACTS_TEXT.CITY, contact.city ?? CONTACTS_TEXT.NONE],
     [CONTACTS_TEXT.SOURCE, contact.source ?? CONTACTS_TEXT.NONE],
     [CONTACTS_TEXT.OWNER, contact.ownerName ?? CONTACTS_TEXT.NONE],
-    [CONTACTS_TEXT.TAGS, contact.tags.join('، ') || CONTACTS_TEXT.NONE],
+    [
+      CONTACTS_TEXT.TAGS,
+      contact.tags.join(COMMON_TEXT.LIST_SEPARATOR) || CONTACTS_TEXT.NONE,
+    ],
   ];
 
   return (
@@ -145,7 +155,9 @@ export function ContactProfile({ id, aside }: ContactProfileProps) {
                       href={`/invoices/${invoice.id}`}
                       className="inline-flex min-h-6 items-center font-bold hover:underline"
                     >
-                      {invoice.kind === 'quote' ? 'پیش‌فاکتور' : 'فاکتور'}{' '}
+                      {invoice.kind === 'quote'
+                        ? COMMON_TEXT.QUOTE
+                        : COMMON_TEXT.INVOICE}{' '}
                       {formatNumber(invoice.number)}
                     </Link>
                     <span className="whitespace-nowrap">

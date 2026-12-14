@@ -1,4 +1,6 @@
-export const PAY_TEXT = {
+import { localized } from '@/shared/i18n/localized';
+
+export const PAY_TEXT = localized({
   PAGE_TITLE: 'پرداخت اشتراک',
   TITLE: 'صورتحساب اشتراک',
   LOAD_ERROR: 'صورتحساب پیدا نشد. لینک را دوباره از پیامک باز کنید.',
@@ -20,7 +22,7 @@ export const PAY_TEXT = {
   TRY_AGAIN: 'تلاش دوباره',
   TO_PANEL: 'ورود به پنل',
   BACK: 'بازگشت به صورتحساب',
-} as const;
+} as const);
 
 export const PAY_PATHS = {
   invoice: (token: string) => `/pay/${token}`,

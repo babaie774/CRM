@@ -5,7 +5,8 @@ export const splitTags = (text: string): string[] =>
     .map(tag => tag.trim())
     .filter(Boolean);
 
-export const joinTags = (tags: string[]): string => tags.join('، ');
+export const joinTags = (tags: string[]): string =>
+  tags.join(COMMON_TEXT.LIST_SEPARATOR);
 
 /** Empty input means "no limit" (null); anything else is a whole number. */
 export const toOptionalNumber = (text: string): number | null =>
@@ -15,3 +16,4 @@ export const fromOptionalNumber = (value: number | null): string =>
   value === null ? '' : String(value);
 
 export const digitsOnly = (text: string): string => text.replace(/\D/g, '');
+import { COMMON_TEXT } from '@/shared/constants/common-text';

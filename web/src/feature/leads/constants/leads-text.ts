@@ -1,3 +1,4 @@
+import { localized } from '@/shared/i18n/localized';
 import type { LeadHistoryKind, LeadStatus } from '../hooks/types';
 import type { ChipTone } from '@/shared/components/base/Chip';
 
@@ -16,7 +17,7 @@ export const LEAD_VIEW_TABS: {
   view: LeadView;
   label: string;
   isManagerOnly?: boolean;
-}[] = [
+}[] = localized([
   { view: 'open', label: 'تازه' },
   { view: 'unassigned', label: 'بدون کارشناس', isManagerOnly: true },
   { view: 'review', label: 'نیازمند بررسی', isManagerOnly: true },
@@ -24,9 +25,9 @@ export const LEAD_VIEW_TABS: {
   { view: 'converted', label: 'مشتری‌شده' },
   { view: 'lost', label: 'منصرف‌شده' },
   { view: 'all', label: 'همه' },
-];
+]);
 
-export const LEADS_TEXT = {
+export const LEADS_TEXT = localized({
   TITLE: 'لیدها',
   NEW: 'لید تازه',
   TRANSFER: 'انتقال لیدها',
@@ -39,7 +40,7 @@ export const LEADS_TEXT = {
   NO_SOURCE: 'منبع نامشخص',
   RETURNING: 'مراجعه دوباره',
   SCORE: (score: string) => `امتیاز ${score}`,
-  CREATED_AT: 'ثبت',
+  CREATED_AT: 'تاریخ ثبت',
   CONTACT_MODE: 'شخص',
   EXISTING_CONTACT: 'مخاطب موجود',
   NEW_PERSON: 'شخص تازه',
@@ -62,9 +63,9 @@ export const LEADS_TEXT = {
   TRANSFER_HINT: 'همه لیدهای باز این کارشناس (تا ۲۰۰ لید) منتقل می‌شوند',
   TRANSFER_DONE: (count: string) => `${count} لید منتقل شد`,
   DO_TRANSFER: 'انتقال',
-} as const;
+} as const);
 
-export const LEAD_STATUS_LABELS: Record<LeadStatus, string> = {
+export const LEAD_STATUS_LABELS: Record<LeadStatus, string> = localized({
   new: 'تازه',
   awaiting_call: 'در انتظار تماس',
   responded: 'پاسخ‌داده',
@@ -72,7 +73,7 @@ export const LEAD_STATUS_LABELS: Record<LeadStatus, string> = {
   invalid: 'نامعتبر',
   converted: 'مشتری شد',
   lost: 'منصرف شد',
-};
+});
 
 export const LEAD_STATUS_TONES: Record<LeadStatus, ChipTone> = {
   new: 'info',
@@ -84,15 +85,15 @@ export const LEAD_STATUS_TONES: Record<LeadStatus, ChipTone> = {
   lost: 'bad',
 };
 
-export const LEAD_HISTORY_LABELS: Record<LeadHistoryKind, string> = {
+export const LEAD_HISTORY_LABELS: Record<LeadHistoryKind, string> = localized({
   created: 'ثبت لید',
   status: 'تغییر وضعیت',
   assigned: 'سپردن به کارشناس',
   reclaimed: 'بازگشت به صف',
   reactivated: 'بازفعال‌سازی',
-};
+});
 
-export const LEAD_DETAIL_TEXT = {
+export const LEAD_DETAIL_TEXT = localized({
   BACK: 'بازگشت به لیدها',
   LOAD_ERROR: 'دریافت لید ممکن نشد',
   INFO: 'مشخصات',
@@ -143,9 +144,9 @@ export const LEAD_DETAIL_TEXT = {
   SYSTEM: 'سیستم',
   LOG_CALL_HINT:
     'تماس یا پیامی که در صفحه مخاطب برای این لید ثبت شود، اولین پاسخ حساب می‌شود',
-} as const;
+} as const);
 
-export const LOST_REASONS_TEXT = {
+export const LOST_REASONS_TEXT = localized({
   TITLE: 'علت‌های انصراف',
   HINT: 'فهرستی که هنگام بستن لید به‌عنوان «منصرف شد» انتخاب می‌شود و در گزارش‌ها می‌آید',
   NEW: 'علت تازه',
@@ -163,4 +164,4 @@ export const LOST_REASONS_TEXT = {
   INACTIVE: 'غیرفعال',
   EDIT_LABEL: (label: string) => `ویرایش ${label}`,
   DELETE_LABEL: (label: string) => `حذف ${label}`,
-} as const;
+} as const);

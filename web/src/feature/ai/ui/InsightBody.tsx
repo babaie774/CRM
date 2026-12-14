@@ -7,6 +7,7 @@ import type { AiInsight } from '../hooks/types';
 
 import { numberOf, textOf } from './ai-ui';
 import { effectiveOutput, nextStepOf } from './insight-edit';
+import { COMMON_TEXT } from '@/shared/constants/common-text';
 
 interface QualityScore {
   key: string;
@@ -54,7 +55,7 @@ export function InsightBody({ insight }: { insight: AiInsight }) {
     return (
       <div className="flex flex-col gap-2">
         <p className="text-lg font-bold">
-          {`${TEXT.OVERALL}: ${formatNumber(numberOf(output.overall))}٪`}
+          {`${TEXT.OVERALL}: ${COMMON_TEXT.PERCENT(formatNumber(numberOf(output.overall)))}`}
         </p>
         <ul className="flex flex-col gap-1 text-sm">
           {scores.map(item => (

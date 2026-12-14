@@ -1,5 +1,6 @@
 'use client';
 
+import { COMMON_TEXT } from '@/shared/constants/common-text';
 import { useState, type FormEvent } from 'react';
 
 import { Button } from '@/shared/components/base/Button';
@@ -80,7 +81,10 @@ export function MembersPanel(props: MembersPanelProps) {
                   <strong>{member.userName ?? TEXT.NO_VALUE}</strong>
                   <span className="text-xs text-muted">
                     {ROLE_LABELS[member.role]}
-                    {member.department ? `، ${member.department}` : ''}،{' '}
+                    {member.department
+                      ? `${COMMON_TEXT.LIST_SEPARATOR}${member.department}`
+                      : ''}
+                    {COMMON_TEXT.LIST_SEPARATOR}
                     {member.canSeeClinical
                       ? TEXT.CLINICAL_YES
                       : TEXT.CLINICAL_NO}

@@ -1,5 +1,6 @@
 'use client';
 
+import { COMMON_TEXT } from '@/shared/constants/common-text';
 import Link from 'next/link';
 
 import { Button } from '@/shared/components/base/Button';
@@ -127,7 +128,9 @@ export function ClinicQueuePage() {
                       </Link>
                       <span className="text-xs text-muted">
                         {VISIT_SOURCE_LABELS[visit.source]}
-                        {visit.frontNote ? `، ${visit.frontNote}` : ''}
+                        {visit.frontNote
+                          ? `${COMMON_TEXT.LIST_SEPARATOR}${visit.frontNote}`
+                          : ''}
                       </span>
                     </span>,
                     visit.serviceName ?? TEXT.NO_VALUE,

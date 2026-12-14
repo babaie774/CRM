@@ -1,7 +1,8 @@
+import { localized } from '@/shared/i18n/localized';
 import type { ActivityType, LifecycleStage, MessageStatus } from '@/api';
 import type { ChipTone } from '@/shared/components/base/Chip';
 
-export const CONTACTS_TEXT = {
+export const CONTACTS_TEXT = localized({
   SMS: 'ارسال پیامک',
   CALL: 'تماس',
   DIAL_SENT: 'تلفن داخلی شما زنگ می‌خورد؛ گوشی را بردارید.',
@@ -59,14 +60,14 @@ export const CONTACTS_TEXT = {
   NO_INVOICES: 'سندی ندارد',
   NOT_FOUND: 'این مخاطب پیدا نشد یا به آن دسترسی ندارید',
   NONE: '—',
-} as const;
+} as const);
 
-export const STAGE_LABELS: Record<LifecycleStage, string> = {
+export const STAGE_LABELS: Record<LifecycleStage, string> = localized({
   lead: 'سرنخ',
   prospect: 'مشتری بالقوه',
   customer: 'مشتری',
   inactive: 'غیرفعال',
-};
+});
 
 export const STAGE_TONES: Record<LifecycleStage, ChipTone> = {
   lead: 'info',
@@ -75,18 +76,18 @@ export const STAGE_TONES: Record<LifecycleStage, ChipTone> = {
   inactive: 'neutral',
 };
 
-export const ACTIVITY_LABELS: Record<ActivityType, string> = {
+export const ACTIVITY_LABELS: Record<ActivityType, string> = localized({
   note: 'یادداشت',
   call: 'تماس تلفنی',
   meeting: 'جلسه',
   sms: 'پیامک',
   email: 'ایمیل',
-};
+});
 
-export const SMS_RESULT_TEXT: Record<MessageStatus, string> = {
+export const SMS_RESULT_TEXT: Record<MessageStatus, string> = localized({
   queued: 'پیامک در صف ارسال است',
   sending: 'پیامک در حال ارسال است',
   sent: 'پیامک ارسال شد',
   failed: 'ارسال پیامک ناموفق بود؛ در سابقه پیام‌ها ثبت شد',
   skipped: 'سرویس پیامک هنوز تنظیم نشده؛ پیام فقط در سابقه ثبت شد',
-};
+});

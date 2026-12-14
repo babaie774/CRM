@@ -1,9 +1,11 @@
+import { localized } from '@/shared/i18n/localized';
+
 export const PORTAL_SERVICES_PATHS = {
   HOME: '/portal',
   LOGIN: '/portal/login',
 } as const;
 
-export const PORTAL_SERVICES_TEXT = {
+export const PORTAL_SERVICES_TEXT = localized({
   TITLE: 'خدمت‌ها و مدارک من',
   BACK: 'بازگشت به پورتال',
   LOADING: 'در حال بارگیری…',
@@ -31,32 +33,32 @@ export const PORTAL_SERVICES_TEXT = {
   CREDITS: 'سهمیه جلسه‌ها',
   CREDIT_LEFT: (left: number, total: number) =>
     `${left} از ${total} جلسه مانده`,
-} as const;
+} as const);
 
-export const PORTAL_JOB_STATUS = {
+export const PORTAL_JOB_STATUS = localized({
   open: 'در حال انجام',
   done: 'منتظر تأیید شما',
   confirmed: 'تأیید شده',
   disputed: 'اعتراض ثبت شده',
   cancelled: 'لغو شده',
-} as const;
+} as const);
 
-export const PORTAL_DOC_STATUS = {
+export const PORTAL_DOC_STATUS = localized({
   open: 'منتظر مدارک شما',
   in_review: 'در حال بررسی',
   complete: 'کامل',
-} as const;
+} as const);
 
-export const PORTAL_ITEM_STATUS = {
+export const PORTAL_ITEM_STATUS = localized({
   missing: 'فرستاده نشده',
   submitted: 'در حال بررسی',
   accepted: 'تأیید شده',
   rejected: 'رد شده',
-} as const;
+} as const);
 
-export const PORTAL_ATTENDANCE = {
+export const PORTAL_ATTENDANCE = localized({
   booked: 'ثبت‌نام شده',
   present: 'حاضر',
   absent: 'غایب',
   excused: 'غیبت موجه',
-} as const;
+} as const);

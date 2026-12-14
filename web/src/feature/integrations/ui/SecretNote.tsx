@@ -1,6 +1,5 @@
 import { Button } from '@/shared/components/base/Button';
-
-const DONE_LABEL = 'کپی کردم';
+import { COMMON_TEXT } from '@/shared/constants/common-text';
 
 /** A value shown once, with a way to dismiss it. */
 export function SecretNote({
@@ -26,7 +25,7 @@ export function SecretNote({
       </code>
       <div className="mt-2 flex justify-end">
         <Button variant="secondary" onClick={onDone}>
-          {DONE_LABEL}
+          {COMMON_TEXT.COPIED}
         </Button>
       </div>
     </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { COMMON_TEXT } from '@/shared/constants/common-text';
 import { useState } from 'react';
 
 import { Chip } from '@/shared/components/base/Chip';
@@ -85,7 +86,7 @@ export function LeadRoutingPage() {
                   ),
               `${ROUTING_TEXT.SKILLS}: ${tagsOrAll(member.skills)}`,
               `${ROUTING_TEXT.CITIES}: ${tagsOrAll(member.cities)}`,
-            ].join('، '),
+            ].join(COMMON_TEXT.LIST_SEPARATOR),
             deleteMessage: ROUTING_TEXT.REMOVE_MEMBER(name),
           };
         })}

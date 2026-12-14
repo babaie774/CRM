@@ -1,6 +1,7 @@
+import { localized } from '@/shared/i18n/localized';
 import type { SearchHitType } from '../hooks/types';
 
-export const SEARCH_TEXT = {
+export const SEARCH_TEXT = localized({
   LABEL: 'جستجو در همه پرونده‌ها',
   PLACEHOLDER: 'نام، تلفن، شماره فاکتور یا تیکت',
   TOO_SHORT: 'دست‌کم دو حرف بنویسید',
@@ -16,15 +17,15 @@ export const SEARCH_TEXT = {
   SAVE: 'ذخیره',
   DELETE_FILTER: 'حذف فیلتر',
   NOTHING_TO_SAVE: 'اول یک فیلتر بگذارید',
-} as const;
+} as const);
 
-export const HIT_TYPE_LABELS: Record<SearchHitType, string> = {
+export const HIT_TYPE_LABELS: Record<SearchHitType, string> = localized({
   contact: 'مخاطب',
   deal: 'معامله',
   invoice: 'فاکتور',
   ticket: 'تیکت',
   order: 'سفارش',
   appointment: 'نوبت',
-};
+});
 
 export const FILTER_NAME_MAX_LENGTH = 60;

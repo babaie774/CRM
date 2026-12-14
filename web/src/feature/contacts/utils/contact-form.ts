@@ -1,3 +1,4 @@
+import { COMMON_TEXT } from '@/shared/constants/common-text';
 import type { ContactType, LifecycleStage, SaveContactInput } from '@/api';
 
 export interface ContactFormValues {
@@ -60,11 +61,11 @@ export const toContactForm = (contact: {
 }): ContactFormValues => ({
   type: contact.type,
   name: contact.name,
-  phones: contact.phones.join('، '),
-  emails: contact.emails.join('، '),
+  phones: contact.phones.join(COMMON_TEXT.LIST_SEPARATOR),
+  emails: contact.emails.join(COMMON_TEXT.LIST_SEPARATOR),
   city: contact.city ?? '',
   source: contact.source ?? '',
   lifecycleStage: contact.lifecycleStage,
-  tags: contact.tags.join('، '),
+  tags: contact.tags.join(COMMON_TEXT.LIST_SEPARATOR),
   description: contact.description ?? '',
 });

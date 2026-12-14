@@ -1,6 +1,7 @@
+import { localized } from '@/shared/i18n/localized';
 import type { ForecastBucketKey } from '../hooks/types';
 
-export const INSIGHTS_TEXT = {
+export const INSIGHTS_TEXT = localized({
   TITLE: 'گزارش فروش و بازاریابی',
   FROM: 'از تاریخ',
   TO: 'تا تاریخ',
@@ -56,18 +57,18 @@ export const INSIGHTS_TEXT = {
   BUCKET: 'زمان بستن',
   VALUE: 'مبلغ',
   WEIGHTED: 'مبلغ × احتمال',
-} as const;
+} as const);
 
-export const FORECAST_LABELS: Record<ForecastBucketKey, string> = {
+export const FORECAST_LABELS: Record<ForecastBucketKey, string> = localized({
   overdue: 'گذشته از تاریخ',
   d30: 'تا ۳۰ روز',
   d60: '۳۱ تا ۶۰ روز',
   d90: '۶۱ تا ۹۰ روز',
   later: 'بعد از ۹۰ روز',
   none: 'بدون تاریخ',
-};
+});
 
-export const TARGETS_TEXT = {
+export const TARGETS_TEXT = localized({
   TITLE: 'هدف‌های فروش',
   EMPTY: 'هنوز هدفی تعیین نشده است.',
   NEW: 'هدف تازه',
@@ -88,4 +89,4 @@ export const TARGETS_TEXT = {
   AMOUNT: 'مبلغ',
   DEALS: 'معامله',
   LEADS: 'لید',
-} as const;
+} as const);

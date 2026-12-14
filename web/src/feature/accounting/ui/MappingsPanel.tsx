@@ -1,5 +1,6 @@
 'use client';
 
+import { COMMON_TEXT } from '@/shared/constants/common-text';
 import { useState, type FormEvent } from 'react';
 
 import type { AccountingMappingKind } from '../hooks/types';
@@ -110,7 +111,7 @@ export function MappingsPanel() {
                 <span className="font-bold">
                   {MAPPING_KIND_LABELS[mapping.kind]}
                 </span>{' '}
-                <span dir="ltr">{mapping.localKey}</span> ←{' '}
+                <span dir="ltr">{mapping.localKey}</span> {COMMON_TEXT.ARROW_TO}{' '}
                 <span dir="ltr" className="font-bold">
                   {mapping.externalCode}
                 </span>

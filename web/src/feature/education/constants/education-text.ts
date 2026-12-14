@@ -1,3 +1,4 @@
+import { localized } from '@/shared/i18n/localized';
 import type { ChipTone } from '@/shared/components/base/Chip';
 
 import type {
@@ -26,7 +27,7 @@ export const EDU_PATHS = {
   planOf: (id: string) => `/education/plans/${id}`,
 };
 
-export const WEEK_DAYS = [
+export const WEEK_DAYS = localized([
   'شنبه',
   'یکشنبه',
   'دوشنبه',
@@ -34,19 +35,19 @@ export const WEEK_DAYS = [
   'چهارشنبه',
   'پنجشنبه',
   'جمعه',
-];
+]);
 
-export const CASE_TYPE_LABELS: Record<CaseType, string> = {
+export const CASE_TYPE_LABELS: Record<CaseType, string> = localized({
   education: 'مشاوره تحصیلی',
   workshop: 'کارگاه',
   periodic: 'دوره‌ای',
-};
+});
 
-export const CASE_STATUS_LABELS: Record<CaseStatus, string> = {
+export const CASE_STATUS_LABELS: Record<CaseStatus, string> = localized({
   active: 'فعال',
   suspended: 'تعلیق',
   closed: 'بسته',
-};
+});
 
 export const CASE_STATUS_TONES: Record<CaseStatus, ChipTone> = {
   active: 'good',
@@ -54,12 +55,12 @@ export const CASE_STATUS_TONES: Record<CaseStatus, ChipTone> = {
   closed: 'neutral',
 };
 
-export const TIER_LABELS: Record<CaseTier, string> = {
+export const TIER_LABELS: Record<CaseTier, string> = localized({
   standard: 'عادی',
   vip: 'ویژه',
-};
+});
 
-export const EVENT_LABELS: Record<CaseEventKind, string> = {
+export const EVENT_LABELS: Record<CaseEventKind, string> = localized({
   created: 'ساخت پرونده',
   team_changed: 'تغییر تیم',
   suspended: 'تعلیق',
@@ -68,19 +69,19 @@ export const EVENT_LABELS: Record<CaseEventKind, string> = {
   tier_changed: 'تغییر سطح',
   closed: 'بستن پرونده',
   checklist: 'چک‌لیست',
-};
+});
 
-export const SERVICE_KIND_LABELS: Record<ServiceKind, string> = {
+export const SERVICE_KIND_LABELS: Record<ServiceKind, string> = localized({
   session: 'جلسه',
   follow_up: 'پیگیری',
-};
+});
 
-export const SERVICE_STATUS_LABELS: Record<ServiceStatus, string> = {
+export const SERVICE_STATUS_LABELS: Record<ServiceStatus, string> = localized({
   delivered: 'انجام شد',
   cancelled_by_center: 'لغو از طرف مرکز',
   cancelled_by_client: 'لغو از طرف خانواده',
   compensation: 'جبرانی',
-};
+});
 
 export const SERVICE_STATUS_TONES: Record<ServiceStatus, ChipTone> = {
   delivered: 'good',
@@ -89,11 +90,11 @@ export const SERVICE_STATUS_TONES: Record<ServiceStatus, ChipTone> = {
   compensation: 'info',
 };
 
-export const GOAL_STATUS_LABELS: Record<GoalStatus, string> = {
+export const GOAL_STATUS_LABELS: Record<GoalStatus, string> = localized({
   open: 'در جریان',
   achieved: 'رسید',
   missed: 'نرسید',
-};
+});
 
 export const GOAL_STATUS_TONES: Record<GoalStatus, ChipTone> = {
   open: 'info',
@@ -101,12 +102,12 @@ export const GOAL_STATUS_TONES: Record<GoalStatus, ChipTone> = {
   missed: 'bad',
 };
 
-export const PLAN_STATUS_LABELS: Record<PlanStatus, string> = {
+export const PLAN_STATUS_LABELS: Record<PlanStatus, string> = localized({
   draft: 'پیش‌نویس',
   in_review: 'در انتظار بازبینی',
   published: 'منتشر شده',
   superseded: 'نسخه قدیمی',
-};
+});
 
 export const PLAN_STATUS_TONES: Record<PlanStatus, ChipTone> = {
   draft: 'neutral',
@@ -115,23 +116,24 @@ export const PLAN_STATUS_TONES: Record<PlanStatus, ChipTone> = {
   superseded: 'neutral',
 };
 
-export const ITEM_STATUS_LABELS: Record<PlanItemStatus, string> = {
+export const ITEM_STATUS_LABELS: Record<PlanItemStatus, string> = localized({
   done: 'کامل',
   partial: 'ناقص',
   missed: 'انجام نشد',
-};
+});
 
-export const REQUEST_STATUS_LABELS: Record<ChangeRequestStatus, string> = {
-  open: 'باز',
-  done: 'انجام شد',
-  rejected: 'رد شد',
-};
+export const REQUEST_STATUS_LABELS: Record<ChangeRequestStatus, string> =
+  localized({
+    open: 'باز',
+    done: 'انجام شد',
+    rejected: 'رد شد',
+  });
 
-export const HEALTH_LABELS: Record<HealthLevel, string> = {
+export const HEALTH_LABELS: Record<HealthLevel, string> = localized({
   good: 'خوب',
   at_risk: 'نیازمند توجه',
   critical: 'بحرانی',
-};
+});
 
 export const HEALTH_TONES: Record<HealthLevel, ChipTone> = {
   good: 'good',
@@ -139,18 +141,18 @@ export const HEALTH_TONES: Record<HealthLevel, ChipTone> = {
   critical: 'bad',
 };
 
-export const HEALTH_REASON_LABELS: Record<HealthReason, string> = {
+export const HEALTH_REASON_LABELS: Record<HealthReason, string> = localized({
   no_report: 'گزارش روزانه نیامده',
   low_completion: 'برنامه کم اجرا شده',
   client_cancels: 'لغو پشت سر هم از طرف خانواده',
   portal_idle: 'پورتال را باز نکرده',
   open_requests: 'درخواست تغییر بی‌پاسخ',
-};
+});
 
 export const toOptions = (labels: Record<string, string>) =>
   Object.entries(labels).map(([value, label]) => ({ value, label }));
 
-export const EDU_TEXT = {
+export const EDU_TEXT = localized({
   NO_VALUE: '—',
   ALL: 'همه',
   SAVE: 'ذخیره',
@@ -350,4 +352,4 @@ export const EDU_TEXT = {
   TEMPLATE_NAME: 'نام الگو',
   ADD_TEMPLATE: 'الگوی تازه',
   REMOVE_TEMPLATE: 'حذف الگو',
-} as const;
+} as const);

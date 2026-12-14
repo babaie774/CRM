@@ -1,5 +1,6 @@
 'use client';
 
+import { COMMON_TEXT } from '@/shared/constants/common-text';
 import { useState, type FormEvent } from 'react';
 
 import type { useCampaignDetail } from '../hooks/useCampaignDetail';
@@ -49,7 +50,7 @@ export function CampaignCosts({ detail }: CampaignCostsProps) {
                 <span className="text-xs text-muted">
                   {[formatDate(cost.spentOn), cost.note]
                     .filter(Boolean)
-                    .join('، ')}
+                    .join(COMMON_TEXT.LIST_SEPARATOR)}
                 </span>
               </span>
               {detail.isManager ? (

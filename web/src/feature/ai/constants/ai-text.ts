@@ -1,3 +1,4 @@
+import { localized } from '@/shared/i18n/localized';
 import type { ChipTone } from '@/shared/components/base/Chip';
 
 import type {
@@ -16,20 +17,20 @@ export const AI_PATHS = {
   tasks: '/tasks',
 };
 
-export const KIND_LABELS: Record<AiInsightKind, string> = {
+export const KIND_LABELS: Record<AiInsightKind, string> = localized({
   transcript: 'متن تماس',
   call_summary: 'خلاصه و اقدام بعدی',
   call_quality: 'ارزیابی کیفیت تماس',
   message_draft: 'پیش‌نویس پیام',
   report_answer: 'پاسخ پرسش',
-};
+});
 
-export const REVIEW_LABELS: Record<AiReviewStatus, string> = {
+export const REVIEW_LABELS: Record<AiReviewStatus, string> = localized({
   draft: 'منتظر بررسی',
   accepted: 'تأیید شد',
   edited: 'اصلاح و تأیید شد',
   rejected: 'رد شد',
-};
+});
 
 export const REVIEW_TONES: Record<AiReviewStatus, ChipTone> = {
   draft: 'warn',
@@ -38,20 +39,20 @@ export const REVIEW_TONES: Record<AiReviewStatus, ChipTone> = {
   rejected: 'neutral',
 };
 
-export const PURPOSE_LABELS: Record<DraftPurpose, string> = {
+export const PURPOSE_LABELS: Record<DraftPurpose, string> = localized({
   follow_up: 'پیگیری',
   invite: 'دعوت به جلسه یا کلاس',
   reminder: 'یادآوری',
-};
+});
 
-export const READINESS_LABELS: Record<string, string> = {
+export const READINESS_LABELS: Record<string, string> = localized({
   ready: 'آماده خرید',
   comparing: 'در حال مقایسه',
   needs_info: 'نیاز به اطلاعات',
   no_intent: 'بدون قصد خرید',
-};
+});
 
-export const AI_TEXT = {
+export const AI_TEXT = localized({
   NO_VALUE: '—',
   SEPARATOR: '، ',
   LOAD_ERROR: 'بارگذاری نشد. دوباره تلاش کنید.',
@@ -145,4 +146,4 @@ export const AI_TEXT = {
   REMOVE: 'حذف',
   SAVE: 'ذخیره',
   SAVED: 'ذخیره شد.',
-} as const;
+} as const);

@@ -1,5 +1,6 @@
 'use client';
 
+import { COMMON_TEXT } from '@/shared/constants/common-text';
 import Link from 'next/link';
 import { useState } from 'react';
 
@@ -56,7 +57,7 @@ const checklistLine = (event: CaseEvent): string | null => {
       const mark = item as { label?: string; isDone?: boolean };
       return `${mark.isDone ? '✓' : '✗'} ${mark.label ?? ''}`;
     })
-    .join('، ');
+    .join(COMMON_TEXT.LIST_SEPARATOR);
 };
 
 function HistoryPanel({ events }: { events: CaseEvent[] }) {

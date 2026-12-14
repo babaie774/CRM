@@ -31,6 +31,7 @@ import {
 import { useInvoiceList } from '../hooks/useInvoiceList';
 
 import { InvoiceForm } from './InvoiceForm';
+import { COMMON_TEXT } from '@/shared/constants/common-text';
 
 const FILTERS = [
   { id: 'all', label: INVOICES_TEXT.ALL, kind: undefined, overdue: undefined },
@@ -76,7 +77,7 @@ export function InvoiceList() {
           <StatCard
             label={INVOICES_TEXT.SUMMARY_OVERDUE}
             value={formatTomansShort(summary.overdueAmount)}
-            note={`${formatNumber(summary.overdueCount)} فاکتور`}
+            note={COMMON_TEXT.INVOICE_COUNT(formatNumber(summary.overdueCount))}
             isAlert={summary.overdueCount > 0}
           />
           <StatCard
@@ -86,7 +87,7 @@ export function InvoiceList() {
           <StatCard
             label={INVOICES_TEXT.SUMMARY_QUOTES}
             value={formatTomansShort(summary.openQuoteAmount)}
-            note={`${formatNumber(summary.openQuoteCount)} پیش‌فاکتور`}
+            note={COMMON_TEXT.QUOTE_COUNT(formatNumber(summary.openQuoteCount))}
           />
         </div>
       ) : null}

@@ -1,18 +1,20 @@
+import { localized } from '@/shared/i18n/localized';
 import type { FormFieldMode, LeadFormFields } from '../hooks/types';
 
-export const FIELD_MODE_LABELS: Record<FormFieldMode, string> = {
+export const FIELD_MODE_LABELS: Record<FormFieldMode, string> = localized({
   hidden: 'نشان داده نشود',
   optional: 'اختیاری',
   required: 'الزامی',
-};
+});
 
-export const OPTIONAL_FIELD_LABELS: Record<keyof LeadFormFields, string> = {
-  email: 'ایمیل',
-  city: 'شهر',
-  need: 'نیاز یا پیام',
-};
+export const OPTIONAL_FIELD_LABELS: Record<keyof LeadFormFields, string> =
+  localized({
+    email: 'ایمیل',
+    city: 'شهر',
+    need: 'نیاز یا پیام',
+  });
 
-export const LEAD_FORMS_TEXT = {
+export const LEAD_FORMS_TEXT = localized({
   TITLE: 'فرم‌های وب',
   HINT: 'هر فرم یک لینک عمومی دارد. آن را در سایت یا صفحه اینستاگرام بگذارید؛ هر ارسال یک لید تازه می‌سازد و به کارشناس می‌رسد.',
   NEW: 'فرم تازه',
@@ -63,10 +65,10 @@ export const LEAD_FORMS_TEXT = {
     'ساعت‌ها به وقت تهران است. وقتی پر است که کارشناس در تقویم نوبت دیگری داشته باشد.',
   STEPS_BADGE: 'چندمرحله‌ای',
   BOOKING_BADGE: 'رزرو جلسه',
-} as const;
+} as const);
 
 /** Saturday first, as the Iranian week runs; values are JavaScript day numbers. */
-export const WEEKDAY_OPTIONS = [
+export const WEEKDAY_OPTIONS = localized([
   { value: 6, label: 'شنبه' },
   { value: 0, label: 'یکشنبه' },
   { value: 1, label: 'دوشنبه' },
@@ -74,9 +76,9 @@ export const WEEKDAY_OPTIONS = [
   { value: 3, label: 'چهارشنبه' },
   { value: 4, label: 'پنجشنبه' },
   { value: 5, label: 'جمعه' },
-];
+]);
 
-export const PUBLIC_FORM_TEXT = {
+export const PUBLIC_FORM_TEXT = localized({
   NAME: 'نام و نام خانوادگی',
   PHONE: 'شماره موبایل',
   EMAIL: 'ایمیل',
@@ -96,4 +98,4 @@ export const PUBLIC_FORM_TEXT = {
   BOOK: 'رزرو این وقت',
   BOOKED_AT: 'زمان جلسه:',
   SLOTS_LOADING: 'در حال یافتن وقت‌های آزاد…',
-} as const;
+} as const);

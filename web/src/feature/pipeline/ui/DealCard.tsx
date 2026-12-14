@@ -8,6 +8,7 @@ import { Button } from '@/shared/components/base/Button';
 import { formatNumber, formatTomansShort } from '@/shared/utils/format';
 
 import { PIPELINE_TEXT } from '../constants/pipeline-text';
+import { COMMON_TEXT } from '@/shared/constants/common-text';
 
 interface DealCardProps {
   deal: Deal;
@@ -54,7 +55,7 @@ export function DealCard({
       </Link>
       <p className="mt-2 text-xs">
         {deal.value ? formatTomansShort(deal.value) : '—'} ·{' '}
-        {formatNumber(deal.effectiveProbability)}٪
+        {COMMON_TEXT.PERCENT(formatNumber(deal.effectiveProbability))}
       </p>
       <p className="text-xs text-muted">
         {PIPELINE_TEXT.IN_STAGE(formatNumber(deal.daysInStage))}

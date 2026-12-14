@@ -2,6 +2,7 @@
 
 import { Button } from './Button';
 import { Modal } from './Modal';
+import { COMMON_TEXT } from '@/shared/constants/common-text';
 
 interface ConfirmModalProps {
   title: string;
@@ -13,8 +14,6 @@ interface ConfirmModalProps {
   onConfirm: () => void;
   onClose: () => void;
 }
-
-const CANCEL_LABEL = 'انصراف';
 
 /** Confirmation step for delete, cancel and other actions that cannot be taken back. */
 export function ConfirmModal(props: ConfirmModalProps) {
@@ -28,7 +27,7 @@ export function ConfirmModal(props: ConfirmModalProps) {
       ) : null}
       <div className="mt-4 flex justify-end gap-2">
         <Button variant="secondary" onClick={props.onClose}>
-          {CANCEL_LABEL}
+          {COMMON_TEXT.CANCEL}
         </Button>
         <Button
           variant="danger"

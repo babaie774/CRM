@@ -1,7 +1,8 @@
+import { localized } from '@/shared/i18n/localized';
 import type { AppointmentStatus } from '@/api';
 import type { ChipTone } from '@/shared/components/base/Chip';
 
-export const APPOINTMENTS_TEXT = {
+export const APPOINTMENTS_TEXT = localized({
   TITLE: 'نوبت‌ها',
   NEW: 'نوبت تازه',
   PREVIOUS_WEEK: 'هفته قبل',
@@ -28,15 +29,15 @@ export const APPOINTMENTS_TEXT = {
   NO_SHOW: 'نیامد',
   REMINDER_SENT: 'پیامک یادآوری رفت',
   NO_CONTACT: 'بدون مخاطب',
-} as const;
+} as const);
 
-export const STATUS_LABELS: Record<AppointmentStatus, string> = {
+export const STATUS_LABELS: Record<AppointmentStatus, string> = localized({
   booked: 'رزرو شده',
   confirmed: 'تأییدشده',
   attended: 'حاضر شد',
   no_show: 'نیامد',
   cancelled: 'لغو شده',
-};
+});
 
 export const STATUS_TONES: Record<AppointmentStatus, ChipTone> = {
   booked: 'info',
@@ -46,9 +47,9 @@ export const STATUS_TONES: Record<AppointmentStatus, ChipTone> = {
   cancelled: 'neutral',
 };
 
-export const REMINDER_OPTIONS = [
+export const REMINDER_OPTIONS = localized([
   { value: '', label: 'بدون یادآوری' },
   { value: '60', label: 'یک ساعت قبل' },
   { value: '180', label: 'سه ساعت قبل' },
   { value: '1440', label: 'یک روز قبل' },
-];
+]);

@@ -1,3 +1,5 @@
+import { localized } from '@/shared/i18n/localized';
+
 export const RESELLER_PATHS = {
   list: '/resellers',
   detail: (id: string) => `/resellers/${id}`,
@@ -7,7 +9,7 @@ export const RESELLER_PATHS = {
   portalLogin: '/portal/login',
 };
 
-export const RESELLER_TEXT = {
+export const RESELLER_TEXT = localized({
   TITLE: 'نمایندگان فروش',
   HINT: 'نماینده هر کشور یا منطقه با ورود به پورتال فقط مشتریان، فروش و پورسانت خودش را می‌بیند. لیدی که نماینده معرفی کند، خودبه‌خود مشتری او می‌شود.',
   NEW: 'نماینده تازه',
@@ -59,14 +61,14 @@ export const RESELLER_TEXT = {
   PORTAL_HINT: 'مشتریان، فروش و پورسانت شما',
   LOADING: 'در حال بارگیری…',
   BACK_PORTAL: 'بازگشت به پورتال',
-} as const;
+} as const);
 
-export const RESELLER_INVOICE_STATUS: Record<string, string> = {
+export const RESELLER_INVOICE_STATUS: Record<string, string> = localized({
   issued: 'صادرشده',
   partially_paid: 'بخشی پرداخت‌شده',
   paid: 'پرداخت‌شده',
   cancelled: 'لغوشده',
-};
+});
 
 export const RATE_MAX = 100;
 export const RATE_STEP = 0.5;

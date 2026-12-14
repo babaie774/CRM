@@ -1,3 +1,5 @@
+import { localized } from '@/shared/i18n/localized';
+
 export const SERVICE_PATHS = {
   jobs: '/services',
   job: (id: string) => `/services/${id}`,
@@ -9,7 +11,7 @@ export const SERVICE_PATHS = {
   contact: (id: string) => `/contacts/${id}`,
 };
 
-export const SERVICES_TEXT = {
+export const SERVICES_TEXT = localized({
   LOAD_ERROR: 'بارگیری انجام نشد. دوباره امتحان کنید.',
   SAVE: 'ذخیره',
   CANCEL: 'انصراف',
@@ -109,15 +111,15 @@ export const SERVICES_TEXT = {
   CONTACT_PANEL: 'خدمت‌ها، جلسه‌ها و مدارک',
   OPEN_ITEMS: 'خدمت‌ها',
   DOC_ITEMS: 'درخواست‌های مدرک',
-} as const;
+} as const);
 
-export const JOB_STATUS_LABELS = {
+export const JOB_STATUS_LABELS = localized({
   open: 'در حال انجام',
   done: 'منتظر تأیید مشتری',
   confirmed: 'تأیید شده',
   disputed: 'اعتراض مشتری',
   cancelled: 'لغو شده',
-} as const;
+} as const);
 
 export const JOB_STATUS_TONES = {
   open: 'info',
@@ -127,24 +129,24 @@ export const JOB_STATUS_TONES = {
   cancelled: 'neutral',
 } as const;
 
-export const SESSION_STATUS_LABELS = {
+export const SESSION_STATUS_LABELS = localized({
   scheduled: 'برنامه‌ریزی شده',
   held: 'برگزار شد',
   cancelled: 'لغو شده',
-} as const;
+} as const);
 
-export const ATTENDANCE_LABELS = {
+export const ATTENDANCE_LABELS = localized({
   booked: 'ثبت‌نام شده',
   present: 'حاضر',
   absent: 'غایب',
   excused: 'غیبت موجه',
-} as const;
+} as const);
 
-export const DOC_STATUS_LABELS = {
+export const DOC_STATUS_LABELS = localized({
   open: 'منتظر مدارک',
   in_review: 'منتظر بررسی',
   complete: 'کامل',
-} as const;
+} as const);
 
 export const DOC_STATUS_TONES = {
   open: 'warn',
@@ -152,12 +154,12 @@ export const DOC_STATUS_TONES = {
   complete: 'good',
 } as const;
 
-export const ITEM_STATUS_LABELS = {
+export const ITEM_STATUS_LABELS = localized({
   missing: 'فرستاده نشده',
   submitted: 'منتظر بررسی',
   accepted: 'تأیید شده',
   rejected: 'رد شده',
-} as const;
+} as const);
 
 export const ITEM_STATUS_TONES = {
   missing: 'neutral',
@@ -166,7 +168,7 @@ export const ITEM_STATUS_TONES = {
   rejected: 'bad',
 } as const;
 
-export const ITEM_KIND_LABELS = {
+export const ITEM_KIND_LABELS = localized({
   file: 'فایل',
   text: 'متن کوتاه',
-} as const;
+} as const);

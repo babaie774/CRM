@@ -1,7 +1,8 @@
+import { localized } from '@/shared/i18n/localized';
 import type { OrderStatus } from '../hooks/types';
 import type { ChipTone } from '@/shared/components/base/Chip';
 
-export const ORDERS_TEXT = {
+export const ORDERS_TEXT = localized({
   TITLE: 'سفارش‌ها',
   NEW: 'سفارش تازه',
   EDIT: 'ویرایش سفارش',
@@ -11,7 +12,7 @@ export const ORDERS_TEXT = {
   CONTACT: 'مشتری',
   CONTACT_EMPTY: 'مخاطبی پیدا نشد',
   TOTAL: 'جمع',
-  CREATED: 'ثبت',
+  CREATED: 'تاریخ ثبت',
   SOURCE: 'منبع',
   SOURCE_DEAL: 'از معامله',
   SOURCE_MANUAL: 'دستی',
@@ -43,14 +44,14 @@ export const ORDERS_TEXT = {
   BACK: 'همه سفارش‌ها',
   NONE: '—',
   COUNT: (count: string) => `${count} سفارش`,
-} as const;
+} as const);
 
-export const STATUS_LABELS: Record<OrderStatus, string> = {
+export const STATUS_LABELS: Record<OrderStatus, string> = localized({
   draft: 'پیش‌نویس',
   confirmed: 'تأییدشده',
   fulfilled: 'تحویل‌شده',
   cancelled: 'لغوشده',
-};
+});
 
 export const STATUS_TONES: Record<OrderStatus, ChipTone> = {
   draft: 'neutral',

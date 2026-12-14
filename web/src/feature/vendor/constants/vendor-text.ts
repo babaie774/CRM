@@ -1,4 +1,6 @@
-export const VENDOR_TEXT = {
+import { localized } from '@/shared/i18n/localized';
+
+export const VENDOR_TEXT = localized({
   PANEL_NAME: 'پنل فروشنده',
   NAV_LABEL: 'منوی پنل فروشنده',
   LOGOUT: 'خروج',
@@ -110,7 +112,7 @@ export const VENDOR_TEXT = {
   ENTER: 'ورود به پنل مشتری',
   ENTRIES: 'ورودها',
   RANGE: (from: string, to: string) => `${from} تا ${to}`,
-} as const;
+} as const);
 
 export const VENDOR_PATHS = {
   customers: '/vendor',

@@ -1,3 +1,4 @@
+import { localized } from '@/shared/i18n/localized';
 import type {
   TicketChannel,
   TicketPriority,
@@ -6,7 +7,7 @@ import type {
 } from '@/api';
 import type { ChipTone } from '@/shared/components/base/Chip';
 
-export const TICKETS_TEXT = {
+export const TICKETS_TEXT = localized({
   TITLE: 'تیکت‌های پشتیبانی',
   NEW: 'تیکت تازه',
   SEARCH: 'جست‌وجو در موضوع یا شماره تیکت',
@@ -36,9 +37,9 @@ export const TICKETS_TEXT = {
   SATISFACTION_STAT: 'میانگین رضایت',
   SATISFACTION_NOTE: 'از ۵، در ۳۰ روز گذشته',
   NO_DATA: '—',
-} as const;
+} as const);
 
-export const TICKET_DETAIL_TEXT = {
+export const TICKET_DETAIL_TEXT = localized({
   BACK: 'بازگشت به صف',
   LOAD_ERROR: 'دریافت تیکت ممکن نشد',
   INFO: 'مشخصات',
@@ -67,24 +68,24 @@ export const TICKET_DETAIL_TEXT = {
   SAVE_RATING: 'ثبت رضایت',
   SCORE_LINE: (score: string) => `${score} از ۵`,
   CLOSED_NOTE: 'این تیکت بسته شده و فقط قابل مشاهده است',
-} as const;
+} as const);
 
-export const VIEW_TABS: { view: TicketView; label: string }[] = [
+export const VIEW_TABS: { view: TicketView; label: string }[] = localized([
   { view: 'active', label: 'باز' },
   { view: 'mine', label: 'مال من' },
   { view: 'unassigned', label: 'بدون مسئول' },
   { view: 'breached', label: 'مهلت گذشته' },
   { view: 'resolved', label: 'حل‌شده' },
   { view: 'all', label: 'همه' },
-];
+]);
 
-export const STATUS_LABELS: Record<TicketStatus, string> = {
+export const STATUS_LABELS: Record<TicketStatus, string> = localized({
   open: 'باز',
   in_progress: 'در حال انجام',
   waiting_customer: 'منتظر مشتری',
   resolved: 'حل‌شده',
   closed: 'بسته',
-};
+});
 
 export const STATUS_TONES: Record<TicketStatus, ChipTone> = {
   open: 'info',
@@ -103,12 +104,12 @@ export const NEXT_STATUSES: Record<TicketStatus, TicketStatus[]> = {
   closed: [],
 };
 
-export const PRIORITY_LABELS: Record<TicketPriority, string> = {
+export const PRIORITY_LABELS: Record<TicketPriority, string> = localized({
   low: 'کم',
   normal: 'عادی',
   high: 'زیاد',
   urgent: 'فوری',
-};
+});
 
 export const PRIORITY_TONES: Record<TicketPriority, ChipTone> = {
   low: 'neutral',
@@ -117,11 +118,11 @@ export const PRIORITY_TONES: Record<TicketPriority, ChipTone> = {
   urgent: 'bad',
 };
 
-export const CHANNEL_LABELS: Record<TicketChannel, string> = {
+export const CHANNEL_LABELS: Record<TicketChannel, string> = localized({
   phone: 'تلفن',
   sms: 'پیامک',
   email: 'ایمیل',
   in_person: 'حضوری',
   portal: 'پورتال',
   other: 'دیگر',
-};
+});

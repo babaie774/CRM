@@ -1,5 +1,6 @@
 'use client';
 
+import { COMMON_TEXT } from '@/shared/constants/common-text';
 import Link from 'next/link';
 
 import { Button } from '@/shared/components/base/Button';
@@ -42,7 +43,9 @@ export function FrontDeskPage() {
         <div className="flex flex-col">
           <PatientLink id={visit.contactId} name={visit.contactName} />
           <span className="text-xs text-muted">
-            {visit.serviceName ?? TEXT.NO_VALUE}، {visit.doctorName}
+            {visit.serviceName ?? TEXT.NO_VALUE}
+            {COMMON_TEXT.LIST_SEPARATOR}
+            {visit.doctorName}
           </span>
         </div>
         <span className="text-sm">
@@ -125,7 +128,8 @@ export function FrontDeskPage() {
                 />
                 <span className="text-sm">
                   {TEXT.FROM} {referral.fromName ?? TEXT.NO_VALUE} {TEXT.TO}{' '}
-                  {referral.toName ?? referral.toDepartment ?? TEXT.NO_VALUE}،{' '}
+                  {referral.toName ?? referral.toDepartment ?? TEXT.NO_VALUE}
+                  {COMMON_TEXT.LIST_SEPARATOR}
                   {formatDateTime(referral.createdAt)}
                 </span>
                 <span className="text-sm text-muted">{referral.reason}</span>

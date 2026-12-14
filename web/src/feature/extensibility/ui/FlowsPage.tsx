@@ -14,7 +14,7 @@ import {
 } from '@/shared/components/base/StateViews';
 import { formatTomans } from '@/shared/utils/format';
 
-import { EXT_TEXT as TEXT, LIST_SEPARATOR } from '../constants/ext-text';
+import { EXT_TEXT as TEXT, listSeparator } from '../constants/ext-text';
 import type { ApprovalFlowInfo } from '../hooks/types';
 import { useFlowSettings } from '../hooks/useApprovals';
 
@@ -53,7 +53,7 @@ export function FlowsPage() {
               key: flow.id,
               cells: [
                 flow.name,
-                flow.steps.map(step => step.label).join(LIST_SEPARATOR),
+                flow.steps.map(step => step.label).join(listSeparator()),
                 flow.autoApproveBelow
                   ? formatTomans(flow.autoApproveBelow)
                   : '—',

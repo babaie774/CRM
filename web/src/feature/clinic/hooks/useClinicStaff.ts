@@ -1,5 +1,6 @@
 'use client';
 
+import { COMMON_TEXT } from '@/shared/constants/common-text';
 import { useClinicMembersQuery, useClinicServicesQuery } from '@/api';
 import type { SelectOption } from '@/shared/components/base/Field';
 import { useSession } from '@/shared/hooks/auth/useSession';
@@ -16,7 +17,7 @@ export function useClinicStaff() {
     .map(row => ({
       value: row.userId,
       label: row.department
-        ? `${row.userName ?? ''}، ${row.department}`
+        ? `${row.userName ?? ''}${COMMON_TEXT.LIST_SEPARATOR}${row.department}`
         : (row.userName ?? ''),
     }));
   const departments = [

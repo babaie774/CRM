@@ -1,3 +1,4 @@
+import { localized } from '@/shared/i18n/localized';
 import type { DocTemplateKind } from '../hooks/types';
 
 export const DOC_TEMPLATE_PATHS = {
@@ -13,13 +14,13 @@ export const LOGO_MAX_BYTES = LOGO_MAX_KILOBYTES * KILOBYTE;
 
 export const DOC_KINDS: DocTemplateKind[] = ['invoice', 'contract', 'contact'];
 
-export const DOC_KIND_LABELS: Record<DocTemplateKind, string> = {
+export const DOC_KIND_LABELS: Record<DocTemplateKind, string> = localized({
   invoice: 'فاکتور و پیش‌فاکتور',
   contract: 'قرارداد',
   contact: 'نامه به مشتری',
-};
+});
 
-export const DOC_TEMPLATE_TEXT = {
+export const DOC_TEMPLATE_TEXT = localized({
   TITLE: 'قالب‌های سند',
   HINT: 'برای فاکتور، قرارداد یا نامه به مشتری قالب بسازید. فیلدها مثل {{contact.name}} موقع چاپ با اطلاعات همان رکورد پر می‌شوند. خطی که فقط {{items}} دارد، جدول ردیف‌ها را چاپ می‌کند.',
   NEW: 'قالب تازه',
@@ -52,4 +53,4 @@ export const DOC_TEMPLATE_TEXT = {
   RENDER_ERROR:
     'این سند آماده نشد. شاید رکورد حذف شده یا به شما سپرده نشده باشد.',
   ROW: 'ردیف',
-} as const;
+} as const);

@@ -1,3 +1,4 @@
+import { localized } from '@/shared/i18n/localized';
 import type { PackageKey } from '@/api';
 
 export type NavigationAccess = 'all' | 'managers' | 'owner';
@@ -10,7 +11,7 @@ export interface NavigationItem {
 }
 
 /** Menu of the panel. Add-on items appear only for tenants with that package. */
-export const NAVIGATION: NavigationItem[] = [
+export const NAVIGATION: NavigationItem[] = localized([
   { href: '/', label: 'پیشخوان', packageKey: 'core' },
   { href: '/contacts', label: 'مخاطبان', packageKey: 'core' },
   { href: '/leads', label: 'لیدها', packageKey: 'core' },
@@ -247,6 +248,12 @@ export const NAVIGATION: NavigationItem[] = [
     access: 'managers',
   },
   {
+    href: '/settings/language',
+    label: 'زبان و زمان',
+    packageKey: 'core',
+    access: 'all',
+  },
+  {
     href: '/settings/branches',
     label: 'شعب و واحدها',
     packageKey: 'core',
@@ -306,17 +313,19 @@ export const NAVIGATION: NavigationItem[] = [
     packageKey: 'core',
     access: 'owner',
   },
-];
+]);
 
-export const PRODUCT_NAME = 'سی‌آر‌ام';
-export const MAIN_NAVIGATION_LABEL = 'منوی اصلی';
-export const LOGOUT_LABEL = 'خروج';
-export const SUPPORT_BANNER =
-  'شما با دسترسی پشتیبانی وارد پنل این کسب‌وکار شده‌اید. همه کارها به نام شما در گزارش امنیتی ثبت می‌شود.';
-export const SUPPORT_EXIT = 'پایان پشتیبانی و خروج';
-export const PACKAGE_LABELS: Record<PackageKey, string> = {
+export const SHELL_TEXT = localized({
+  PRODUCT_NAME: 'سی‌آر‌ام',
+  MAIN_NAVIGATION_LABEL: 'منوی اصلی',
+  LOGOUT_LABEL: 'خروج',
+  SUPPORT_BANNER:
+    'شما با دسترسی پشتیبانی وارد پنل این کسب‌وکار شده‌اید. همه کارها به نام شما در گزارش امنیتی ثبت می‌شود.',
+  SUPPORT_EXIT: 'پایان پشتیبانی و خروج',
+});
+export const PACKAGE_LABELS: Record<PackageKey, string> = localized({
   core: 'استاندارد',
   marketing: 'بازاریابی',
   education: 'آموزش',
   clinic: 'کلینیک',
-};
+});

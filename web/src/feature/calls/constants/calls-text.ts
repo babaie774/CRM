@@ -1,3 +1,4 @@
+import { localized, localizedFunction } from '@/shared/i18n/localized';
 import type { ChipTone } from '@/shared/components/base/Chip';
 import { formatNumber } from '@/shared/utils/format';
 
@@ -6,17 +7,19 @@ import type { CallDirection, CallOutcome, CallStatus } from '../hooks/types';
 const SECONDS_IN_MINUTE = 60;
 
 /** «۲ دقیقه ۵ ثانیه». */
-export const formatSeconds = (seconds: number | null): string => {
-  if (seconds === null) return '—';
-  const minutes = Math.floor(seconds / SECONDS_IN_MINUTE);
-  const rest = seconds % SECONDS_IN_MINUTE;
-  if (!minutes) return `${formatNumber(rest)} ثانیه`;
-  return rest
-    ? `${formatNumber(minutes)} دقیقه ${formatNumber(rest)} ثانیه`
-    : `${formatNumber(minutes)} دقیقه`;
-};
+export const formatSeconds = localizedFunction(
+  (seconds: number | null): string => {
+    if (seconds === null) return '—';
+    const minutes = Math.floor(seconds / SECONDS_IN_MINUTE);
+    const rest = seconds % SECONDS_IN_MINUTE;
+    if (!minutes) return `${formatNumber(rest)} ثانیه`;
+    return rest
+      ? `${formatNumber(minutes)} دقیقه ${formatNumber(rest)} ثانیه`
+      : `${formatNumber(minutes)} دقیقه`;
+  }
+);
 
-export const CALLS_TEXT = {
+export const CALLS_TEXT = localized({
   TITLE: 'تماس‌ها',
   LOAD_ERROR: 'تماس‌ها دریافت نشد. دوباره تلاش کنید.',
   EMPTY: 'تماسی پیدا نشد.',
@@ -69,21 +72,21 @@ export const CALLS_TEXT = {
   NO_STATS: 'در این بازه تماسی نیست.',
   UNASSIGNED: 'بدون اپراتور',
   TASK_MADE: 'وظیفه پیگیری ساخته شد',
-} as const;
+} as const);
 
-export const DIRECTION_LABELS: Record<CallDirection, string> = {
+export const DIRECTION_LABELS: Record<CallDirection, string> = localized({
   inbound: 'ورودی',
   outbound: 'خروجی',
-};
+});
 
-export const STATUS_LABELS: Record<CallStatus, string> = {
+export const STATUS_LABELS: Record<CallStatus, string> = localized({
   dialing: 'در حال شماره‌گیری',
   ringing: 'در حال زنگ',
   answered: 'در حال مکالمه',
   ended: 'پایان یافته',
   missed: 'بی‌پاسخ',
   failed: 'ناموفق',
-};
+});
 
 export const STATUS_TONES: Record<CallStatus, ChipTone> = {
   dialing: 'info',
@@ -94,23 +97,23 @@ export const STATUS_TONES: Record<CallStatus, ChipTone> = {
   failed: 'warn',
 };
 
-export const OUTCOME_LABELS: Record<CallOutcome, string> = {
+export const OUTCOME_LABELS: Record<CallOutcome, string> = localized({
   no_answer: 'پاسخ نداد',
   wrong_number: 'شماره اشتباه',
   consulted: 'مشاوره شد',
   needs_follow_up: 'نیاز به پیگیری',
   purchase: 'خرید',
-};
+});
 
-export const LIVE_TEXT = {
+export const LIVE_TEXT = localized({
   REGION: 'تماس در جریان',
   RINGING: (who: string) => `تماس ورودی از ${who}`,
   TALKING: (who: string) => `در حال مکالمه با ${who}`,
   OPEN: 'باز کردن پرونده',
   UNKNOWN: 'شماره ناشناس',
-} as const;
+} as const);
 
-export const SETTINGS_TEXT = {
+export const SETTINGS_TEXT = localized({
   TITLE: 'مرکز تماس',
   LOAD_ERROR: 'تنظیمات دریافت نشد. دوباره تلاش کنید.',
   EVENTS: 'دریافت رویداد از مرکز تلفن',
@@ -140,4 +143,4 @@ export const SETTINGS_TEXT = {
   NOTICE: 'متن اطلاع‌رسانی ضبط به تماس‌گیرنده',
   SAVE: 'ذخیره تنظیمات',
   SAVED: 'تنظیمات ذخیره شد.',
-} as const;
+} as const);

@@ -1,4 +1,6 @@
-export const CATALOG_TEXT = {
+import { localized } from '@/shared/i18n/localized';
+
+export const CATALOG_TEXT = localized({
   TITLE: 'محصولات و خدمات',
   HINT: 'فهرست کالا و خدمتی که در فاکتور، سفارش، قرارداد و پیشنهاد مکمل انتخاب می‌شود. قیمت‌ها به تومان است.',
   NEW: 'محصول تازه',
@@ -25,4 +27,4 @@ export const CATALOG_TEXT = {
   CAPTION: 'فهرست محصولات و خدمات',
   STATUS: 'وضعیت',
   ACTIONS: 'کار',
-} as const;
+} as const);

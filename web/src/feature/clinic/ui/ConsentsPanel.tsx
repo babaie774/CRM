@@ -1,5 +1,6 @@
 'use client';
 
+import { COMMON_TEXT } from '@/shared/constants/common-text';
 import { useState, type FormEvent } from 'react';
 
 import {
@@ -72,10 +73,15 @@ export function ConsentsPanel(props: ConsentsPanelProps) {
             {props.consents.map(row => (
               <li key={row.id} className="flex flex-col gap-1 py-2">
                 <span className="font-bold">
-                  {row.title}، {TEXT.VERSION(formatNumber(row.version))}
+                  {row.title}
+                  {COMMON_TEXT.LIST_SEPARATOR}
+                  {TEXT.VERSION(formatNumber(row.version))}
                 </span>
                 <span className="text-xs text-muted">
-                  {row.signedByName}، {formatDateTime(row.signedAt)}،{' '}
+                  {row.signedByName}
+                  {COMMON_TEXT.LIST_SEPARATOR}
+                  {formatDateTime(row.signedAt)}
+                  {COMMON_TEXT.LIST_SEPARATOR}
                   {CONSENT_LEVEL_LABELS[row.accessLevel]}
                 </span>
                 <details>
@@ -94,7 +100,7 @@ export function ConsentsPanel(props: ConsentsPanelProps) {
             placeholder={TEXT.CONSENT_CUSTOM}
             options={withText.map(service => ({
               value: service.id,
-              label: `${service.name}، ${TEXT.VERSION(formatNumber(service.consentVersion))}`,
+              label: `${service.name}${COMMON_TEXT.LIST_SEPARATOR}${TEXT.VERSION(formatNumber(service.consentVersion))}`,
             }))}
             value={serviceId}
             onChange={event => setServiceId(event.target.value)}

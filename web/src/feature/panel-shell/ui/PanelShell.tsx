@@ -3,13 +3,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
-import {
-  LOGOUT_LABEL,
-  MAIN_NAVIGATION_LABEL,
-  PRODUCT_NAME,
-  SUPPORT_BANNER,
-  SUPPORT_EXIT,
-} from '../constants/navigation';
+import { SHELL_TEXT } from '../constants/navigation';
 import { usePanelShell } from '../hooks/usePanelShell';
 
 export function PanelShell({
@@ -26,10 +20,15 @@ export function PanelShell({
     <div className="flex min-h-screen flex-col bg-page md:flex-row">
       <aside className="shrink-0 bg-sidebar text-sidebar-text md:flex md:w-60 md:flex-col">
         <div className="px-5 py-4">
-          <p className="text-lg font-bold text-accent">{PRODUCT_NAME}</p>
+          <p className="text-lg font-bold text-accent">
+            {SHELL_TEXT.PRODUCT_NAME}
+          </p>
           <p className="mt-1 truncate text-xs">{shell.tenantName}</p>
         </div>
-        <nav aria-label={MAIN_NAVIGATION_LABEL} className="md:flex-1">
+        <nav
+          aria-label={SHELL_TEXT.MAIN_NAVIGATION_LABEL}
+          className="md:flex-1"
+        >
           <ul className="flex gap-1 overflow-x-auto px-3 pb-3 md:flex-col md:overflow-visible">
             {shell.items.map(item => (
               <li key={item.href}>
@@ -52,7 +51,7 @@ export function PanelShell({
             disabled={shell.isSigningOut}
             className="mt-2 min-h-9 text-sm text-accent underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-accent"
           >
-            {LOGOUT_LABEL}
+            {SHELL_TEXT.LOGOUT_LABEL}
           </button>
         </div>
       </aside>
@@ -67,14 +66,14 @@ export function PanelShell({
             role="status"
             className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-warn-soft px-4 py-2 text-sm md:px-6"
           >
-            <span>{SUPPORT_BANNER}</span>
+            <span>{SHELL_TEXT.SUPPORT_BANNER}</span>
             <button
               type="button"
               onClick={shell.signOut}
               disabled={shell.isSigningOut}
               className="min-h-9 rounded-md border border-line bg-surface px-3 text-sm hover:bg-page focus-visible:outline-2 focus-visible:outline-accent"
             >
-              {SUPPORT_EXIT}
+              {SHELL_TEXT.SUPPORT_EXIT}
             </button>
           </div>
         ) : null}

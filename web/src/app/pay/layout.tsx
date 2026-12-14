@@ -1,10 +1,15 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 
-export const metadata: Metadata = {
-  title: 'پرداخت اشتراک',
-  robots: { index: false, follow: false },
-};
+import { COMMON_TEXT } from '@/shared/constants/common-text';
+import { localizedTitle } from '@/shared/i18n/locale-server';
+
+export async function generateMetadata(): Promise<Metadata> {
+  return {
+    title: await localizedTitle(COMMON_TEXT.TITLE_PAY),
+    robots: { index: false, follow: false },
+  };
+}
 
 export default function PayLayout({ children }: { children: ReactNode }) {
   return (

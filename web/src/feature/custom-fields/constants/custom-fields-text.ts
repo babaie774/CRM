@@ -1,6 +1,7 @@
+import { localized } from '@/shared/i18n/localized';
 import type { CustomFieldEntity, CustomFieldType } from '../hooks/types';
 
-export const CUSTOM_FIELDS_TEXT = {
+export const CUSTOM_FIELDS_TEXT = localized({
   PANEL_TITLE: 'اطلاعات تکمیلی',
   EDIT: 'ویرایش اطلاعات تکمیلی',
   SAVE: 'ذخیره',
@@ -41,17 +42,17 @@ export const CUSTOM_FIELDS_TEXT = {
   ROLE_OWNER: 'مالک',
   ROLE_MANAGER: 'مدیر',
   ROLE_AGENT: 'کارشناس',
-} as const;
+} as const);
 
-export const ENTITY_LABELS: Record<CustomFieldEntity, string> = {
+export const ENTITY_LABELS: Record<CustomFieldEntity, string> = localized({
   contact: 'مخاطب',
   deal: 'معامله',
   ticket: 'تیکت',
   invoice: 'فاکتور',
   order: 'سفارش',
-};
+});
 
-export const TYPE_LABELS: Record<CustomFieldType, string> = {
+export const TYPE_LABELS: Record<CustomFieldType, string> = localized({
   text: 'متن کوتاه',
   long_text: 'متن بلند',
   number: 'عدد',
@@ -63,7 +64,7 @@ export const TYPE_LABELS: Record<CustomFieldType, string> = {
   contact_ref: 'ارجاع به مخاطب',
   product_ref: 'ارجاع به محصول',
   computed: 'محاسباتی (فرمول)',
-};
+});
 
 export const FIELD_KEY_MAX_LENGTH = 40;
 export const FIELD_LABEL_MAX_LENGTH = 80;

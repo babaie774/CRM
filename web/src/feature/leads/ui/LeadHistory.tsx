@@ -1,3 +1,4 @@
+import { COMMON_TEXT } from '@/shared/constants/common-text';
 import type { LeadHistoryEntry, LeadStatus } from '../hooks/types';
 import { Panel } from '@/shared/components/base/Panel';
 import { EmptyState } from '@/shared/components/base/StateViews';
@@ -32,7 +33,7 @@ export function LeadHistory({ entries }: { entries: LeadHistoryEntry[] }) {
                 {LEAD_HISTORY_LABELS[entry.kind]}
                 {entry.kind === 'created'
                   ? ''
-                  : `: ${show(entry.fromValue)} ← ${show(entry.toValue)}`}
+                  : `: ${show(entry.fromValue)} ${COMMON_TEXT.ARROW_TO} ${show(entry.toValue)}`}
               </p>
               {entry.note ? <p>{entry.note}</p> : null}
               <p className="text-xs text-muted">

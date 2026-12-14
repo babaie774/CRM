@@ -23,7 +23,7 @@ function InfoRow({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div className="flex justify-between gap-3 py-1 text-sm">
       <dt className="text-muted">{label}</dt>
-      <dd className="text-left">{value}</dd>
+      <dd className="text-end">{value}</dd>
     </div>
   );
 }

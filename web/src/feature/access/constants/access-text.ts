@@ -1,10 +1,12 @@
-export const ROLE_LABELS: Record<string, string> = {
+import { localized } from '@/shared/i18n/localized';
+
+export const ROLE_LABELS: Record<string, string> = localized({
   OWNER: 'مالک',
   MANAGER: 'مدیر',
   AGENT: 'کارشناس',
-};
+});
 
-export const SECTION_LABELS: Record<string, string> = {
+export const SECTION_LABELS: Record<string, string> = localized({
   contacts: 'مخاطبان',
   leads: 'لیدها',
   deals: 'فرصت‌های فروش',
@@ -18,24 +20,24 @@ export const SECTION_LABELS: Record<string, string> = {
   calls: 'تماس‌ها',
   campaigns: 'کمپین‌ها',
   reports: 'گزارش‌ها',
-};
+});
 
-export const ACTION_LABELS: Record<string, string> = {
+export const ACTION_LABELS: Record<string, string> = localized({
   view: 'دیدن',
   create: 'ساختن',
   edit: 'ویرایش',
   delete: 'حذف',
   export: 'خروجی',
-};
+});
 
-export const SCOPE_LABELS: Record<string, string> = {
+export const SCOPE_LABELS: Record<string, string> = localized({
   own: 'فقط خودم',
   team: 'تیم من',
   branch: 'شعبه من',
   org: 'کل سازمان',
-};
+});
 
-export const FIELD_LABELS: Record<string, string> = {
+export const FIELD_LABELS: Record<string, string> = localized({
   phones: 'شماره‌ها',
   primaryPhone: 'شماره اصلی',
   emails: 'ایمیل‌ها',
@@ -52,17 +54,17 @@ export const FIELD_LABELS: Record<string, string> = {
   total: 'جمع کل',
   unitPrice: 'قیمت واحد',
   customerNumber: 'شماره مشتری',
-};
+});
 
-export const KIND_LABELS: Record<string, string> = {
+export const KIND_LABELS: Record<string, string> = localized({
   branch: 'شعبه',
   unit: 'واحد',
-};
+});
 
 export const labelOf = (labels: Record<string, string>, key: string) =>
   labels[key] ?? key;
 
-export const ROLES_TEXT = {
+export const ROLES_TEXT = localized({
   TITLE: 'نقش‌ها و دسترسی‌ها',
   HINT: 'برای هر بخش تیک بزنید چه کاری مجاز است و کاربر داده چه کسانی را ببیند. مالک سازمان همیشه دسترسی کامل دارد.',
   LIST: 'نقش‌های تعریف‌شده',
@@ -90,9 +92,9 @@ export const ROLES_TEXT = {
   CANCEL: 'انصراف',
   SAVED: 'نقش ذخیره شد',
   LOAD_ERROR: 'دریافت نقش‌ها ممکن نشد',
-} as const;
+} as const);
 
-export const USERS_TEXT = {
+export const USERS_TEXT = localized({
   TITLE: 'کاربران و تیم‌ها',
   SEARCH: 'جستجوی نام یا شماره',
   NAME: 'نام',
@@ -130,9 +132,9 @@ export const USERS_TEXT = {
   ADD_TEAM: 'افزودن تیم',
   DELETE_TEAM: (name: string) => `حذف تیم ${name}`,
   NO_TEAMS: 'تیمی ساخته نشده است',
-} as const;
+} as const);
 
-export const BRANCHES_TEXT = {
+export const BRANCHES_TEXT = localized({
   TITLE: 'شعب و واحدها',
   HINT: 'شعبه و واحدهای زیرمجموعه‌اش را بسازید و کاربران را عضو کنید. نقشی که دامنه «شعبه من» دارد داده همه اعضای شعبه و واحدهای زیر آن را می‌بیند.',
   TREE: 'ساختار سازمان',
@@ -155,4 +157,4 @@ export const BRANCHES_TEXT = {
   SAVE_MEMBERS: 'ذخیره اعضا',
   MEMBERS_SAVED: 'اعضا ذخیره شد',
   LOAD_ERROR: 'دریافت شعب ممکن نشد',
-} as const;
+} as const);

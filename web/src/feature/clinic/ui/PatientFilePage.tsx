@@ -1,5 +1,6 @@
 'use client';
 
+import { COMMON_TEXT } from '@/shared/constants/common-text';
 import Link from 'next/link';
 
 import { Chip } from '@/shared/components/base/Chip';
@@ -85,8 +86,12 @@ export function PatientFilePage({ contactId }: { contactId: string }) {
               {file.records.map(record => (
                 <li key={record.visitId} className="flex flex-col gap-1 py-2">
                   <span className="text-xs text-muted">
-                    {formatDateTime(record.updatedAt)}، {record.doctorName}
-                    {record.isConfidential ? `، ${TEXT.CONFIDENTIAL}` : ''}
+                    {formatDateTime(record.updatedAt)}
+                    {COMMON_TEXT.LIST_SEPARATOR}
+                    {record.doctorName}
+                    {record.isConfidential
+                      ? `${COMMON_TEXT.LIST_SEPARATOR}${TEXT.CONFIDENTIAL}`
+                      : ''}
                   </span>
                   {record.findings ? <p>{record.findings}</p> : null}
                   {record.followUp ? (
@@ -109,7 +114,9 @@ export function PatientFilePage({ contactId }: { contactId: string }) {
                     className="flex items-center justify-between gap-2 py-2"
                   >
                     <span>
-                      {formatDateTime(booking.startsAt)}، {booking.serviceName}
+                      {formatDateTime(booking.startsAt)}
+                      {COMMON_TEXT.LIST_SEPARATOR}
+                      {booking.serviceName}
                     </span>
                     <Chip
                       label={BOOKING_STATUS_LABELS[booking.status]}
@@ -127,7 +134,8 @@ export function PatientFilePage({ contactId }: { contactId: string }) {
                   <li key={referral.id} className="flex flex-col py-2">
                     <span>
                       {referral.fromName} {TEXT.TO}{' '}
-                      {referral.toName ?? referral.toDepartment}،{' '}
+                      {referral.toName ?? referral.toDepartment}
+                      {COMMON_TEXT.LIST_SEPARATOR}
                       {REFERRAL_STATUS_LABELS[referral.status]}
                     </span>
                     <span className="text-xs text-muted">

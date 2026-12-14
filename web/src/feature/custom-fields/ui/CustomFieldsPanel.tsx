@@ -1,5 +1,6 @@
 'use client';
 
+import { COMMON_TEXT } from '@/shared/constants/common-text';
 import { useState } from 'react';
 
 import type {
@@ -35,7 +36,7 @@ const showValue = (
     return CUSTOM_FIELDS_TEXT.EMPTY_VALUE;
   if (typeof value === 'boolean')
     return value ? CUSTOM_FIELDS_TEXT.YES : CUSTOM_FIELDS_TEXT.NO;
-  if (Array.isArray(value)) return value.join('، ');
+  if (Array.isArray(value)) return value.join(COMMON_TEXT.LIST_SEPARATOR);
   if (typeof value === 'number') return formatNumber(value);
   if (field.type === 'date') return formatDate(value);
   if (field.type === 'datetime') return formatDateTime(value);

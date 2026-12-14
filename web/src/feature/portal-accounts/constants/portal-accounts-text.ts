@@ -1,7 +1,8 @@
+import { localized } from '@/shared/i18n/localized';
 import type { PortalAccountStatus } from '../hooks/types';
 import type { ChipTone } from '@/shared/components/base/Chip';
 
-export const PORTAL_ACCOUNTS_TEXT = {
+export const PORTAL_ACCOUNTS_TEXT = localized({
   TITLE: 'حساب‌های پورتال مشتری',
   HINT: 'مشتری با لینک دعوت (پیامک) رمز خود را می‌سازد و فقط پرونده خودش، فایل‌ها و فیلدهایی را که برای پورتال علامت زده‌اید می‌بیند. برای دعوت، به صفحه مخاطب بروید.',
   PANEL_TITLE: 'پورتال مشتری',
@@ -34,13 +35,13 @@ export const PORTAL_ACCOUNTS_TEXT = {
   LOAD_ERROR: 'دریافت حساب‌های پورتال ممکن نشد',
   NEVER: 'هنوز وارد نشده',
   UNKNOWN_DEVICE: 'دستگاه نامشخص',
-} as const;
+} as const);
 
-export const STATUS_LABELS: Record<PortalAccountStatus, string> = {
+export const STATUS_LABELS: Record<PortalAccountStatus, string> = localized({
   invited: 'دعوت‌شده',
   active: 'فعال',
   disabled: 'غیرفعال',
-};
+});
 
 export const STATUS_TONES: Record<PortalAccountStatus, ChipTone> = {
   invited: 'warn',

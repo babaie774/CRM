@@ -3,6 +3,7 @@
 import { useId, useState } from 'react';
 
 import type { SelectOption } from './Field';
+import { COMMON_TEXT } from '@/shared/constants/common-text';
 
 interface SearchSelectProps {
   label: string;
@@ -12,8 +13,6 @@ interface SearchSelectProps {
   onSearch: (text: string) => void;
   onSelect: (option: SelectOption | null) => void;
 }
-
-const CHANGE_LABEL = 'تغییر';
 
 /** Search box with a short result list; the caller loads options for the typed text. */
 export function SearchSelect(props: SearchSelectProps) {
@@ -31,7 +30,7 @@ export function SearchSelect(props: SearchSelectProps) {
             onClick={() => props.onSelect(null)}
             className="min-h-9 px-2 text-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
           >
-            {CHANGE_LABEL}
+            {COMMON_TEXT.CHANGE}
           </button>
         </div>
       </div>

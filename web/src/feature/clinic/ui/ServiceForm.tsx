@@ -1,5 +1,6 @@
 'use client';
 
+import { COMMON_TEXT } from '@/shared/constants/common-text';
 import { useState, type FormEvent } from 'react';
 
 import { Button } from '@/shared/components/base/Button';
@@ -51,7 +52,7 @@ const toDrafts = (service: ClinicServiceItem | null): FieldDraft[] =>
     key: field.key,
     label: field.label,
     type: field.type,
-    options: (field.options ?? []).join('، '),
+    options: (field.options ?? []).join(COMMON_TEXT.LIST_SEPARATOR),
   }));
 
 const splitOptions = (text: string): string[] =>

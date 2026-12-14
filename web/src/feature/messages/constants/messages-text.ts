@@ -1,7 +1,8 @@
+import { localized } from '@/shared/i18n/localized';
 import type { MessageChannel, MessageStatus } from '@/api';
 import type { ChipTone } from '@/shared/components/base/Chip';
 
-export const MESSAGES_TEXT = {
+export const MESSAGES_TEXT = localized({
   TITLE: 'پیام‌ها',
   TABS_LABEL: 'بخش‌های پیام',
   TEMPLATES_TAB: 'قالب‌ها',
@@ -26,20 +27,20 @@ export const MESSAGES_TEXT = {
   LOAD_ERROR: 'دریافت اطلاعات ممکن نشد',
   RECIPIENT: 'گیرنده',
   MANAGERS_ONLY: 'ساخت و ویرایش قالب با مدیر است',
-} as const;
+} as const);
 
-export const CHANNEL_LABELS: Record<MessageChannel, string> = {
+export const CHANNEL_LABELS: Record<MessageChannel, string> = localized({
   sms: 'پیامک',
   email: 'ایمیل',
-};
+});
 
-export const STATUS_LABELS: Record<MessageStatus, string> = {
+export const STATUS_LABELS: Record<MessageStatus, string> = localized({
   queued: 'در صف ارسال',
   sending: 'در حال ارسال',
   sent: 'ارسال شد',
   failed: 'ناموفق',
   skipped: 'فقط ثبت شد',
-};
+});
 
 export const STATUS_TONES: Record<MessageStatus, ChipTone> = {
   queued: 'info',

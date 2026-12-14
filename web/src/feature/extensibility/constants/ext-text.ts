@@ -1,3 +1,4 @@
+import { localized, localizedFunction } from '@/shared/i18n/localized';
 import type { ChipTone } from '@/shared/components/base/Chip';
 
 import type {
@@ -9,7 +10,7 @@ import type {
   RoleType,
 } from '../hooks/types';
 
-export const EXT_TEXT = {
+export const EXT_TEXT = localized({
   LOAD_ERROR: 'اطلاعات بارگیری نشد. صفحه را دوباره باز کنید.',
   SAVE: 'ذخیره',
   SAVED: 'ذخیره شد.',
@@ -28,7 +29,7 @@ export const EXT_TEXT = {
   TITLE: 'عنوان',
   STATE: 'وضعیت',
   CONTACT: 'مخاطب',
-  CREATED: 'ثبت',
+  CREATED: 'تاریخ ثبت',
   UPDATED: 'آخرین تغییر',
   FROM_PORTAL: 'از پورتال',
   PACKAGE_ITEM: 'از بسته',
@@ -185,7 +186,7 @@ export const EXT_TEXT = {
   CONTENTS: 'محتوا',
   BLOCKERS: 'چرا نصب نمی‌شود',
   CONFIG_HUB_TITLE: 'پیکربندی پیشرفته',
-} as const;
+} as const);
 
 export const EXT_PATHS = {
   records: '/records',
@@ -202,35 +203,38 @@ export const EXT_PATHS = {
   packages: '/settings/packages',
 } as const;
 
-export const FIELD_TYPE_LABELS: Record<ObjectFieldType, string> = {
+export const FIELD_TYPE_LABELS: Record<ObjectFieldType, string> = localized({
   text: 'متن',
   number: 'عدد',
   date: 'تاریخ',
   select: 'انتخابی',
   boolean: 'بله/خیر',
   contact: 'مخاطب',
-};
+});
 
-export const ROLE_LABELS: Partial<Record<RoleType, string>> = {
+export const ROLE_LABELS: Partial<Record<RoleType, string>> = localized({
   OWNER: 'مالک',
   MANAGER: 'مدیر',
   AGENT: 'کارشناس',
-};
+});
 
 export const TENANT_ROLES: RoleType[] = ['OWNER', 'MANAGER', 'AGENT'];
 
-export const CARDINALITY_LABELS: Record<RelationCardinality, string> = {
-  one_to_one: 'یک به یک',
-  one_to_many: 'یک به چند',
-  many_to_many: 'چند به چند',
-};
+export const CARDINALITY_LABELS: Record<RelationCardinality, string> =
+  localized({
+    one_to_one: 'یک به یک',
+    one_to_many: 'یک به چند',
+    many_to_many: 'چند به چند',
+  });
 
-export const APPROVAL_STATUS_LABELS: Record<ApprovalStatus, string> = {
-  pending: 'در انتظار',
-  approved: 'تأیید شده',
-  rejected: 'رد شده',
-  cancelled: 'لغو شده',
-};
+export const APPROVAL_STATUS_LABELS: Record<ApprovalStatus, string> = localized(
+  {
+    pending: 'در انتظار',
+    approved: 'تأیید شده',
+    rejected: 'رد شده',
+    cancelled: 'لغو شده',
+  }
+);
 
 export const APPROVAL_STATUS_TONES: Record<ApprovalStatus, ChipTone> = {
   pending: 'warn',
@@ -239,30 +243,31 @@ export const APPROVAL_STATUS_TONES: Record<ApprovalStatus, ChipTone> = {
   cancelled: 'neutral',
 };
 
-export const SCOPE_LABELS = {
+export const SCOPE_LABELS = localized({
   waiting: 'منتظر تصمیم من',
   mine: 'درخواست‌های من',
   all: 'همه',
-} as const;
+} as const);
 
-export const RESOURCE_KIND_LABELS: Record<ResourceKind, string> = {
+export const RESOURCE_KIND_LABELS: Record<ResourceKind, string> = localized({
   person: 'فرد',
   room: 'اتاق',
   equipment: 'دستگاه',
-};
+});
 
-export const BLOCK_TYPE_LABELS: Record<PortalBlockType, string> = {
+export const BLOCK_TYPE_LABELS: Record<PortalBlockType, string> = localized({
   text: 'متن',
   records: 'فهرست رکوردها',
   request_form: 'فرم درخواست',
   files: 'فایل‌ها',
-};
+});
 
-export const CONTENT_LABELS: Record<string, string> = {
+export const CONTENT_LABELS: Record<string, string> = localized({
   objects: 'انواع رکورد',
   flows: 'روندهای تأیید',
   pages: 'صفحه‌های پورتال',
-};
+});
 
 export const CONTACT_SIDE = 'contact';
-export const LIST_SEPARATOR = '، ';
+/** Joins names in a sentence: «، » in Persian, «, » in English. */
+export const listSeparator = localizedFunction(() => '، ');

@@ -1,3 +1,4 @@
+import { localized } from '@/shared/i18n/localized';
 import type { PlanItemStatus } from '../hooks/types';
 
 export const PORTAL_EDU_PATHS = {
@@ -5,7 +6,7 @@ export const PORTAL_EDU_PATHS = {
   LOGIN: '/portal/login',
 };
 
-export const WEEK_DAYS = [
+export const WEEK_DAYS = localized([
   'شنبه',
   'یکشنبه',
   'دوشنبه',
@@ -13,26 +14,26 @@ export const WEEK_DAYS = [
   'چهارشنبه',
   'پنجشنبه',
   'جمعه',
-];
+]);
 
-export const ITEM_STATUS_LABELS: Record<PlanItemStatus, string> = {
+export const ITEM_STATUS_LABELS: Record<PlanItemStatus, string> = localized({
   done: 'کامل',
   partial: 'ناقص',
   missed: 'انجام نشد',
-};
+});
 
-export const SERVICE_KIND_LABELS: Record<string, string> = {
+export const SERVICE_KIND_LABELS: Record<string, string> = localized({
   session: 'جلسه',
   follow_up: 'پیگیری',
-};
+});
 
-export const REQUEST_STATUS_LABELS: Record<string, string> = {
+export const REQUEST_STATUS_LABELS: Record<string, string> = localized({
   open: 'در انتظار پاسخ',
   done: 'انجام شد',
   rejected: 'رد شد',
-};
+});
 
-export const PORTAL_EDU_TEXT = {
+export const PORTAL_EDU_TEXT = localized({
   TITLE: 'برنامه و گزارش تحصیلی',
   BACK: 'بازگشت به پرونده',
   LOADING: 'در حال دریافت…',
@@ -87,4 +88,4 @@ export const PORTAL_EDU_TEXT = {
 
   REQUESTS: 'درخواست‌های من',
   ANSWER: 'پاسخ',
-} as const;
+} as const);

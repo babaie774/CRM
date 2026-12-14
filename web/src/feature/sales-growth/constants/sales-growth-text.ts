@@ -1,3 +1,4 @@
+import { localized } from '@/shared/i18n/localized';
 import type { ChipTone } from '@/shared/components/base/Chip';
 
 import type {
@@ -8,16 +9,16 @@ import type {
   LoyaltyReason,
 } from '../hooks/types';
 
-export const COMMON_TEXT = {
+export const COMMON_TEXT = localized({
   ALL: 'همه',
   CHOOSE: 'انتخاب کنید',
   NO_VALUE: '—',
   CONTACT: 'مخاطب',
   NO_CONTACT: 'مخاطبی پیدا نشد.',
   STATUS: 'وضعیت',
-} as const;
+} as const);
 
-export const DISCOUNT_TEXT = {
+export const DISCOUNT_TEXT = localized({
   TITLE: 'کدهای تخفیف',
   HINT: 'کدی که کارشناس بیش از سقف مجاز بسازد، تا تأیید مدیر فعال نمی‌شود.',
   LOAD_ERROR: 'کدها دریافت نشد. دوباره تلاش کنید.',
@@ -54,19 +55,21 @@ export const DISCOUNT_TEXT = {
   USES_OF: (used: string, max: string | null) =>
     max ? `${used} از ${max}` : used,
   PERCENT: (value: string) => `${value}٪`,
-} as const;
+} as const);
 
-export const DISCOUNT_KIND_LABELS: Record<DiscountKind, string> = {
+export const DISCOUNT_KIND_LABELS: Record<DiscountKind, string> = localized({
   percent: 'درصدی',
   amount: 'مبلغ ثابت',
-};
+});
 
-export const DISCOUNT_STATUS_LABELS: Record<DiscountStatus, string> = {
-  active: 'فعال',
-  pending: 'در انتظار تأیید',
-  rejected: 'رد شده',
-  archived: 'بایگانی',
-};
+export const DISCOUNT_STATUS_LABELS: Record<DiscountStatus, string> = localized(
+  {
+    active: 'فعال',
+    pending: 'در انتظار تأیید',
+    rejected: 'رد شده',
+    archived: 'بایگانی',
+  }
+);
 
 export const DISCOUNT_STATUS_TONES: Record<DiscountStatus, ChipTone> = {
   active: 'good',
@@ -75,7 +78,7 @@ export const DISCOUNT_STATUS_TONES: Record<DiscountStatus, ChipTone> = {
   archived: 'neutral',
 };
 
-export const COMMISSION_TEXT = {
+export const COMMISSION_TEXT = localized({
   TITLE: 'پورسانت‌ها',
   HINT: 'پورسانت مسئول معامله هنگام برد خودکار ساخته می‌شود؛ سهم همکار یا معرف را مدیر اضافه می‌کند.',
   LOAD_ERROR: 'پورسانت‌ها دریافت نشد. دوباره تلاش کنید.',
@@ -92,20 +95,23 @@ export const COMMISSION_TEXT = {
   SAVE: 'افزودن',
   NEXT: 'تغییر وضعیت',
   PERCENT_OF: (percent: string) => `${percent}٪`,
-} as const;
+} as const);
 
-export const COMMISSION_ROLE_LABELS: Record<CommissionRole, string> = {
-  owner: 'مسئول معامله',
-  assist: 'همکار',
-  referrer: 'معرف',
-};
+export const COMMISSION_ROLE_LABELS: Record<CommissionRole, string> = localized(
+  {
+    owner: 'مسئول معامله',
+    assist: 'همکار',
+    referrer: 'معرف',
+  }
+);
 
-export const COMMISSION_STATUS_LABELS: Record<CommissionStatus, string> = {
-  pending: 'در انتظار',
-  approved: 'تأیید شده',
-  paid: 'پرداخت شده',
-  cancelled: 'لغو شده',
-};
+export const COMMISSION_STATUS_LABELS: Record<CommissionStatus, string> =
+  localized({
+    pending: 'در انتظار',
+    approved: 'تأیید شده',
+    paid: 'پرداخت شده',
+    cancelled: 'لغو شده',
+  });
 
 export const COMMISSION_STATUS_TONES: Record<CommissionStatus, ChipTone> = {
   pending: 'warn',
@@ -122,14 +128,15 @@ export const COMMISSION_NEXT: Record<CommissionStatus, CommissionStatus[]> = {
   cancelled: [],
 };
 
-export const COMMISSION_ACTION_LABELS: Record<CommissionStatus, string> = {
-  pending: '',
-  approved: 'تأیید',
-  paid: 'پرداخت شد',
-  cancelled: 'لغو',
-};
+export const COMMISSION_ACTION_LABELS: Record<CommissionStatus, string> =
+  localized({
+    pending: '',
+    approved: 'تأیید',
+    paid: 'پرداخت شد',
+    cancelled: 'لغو',
+  });
 
-export const LOYALTY_TEXT = {
+export const LOYALTY_TEXT = localized({
   TITLE: 'باشگاه مشتریان',
   HINT: 'مشتری با هر پرداخت امتیاز می‌گیرد و با رسیدن به حد هر سطح، به آن سطح می‌رود.',
   OFF: 'باشگاه مشتریان خاموش است. در تنظیمات فروش، مبلغ هر امتیاز را تعیین کنید.',
@@ -148,15 +155,15 @@ export const LOYALTY_TEXT = {
   ADJUST_POINTS: 'امتیاز (منفی برای کم کردن)',
   SAVE_ADJUST: 'ثبت',
   NO_TIER: 'بدون سطح',
-} as const;
+} as const);
 
-export const LOYALTY_REASON_LABELS: Record<LoyaltyReason, string> = {
+export const LOYALTY_REASON_LABELS: Record<LoyaltyReason, string> = localized({
   payment: 'پرداخت',
   refund: 'برگشت پرداخت',
   manual: 'دستی',
-};
+});
 
-export const SETTINGS_TEXT = {
+export const SETTINGS_TEXT = localized({
   TITLE: 'تنظیمات تخفیف، پورسانت و باشگاه',
   LOAD_ERROR: 'تنظیمات دریافت نشد. دوباره تلاش کنید.',
   DISCOUNTS: 'تأیید کد تخفیف',
@@ -177,4 +184,4 @@ export const SETTINGS_TEXT = {
   REMOVE_TIER: 'حذف سطح',
   SAVE: 'ذخیره تنظیمات',
   SAVED: 'تنظیمات ذخیره شد.',
-} as const;
+} as const);

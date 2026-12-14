@@ -1,24 +1,28 @@
+import { localized } from '@/shared/i18n/localized';
 import type { CampaignChannel, CampaignStatus } from '../hooks/types';
 import type { ChipTone } from '@/shared/components/base/Chip';
 
-export const CAMPAIGN_CHANNEL_LABELS: Record<CampaignChannel, string> = {
-  instagram: 'اینستاگرام',
-  website: 'سایت',
-  search_ads: 'تبلیغ در جست‌وجو',
-  sms: 'پیامک',
-  messenger: 'پیام‌رسان',
-  outdoor: 'تبلیغات محیطی',
-  event: 'رویداد و همایش',
-  referral: 'معرفی',
-  other: 'سایر',
-};
+export const CAMPAIGN_CHANNEL_LABELS: Record<CampaignChannel, string> =
+  localized({
+    instagram: 'اینستاگرام',
+    website: 'سایت',
+    search_ads: 'تبلیغ در جست‌وجو',
+    sms: 'پیامک',
+    messenger: 'پیام‌رسان',
+    outdoor: 'تبلیغات محیطی',
+    event: 'رویداد و همایش',
+    referral: 'معرفی',
+    other: 'سایر',
+  });
 
-export const CAMPAIGN_STATUS_LABELS: Record<CampaignStatus, string> = {
-  draft: 'پیش‌نویس',
-  active: 'در جریان',
-  paused: 'متوقف',
-  ended: 'تمام‌شده',
-};
+export const CAMPAIGN_STATUS_LABELS: Record<CampaignStatus, string> = localized(
+  {
+    draft: 'پیش‌نویس',
+    active: 'در جریان',
+    paused: 'متوقف',
+    ended: 'تمام‌شده',
+  }
+);
 
 export const CAMPAIGN_STATUS_TONES: Record<CampaignStatus, ChipTone> = {
   draft: 'neutral',
@@ -27,7 +31,7 @@ export const CAMPAIGN_STATUS_TONES: Record<CampaignStatus, ChipTone> = {
   ended: 'neutral',
 };
 
-export const CAMPAIGNS_TEXT = {
+export const CAMPAIGNS_TEXT = localized({
   TITLE: 'کمپین‌ها',
   NEW: 'کمپین تازه',
   STATUS_FILTER: 'وضعیت',
@@ -60,9 +64,9 @@ export const CAMPAIGNS_TEXT = {
   REFERRERS_EMPTY: 'هنوز لیدی با معرف ثبت نشده است',
   REFERRER_LINE: (leads: string, customers: string) =>
     `${leads} لید معرفی کرده، ${customers} مشتری شده‌اند`,
-} as const;
+} as const);
 
-export const CAMPAIGN_DETAIL_TEXT = {
+export const CAMPAIGN_DETAIL_TEXT = localized({
   BACK: 'بازگشت به کمپین‌ها',
   LOAD_ERROR: 'دریافت کمپین ممکن نشد',
   EDIT: 'ویرایش',
@@ -89,4 +93,4 @@ export const CAMPAIGN_DETAIL_TEXT = {
   REMOVE: 'حذف',
   PERIOD: 'بازه',
   PERIOD_JOIN: ' تا ',
-} as const;
+} as const);
