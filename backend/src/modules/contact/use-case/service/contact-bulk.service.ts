@@ -51,15 +51,7 @@ export class ContactBulkService {
     const contacts = await this.contacts.findByIds(input.ids);
     if (input.action === ContactBulkAction.DELETE) {
       await this.contacts.softDeleteMany(contacts.map(contact => contact.id));
-      await Promise.all(
-        contacts.map(contact =>
-          this.audit.recordEvent({
-            entityType: CONTACT_AUDIT_ENTITY,
-            entityId: contact.id,
-            action: AuditAction.DELETE,
-          })
-        )
-      );
+      await this.recordHistory(contacts, AuditAction.DELETE);
       return { affectedCount: contacts.length };
     }
     const value = input.value?.trim();
@@ -69,7 +61,24 @@ export class ContactBulkService {
     await this.checkValue(input.action, value);
     contacts.forEach(contact => this.applyOne(contact, input.action, value));
     await this.contacts.saveMany(contacts);
+    await this.recordHistory(contacts, AuditAction.UPDATE);
     return { affectedCount: contacts.length };
+  }
+
+  /** Every bulk change shows in each contact's history (15.13). */
+  private async recordHistory(
+    contacts: Contact[],
+    action: AuditAction
+  ): Promise<void> {
+    await Promise.all(
+      contacts.map(contact =>
+        this.audit.recordEvent({
+          entityType: CONTACT_AUDIT_ENTITY,
+          entityId: contact.id,
+          action,
+        })
+      )
+    );
   }
 
   async importRows(

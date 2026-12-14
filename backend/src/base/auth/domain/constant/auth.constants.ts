@@ -5,3 +5,7 @@ export const IS_PUBLIC_ROUTE_KEY = 'isPublicRoute';
 export const ROUTE_ROLES_KEY = 'routeRoles';
 export const ROUTE_PACKAGE_KEY = 'routePackage';
 export const BEARER_PREFIX = 'Bearer ';
+/** Header an external system sends its API key in (16.04). */
+export const API_KEY_HEADER = 'x-api-key';
+/** Methods a read-only API key may call. */
+export const API_KEY_READ_METHODS: readonly string[] = ['GET', 'HEAD'];

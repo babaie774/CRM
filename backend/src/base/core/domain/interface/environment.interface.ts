@@ -34,10 +34,16 @@ export interface SmsEnvironment {
   sender: string;
 }
 
+export interface StorageEnvironment {
+  /** Folder for uploaded attachments; relative paths start at the working directory. */
+  uploadDir: string;
+}
+
 export interface Environment {
   app: AppEnvironment;
   database: DatabaseEnvironment;
   auth: AuthEnvironment;
   platformAdmin: PlatformAdminEnvironment;
   sms: SmsEnvironment;
+  storage: StorageEnvironment;
 }

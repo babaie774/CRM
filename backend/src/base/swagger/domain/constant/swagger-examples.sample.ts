@@ -19,3 +19,14 @@ export const EXAMPLE_TEMPLATE_BODY =
   '{{name}} عزیز، نوبت شما {{date}} ساعت {{time}} است.';
 export const EXAMPLE_TEMPLATE_VARIABLES = { date: '۲۴ آذر', time: '۱۰:۰۰' };
 export const EXAMPLE_APPOINTMENT_TITLE = 'جلسه مشاوره انتخاب رشته';
+export const EXAMPLE_SAVED_FILTER_NAME = 'پیگیری‌های امروز من';
+export const EXAMPLE_SEARCH_TERM = 'رضایی';
+export const EXAMPLE_CUSTOM_FIELD_LABEL = 'نام مدرسه';
+export const EXAMPLE_CUSTOM_FIELD_SECTION = 'اطلاعات تحصیلی';
+export const EXAMPLE_CUSTOM_FIELD_VALUES = {
+  school_name: 'دبیرستان البرز',
+  budget: 12000000,
+};
+export const EXAMPLE_CUSTOM_FIELD_OPTIONS = ['مشاوره', 'کلاس آنلاین', 'آزمون'];
+export const EXAMPLE_API_KEY_NAME = 'اتصال سایت آموزشگاه';
+export const EXAMPLE_WEBHOOK_DESCRIPTION = 'ارسال لید تازه به حسابداری';

@@ -1,7 +1,7 @@
 import { Page, PageRequest } from '@modules/base/repository/domain/interface';
 
 import { MessageLog, MessageTemplate } from '../entity';
-import { MessageChannel } from '../enum';
+import { MessageChannel, MessageStatus } from '../enum';
 
 export interface MessageTemplateRepositoryPort {
   findAll(channel: MessageChannel | undefined): Promise<MessageTemplate[]>;
@@ -29,11 +29,35 @@ export interface MessageLogRepositoryPort {
     page: PageRequest
   ): Promise<Page<MessageLog>>;
   create(values: Partial<MessageLog>): Promise<MessageLog>;
+  createMany(values: Partial<MessageLog>[]): Promise<void>;
   moveContact(fromId: string, toId: string): Promise<void>;
 }
 
 export const MESSAGE_LOG_REPOSITORY_TOKEN = Symbol(
   'MESSAGE_LOG_REPOSITORY_TOKEN'
+);
+
+export interface MessageDeliveryUpdate {
+  status: MessageStatus;
+  providerMessageId: string | null;
+  error: string | null;
+}
+
+export interface QueuedMessage {
+  id: string;
+  recipient: string;
+  body: string;
+}
+
+/** Worker only: crosses tenants on purpose. */
+export interface MessageQueueRepositoryPort {
+  /** Oldest queued SMS first, marked as sending so no other worker takes them. */
+  claimQueued(limit: number): Promise<QueuedMessage[]>;
+  markDelivered(id: string, update: MessageDeliveryUpdate): Promise<void>;
+}
+
+export const MESSAGE_QUEUE_REPOSITORY_TOKEN = Symbol(
+  'MESSAGE_QUEUE_REPOSITORY_TOKEN'
 );
 
 export interface SmsGatewayResult {

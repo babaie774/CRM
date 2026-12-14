@@ -127,6 +127,9 @@ services:
     environment:
       APP_PROCESS_ROLE: web
       NODE_OPTIONS: --max-old-space-size=768
+    # Attachments live here; back this volume up with the database.
+    volumes:
+      - uploads:/app/uploads
     healthcheck:
       test: ['CMD', 'node', 'scripts/healthcheck.js']
       interval: 30s
@@ -236,6 +239,7 @@ services:
 
 volumes:
   pgdata: {}
+  uploads: {}
   redisdata: {}
   nginxlogs: {}
 

@@ -15,25 +15,36 @@ import { ApiTags } from '@nestjs/swagger';
 
 import { COMMUNICATION_MESSAGES } from '../../domain/constant';
 import { MessageStatus } from '../../domain/enum';
-import { listMessagesEndpoint, sendSmsEndpoint } from '../../use-case/config';
 import {
+  bulkSmsEndpoint,
+  listMessagesEndpoint,
+  sendSmsEndpoint,
+} from '../../use-case/config';
+import {
+  BulkSmsRequestDto,
+  BulkSmsResultResponseDto,
   MessageLogQueryRequestDto,
   MessageLogResponseDto,
   SendSmsRequestDto,
 } from '../../use-case/dto';
-import { MessageService } from '../../use-case/service';
+import { MessageBulkService, MessageService } from '../../use-case/service';
 
 const SEND_RESULT_MESSAGE: Record<MessageStatus, string> = {
   [MessageStatus.SENT]: COMMUNICATION_MESSAGES.MESSAGE_SENT,
   [MessageStatus.FAILED]: COMMUNICATION_MESSAGES.MESSAGE_FAILED,
   [MessageStatus.SKIPPED]: COMMUNICATION_MESSAGES.MESSAGE_SKIPPED,
+  [MessageStatus.QUEUED]: COMMUNICATION_MESSAGES.BULK_QUEUED,
+  [MessageStatus.SENDING]: COMMUNICATION_MESSAGES.BULK_QUEUED,
 };
 
 @ApiTags('Messages')
 @Controller('messages')
 @Roles(RoleType.OWNER, RoleType.MANAGER, RoleType.AGENT)
 export class MessageController {
-  constructor(private readonly messages: MessageService) {}
+  constructor(
+    private readonly messages: MessageService,
+    private readonly bulk: MessageBulkService
+  ) {}
 
   @Get()
   @ApiEndpoint(listMessagesEndpoint())
@@ -57,6 +68,19 @@ export class MessageController {
     return GetResponseFactory.createGetResponse({
       data: log,
       message: SEND_RESULT_MESSAGE[log.status],
+      status: HttpStatus.CREATED,
+    });
+  }
+
+  @Post('sms/bulk')
+  @Roles(RoleType.OWNER, RoleType.MANAGER)
+  @ApiEndpoint(bulkSmsEndpoint())
+  async sendBulkSms(
+    @Body() body: BulkSmsRequestDto
+  ): Promise<UnifiedGetResponse<BulkSmsResultResponseDto>> {
+    return GetResponseFactory.createGetResponse({
+      data: await this.bulk.queueSms(body),
+      message: COMMUNICATION_MESSAGES.BULK_QUEUED,
       status: HttpStatus.CREATED,
     });
   }

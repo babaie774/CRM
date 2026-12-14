@@ -129,6 +129,7 @@ export class ContactQueryService implements ContactReferencePort {
       id: contact.id,
       name: contact.name,
       phone: contact.phones[0] ?? null,
+      isDoNotContact: contact.isDoNotContact,
     };
   }
 

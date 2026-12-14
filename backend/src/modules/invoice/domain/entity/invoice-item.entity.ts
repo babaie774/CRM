@@ -1,12 +1,10 @@
 import { TenantOwnedEntity } from '@modules/base/repository/domain/entity';
-import { moneyTransformer } from '@modules/base/repository/domain/transformer';
+import {
+  decimalTransformer,
+  moneyTransformer,
+} from '@modules/base/repository/domain/transformer';
 
 import { Column, Entity, Index } from 'typeorm';
-
-const decimalTransformer = {
-  to: (value: number) => value,
-  from: (value: string) => Number(value),
-};
 
 /** One line of a quote or invoice (18.05). Name and price are copied from the product. */
 @Entity('invoice_item')

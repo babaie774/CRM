@@ -28,9 +28,12 @@ import {
   PaymentController,
 } from './presentation/controller';
 import { InstallmentReminderJob } from './presentation/job';
+import { INVOICE_DRAFT_PORT } from './use-case/port';
 import {
   InstallmentAlertService,
   InstallmentService,
+  InvoiceDraftService,
+  InvoiceSearchProvider,
   InvoiceService,
   PaymentService,
 } from './use-case/service';
@@ -56,6 +59,9 @@ import {
     InstallmentService,
     InstallmentAlertService,
     InstallmentReminderJob,
+    InvoiceSearchProvider,
+    InvoiceDraftService,
+    { provide: INVOICE_DRAFT_PORT, useExisting: InvoiceDraftService },
     InvoiceRepository,
     PaymentRepository,
     InstallmentRepository,
@@ -66,5 +72,6 @@ import {
       useExisting: InstallmentRepository,
     },
   ],
+  exports: [INVOICE_DRAFT_PORT],
 })
 export class InvoiceModule {}

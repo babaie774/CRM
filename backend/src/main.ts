@@ -10,6 +10,7 @@ import { setupSwagger } from '@modules/base/swagger/infra/config';
 
 import cookie from '@fastify/cookie';
 import helmet from '@fastify/helmet';
+import multipart from '@fastify/multipart';
 import { Logger, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
@@ -29,6 +30,10 @@ async function bootstrap(): Promise<void> {
 
   await app.register(helmet);
   await app.register(cookie);
+  // Attachments (15.12); each route sets its own file size limit.
+  await app.register(multipart, {
+    limits: { files: 1, fields: 0, parts: 1 },
+  });
   app.setGlobalPrefix(API_GLOBAL_PREFIX);
   app.useGlobalPipes(
     new ValidationPipe({

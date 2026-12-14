@@ -7,6 +7,9 @@ import {
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
+  ArrayMaxSize,
+  ArrayMinSize,
+  IsArray,
   IsBoolean,
   IsEnum,
   IsObject,
@@ -17,6 +20,7 @@ import {
 } from 'class-validator';
 
 import {
+  BULK_SMS_MAX_CONTACTS,
   MESSAGE_BODY_MAX_LENGTH,
   MESSAGE_RECIPIENT_MAX_LENGTH,
   MESSAGE_RELATED_TYPE_MAX_LENGTH,
@@ -182,4 +186,44 @@ export class MessageLogResponseDto {
       createdAt: log.createdAt.toISOString(),
     };
   }
+}
+
+export class BulkSmsRequestDto {
+  @ApiProperty({ type: [String], maxItems: BULK_SMS_MAX_CONTACTS })
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(BULK_SMS_MAX_CONTACTS)
+  @IsUUID('all', { each: true })
+  contactIds!: string[];
+
+  @ApiPropertyOptional({ description: 'Either a template or a text.' })
+  @IsOptional()
+  @IsUUID()
+  templateId?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(MESSAGE_BODY_MAX_LENGTH)
+  text?: string;
+
+  @ApiPropertyOptional({
+    type: 'object',
+    additionalProperties: { type: 'string' },
+    description: 'Same for every contact; {{name}} is filled per contact.',
+  })
+  @IsOptional()
+  @IsObject()
+  variables?: Record<string, string>;
+}
+
+export class BulkSmsResultResponseDto {
+  @ApiProperty({ description: 'SMS put in the queue; the worker sends them.' })
+  queuedCount!: number;
+
+  @ApiProperty({
+    description:
+      'Contacts without a phone, marked do-not-contact or not visible.',
+  })
+  skippedCount!: number;
 }

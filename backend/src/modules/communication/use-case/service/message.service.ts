@@ -17,24 +17,18 @@ import { OnEvent } from '@nestjs/event-emitter';
 
 import { COMMUNICATION_MESSAGES } from '../../domain/constant';
 import { MessageLog } from '../../domain/entity';
-import { MessageChannel, MessageStatus } from '../../domain/enum';
+import { MessageChannel } from '../../domain/enum';
 import {
   MESSAGE_LOG_REPOSITORY_TOKEN,
   MessageLogRepositoryPort,
   SMS_GATEWAY_TOKEN,
   SmsGatewayPort,
-  SmsGatewayResult,
 } from '../../domain/interface';
-import { renderTemplate } from '../../domain/util';
+import { renderTemplate, smsStatusOf } from '../../domain/util';
 import { MessageLogQueryRequestDto, MessageLogResponseDto } from '../dto';
 import { MessageSenderPort, SendSmsInput, SendSmsResult } from '../port';
 
 import { MessageTemplateService } from './message-template.service';
-
-const statusOf = (result: SmsGatewayResult): MessageStatus => {
-  if (!result.isConfigured) return MessageStatus.SKIPPED;
-  return result.isSent ? MessageStatus.SENT : MessageStatus.FAILED;
-};
 
 /** Sends single SMS from templates or free text and keeps the log (06.10, 06.16, 16.06). */
 @Injectable()
@@ -76,7 +70,7 @@ export class MessageService implements MessageSenderPort {
     const phone = input.phone?.trim() || contact?.phone;
     if (!phone)
       throw AppException.badRequest(COMMUNICATION_MESSAGES.NO_RECIPIENT);
-    const text = await this.resolveText(input, contact);
+    const text = await this.composeText(input, contact);
     const result = await this.gateway.send(phone, text);
     const actorId = this.context.getUserId();
     const log = await this.logs.create({
@@ -84,7 +78,7 @@ export class MessageService implements MessageSenderPort {
       recipient: phone,
       subject: null,
       body: text,
-      status: statusOf(result),
+      status: smsStatusOf(result),
       providerMessageId: result.providerMessageId,
       error: result.error,
       templateId: input.templateId ?? null,
@@ -113,8 +107,9 @@ export class MessageService implements MessageSenderPort {
     return contact;
   }
 
-  private async resolveText(
-    input: SendSmsInput,
+  /** Template or free text with the contact's name and the given variables filled in. */
+  async composeText(
+    input: Pick<SendSmsInput, 'templateId' | 'text' | 'variables'>,
     contact: ContactMessagingInfo | null
   ): Promise<string> {
     let source = input.text?.trim() ?? '';

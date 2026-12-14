@@ -41,6 +41,8 @@ const EXCLUDED_METHODS = new Set([
   'process',
   // @OnEvent(ACTIVITY_LOGGED_EVENT) in the deal module.
   'onActivityLogged',
+  // @OnEvent(AUDIT_RECORDED_EVENT) in the integration module (webhooks).
+  'onAuditRecorded',
 ]);
 
 function findServiceFiles(dir: string, files: string[] = []): string[] {

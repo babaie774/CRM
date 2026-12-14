@@ -1,10 +1,12 @@
 import { Page, PageRequest } from '@modules/base/repository/domain/interface';
 import { RequestContextService } from '@modules/base/request-context/use-case/service';
 
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 
 import { AuditLog } from '../../domain/entity';
 import { AuditAction } from '../../domain/enum';
+import { AUDIT_RECORDED_EVENT, AuditRecordedEvent } from '../../domain/event';
 import {
   AUDIT_LOG_REPOSITORY_TOKEN,
   AuditLogRepositoryPort,
@@ -43,30 +45,33 @@ const toText = (value: unknown): string | null => {
  */
 @Injectable()
 export class AuditService {
+  private readonly logger = new Logger(AuditService.name);
+
   constructor(
     @Inject(AUDIT_LOG_REPOSITORY_TOKEN)
     private readonly logs: AuditLogRepositoryPort,
-    private readonly context: RequestContextService
+    private readonly context: RequestContextService,
+    private readonly events: EventEmitter2
   ) {}
 
   async recordEvent(event: AuditEventInput): Promise<void> {
     const actor = this.context.findActor();
-    await this.logs.insertMany([
-      {
-        tenantId:
-          event.tenantId !== undefined
-            ? event.tenantId
-            : (actor?.tenantId ?? null),
-        actorUserId:
-          event.actorUserId !== undefined
-            ? event.actorUserId
-            : (actor?.userId ?? null),
-        entityType: event.entityType,
-        entityId: event.entityId,
-        action: event.action,
-        ipAddress: event.ipAddress ?? null,
-      },
-    ]);
+    const row = {
+      tenantId:
+        event.tenantId !== undefined
+          ? event.tenantId
+          : (actor?.tenantId ?? null),
+      actorUserId:
+        event.actorUserId !== undefined
+          ? event.actorUserId
+          : (actor?.userId ?? null),
+      entityType: event.entityType,
+      entityId: event.entityId,
+      action: event.action,
+      ipAddress: event.ipAddress ?? null,
+    };
+    await this.logs.insertMany([row]);
+    await this.announce(row);
   }
 
   async recordChanges(
@@ -96,6 +101,42 @@ export class AuditService {
         newValue: change.newValue,
       }));
     await this.logs.insertMany(rows);
+    if (rows.length) {
+      await this.announce({
+        tenantId: actor.tenantId,
+        actorUserId: actor.userId,
+        entityType,
+        entityId: after.id,
+        action: AuditAction.UPDATE,
+      });
+    }
+  }
+
+  /** Tells listeners (webhooks) about a tenant change; their failure never fails the change. */
+  private async announce(row: {
+    tenantId: string | null;
+    actorUserId: string | null;
+    entityType: string;
+    entityId: string | null;
+    action: AuditAction;
+  }): Promise<void> {
+    if (!row.tenantId || !row.entityId) return;
+    const event: AuditRecordedEvent = {
+      tenantId: row.tenantId,
+      entityType: row.entityType,
+      entityId: row.entityId,
+      action: row.action,
+      actorUserId: row.actorUserId,
+      occurredAt: new Date(),
+    };
+    try {
+      await this.events.emitAsync(AUDIT_RECORDED_EVENT, event);
+    } catch (error) {
+      this.logger.error(
+        `Audit listener failed for ${row.entityType}`,
+        error instanceof Error ? error.stack : String(error)
+      );
+    }
   }
 
   findEntityHistory(

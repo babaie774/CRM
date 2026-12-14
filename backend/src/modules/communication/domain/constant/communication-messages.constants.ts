@@ -14,4 +14,5 @@ export const COMMUNICATION_MESSAGES = {
   NO_BODY: 'متن پیام یا قالب لازم است',
   MISSING_VARIABLES: 'مقدار این متغیرها داده نشده است',
   EMAIL_NOT_SUPPORTED: 'ارسال ایمیل هنوز راه‌اندازی نشده است',
+  BULK_QUEUED: 'پیامک‌ها در صف ارسال قرار گرفتند',
 } as const;

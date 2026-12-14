@@ -44,14 +44,14 @@ Counts are items per package in the master sheet. "Main package" is where most i
 | 06 | تماس‌ها و مرکز ارتباطات | 13 / 2 / – / – | `activity` (call, meeting and note log), `communication` (templates, SMS gateway, message log; `MESSAGE_SENDER_PORT`) |
 | 07 | وظایف، یادآوری و پیگیری فروش | 12 / 1 / – / – | `task`, `notification` (in-panel alerts) |
 | 08 | بازاریابی و کمپین‌ها | – / 14 / – / – | `campaign` (marketing) |
-| 09 | محصولات، پیشنهاد فروش و ثبت سفارش | 10 / – / – / – | `catalog`, `order` (quotes live in `invoice`) |
+| 09 | محصولات، پیشنهاد فروش و ثبت سفارش | 10 / – / – / – | `catalog`, `order` (draft → confirmed → fulfilled, invoice from an order, order from a won deal through `ORDER_CREATION_PORT`; quotes live in `invoice`) |
 | 10 | اتوماسیون و موتور گردش کار | 3 / 8 / – / – | `workflow` (core engine), `automation` (marketing) |
-| 11 | فرم‌ساز و شخصی‌سازی | 10 / 1 / 1 / – | `form-builder`, `custom-field` |
+| 11 | فرم‌ساز و شخصی‌سازی | 10 / 1 / 1 / – | `form-builder`, `custom-field` (definitions per record type, sections and order, role visibility, show-if conditions, safe number formulas) |
 | 12 | کاربران، تیم‌ها و کنترل دسترسی | 11 / – / – / – | `identity` (users, teams, roles) |
-| 13 | گزارش‌ها و تحلیل عملکرد | 5 / 11 / – / – | `report` |
+| 13 | گزارش‌ها و تحلیل عملکرد | 5 / 11 / – / – | `report` (core: sales and call figures against the previous period) |
 | 14 | هوش مصنوعی و ابزارهای هوشمند | 1 / 8 / – / – | `assistant` (marketing) |
-| 15 | تجربه کاربری و کارتابل اپراتور | 9 / 1 / – / – | `workspace` (web-heavy) |
-| 16 | مدیریت پلتفرم و یکپارچه‌سازی | 13 / – / – / – | `tenant`, `integration`, `billing` |
+| 15 | تجربه کاربری و کارتابل اپراتور | 9 / 1 / – / – | `search` (global search through `SearchRegistryService`, saved filters), `attachment` (files on any record, with visibility), notes with mentions in `activity`, bulk SMS in `communication`, `workspace` (web-heavy) |
+| 16 | مدیریت پلتفرم و یکپارچه‌سازی | 13 / – / – / – | `tenant`, `integration` (API keys, signed webhooks fed by `audit.recorded`, retried by the worker), `billing` |
 | 17 | پرونده عمومی، نوبت و خدمات ساده | 9 / – / – / – | `case`, `appointment` (booking, attendance, SMS reminder) |
 | 18 | فاکتور، پیش‌فاکتور و مالی سبک | 15 / – / – / – | `invoice` |
 | 19 | پرونده تخصصی و تعهدات خدمات | – / – / 14 / – | `service-file` (education) |
@@ -69,7 +69,9 @@ Module names are a starting proposal. Fix a name when the module is created (`ne
 
 ## Cross-module links
 
-A module reaches another only through a port exported by its module (`CONTACT_REFERENCE_PORT`, `USER_DIRECTORY_PORT`, `TENANT_LOOKUP_PORT`, `PRODUCT_LOOKUP_PORT`, `NOTIFIER_PORT`, `MESSAGE_SENDER_PORT`) or through an event (`contact.merged`, `activity.logged`). Core modules emit events; add-ons listen. Scheduled jobs are `@Cron` classes in each module's `presentation/job`; they run only in the worker process (`src/worker.ts`), which adds `ScheduleModule` on top of `AppModule`.
+A module reaches another only through a port exported by its module (`CONTACT_REFERENCE_PORT`, `USER_DIRECTORY_PORT`, `TENANT_LOOKUP_PORT`, `PRODUCT_LOOKUP_PORT`, `NOTIFIER_PORT`, `MESSAGE_SENDER_PORT`) or through an event (`contact.merged`, `activity.logged`, `audit.recorded`). `base` never imports a business module: modules register themselves in base registries instead (`SearchRegistryService` for search providers, `ApiKeyVerifierRegistry` for API keys).
+
+One exception to "a module reads only its own tables": `report` runs read-only SQL across tables (contacts, orders, invoices, payments, deals, activities). Every query filters by `tenant_id`, and it never writes. Core modules emit events; add-ons listen. Scheduled jobs are `@Cron` classes in each module's `presentation/job`; they run only in the worker process (`src/worker.ts`), which adds `ScheduleModule` on top of `AppModule`.
 
 ## Build order (proposal)
 

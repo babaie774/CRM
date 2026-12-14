@@ -108,3 +108,10 @@ export const deleteDealEndpoint = () =>
     notFoundResponse(),
     forbiddenResponse(),
   ]);
+
+export const dealOrderEndpoint = () =>
+  describeEndpoint(
+    'Turn a won deal into an order',
+    'Tenant users with the marketing add-on. Makes a draft order with one line (title, value) in the core; a second call returns the same order (09.08).',
+    [okResponse('Order id and number.'), badRequestResponse('Deal not won.')]
+  );

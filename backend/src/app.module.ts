@@ -1,5 +1,6 @@
 import { ActivityModule } from '@modules/activity';
 import { AppointmentModule } from '@modules/appointment';
+import { AttachmentModule } from '@modules/attachment';
 import { AuditModule } from '@modules/base/audit/audit.module';
 import { AuthModule } from '@modules/base/auth/auth.module';
 import { CoreModule } from '@modules/base/core/core.module';
@@ -7,13 +8,19 @@ import { ErrorMonitoringModule } from '@modules/base/error-monitoring/error-moni
 import { HealthModule } from '@modules/base/health/health.module';
 import { RepositoryModule } from '@modules/base/repository/repository.module';
 import { RequestContextModule } from '@modules/base/request-context/request-context.module';
+import { SearchRegistryModule } from '@modules/base/search/search.module';
 import { CatalogModule } from '@modules/catalog';
 import { CommunicationModule } from '@modules/communication';
 import { ContactModule } from '@modules/contact';
+import { CustomFieldModule } from '@modules/custom-field';
 import { DealModule } from '@modules/deal';
 import { IdentityModule } from '@modules/identity';
+import { IntegrationModule } from '@modules/integration';
 import { InvoiceModule } from '@modules/invoice';
 import { NotificationModule } from '@modules/notification';
+import { OrderModule } from '@modules/order';
+import { ReportModule } from '@modules/report';
+import { SearchModule } from '@modules/search';
 import { TaskModule } from '@modules/task';
 import { TenantModule } from '@modules/tenant';
 import { TicketModule } from '@modules/ticket';
@@ -36,6 +43,7 @@ import { EventEmitterModule } from '@nestjs/event-emitter';
     AuthModule,
     AuditModule,
     HealthModule,
+    SearchRegistryModule,
     // core
     TenantModule,
     IdentityModule,
@@ -47,7 +55,13 @@ import { EventEmitterModule } from '@nestjs/event-emitter';
     AppointmentModule,
     CatalogModule,
     InvoiceModule,
+    OrderModule,
     TicketModule,
+    SearchModule,
+    AttachmentModule,
+    CustomFieldModule,
+    ReportModule,
+    IntegrationModule,
     // marketing add-on
     DealModule,
   ],

@@ -24,5 +24,6 @@ export const environmentSchema = Joi.object({
   PLATFORM_ADMIN_PASSWORD: Joi.string().allow(''),
   SMS_API_KEY: Joi.string().allow(''),
   SMS_SENDER: Joi.string().allow(''),
+  UPLOAD_DIR: Joi.string().allow(''),
   APP_PROCESS_ROLE: Joi.string().valid('web', 'worker').default('web'),
 });

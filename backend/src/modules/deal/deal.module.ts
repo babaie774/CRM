@@ -1,5 +1,6 @@
 import { ContactModule } from '@modules/contact';
 import { IdentityModule } from '@modules/identity';
+import { OrderModule } from '@modules/order';
 
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -12,7 +13,9 @@ import {
 import { DealRepository, PipelineRepository } from './infra/repository';
 import { DealController, PipelineController } from './presentation/controller';
 import {
+  DealOrderService,
   DealQueryService,
+  DealSearchProvider,
   DealService,
   PipelineService,
 } from './use-case/service';
@@ -23,12 +26,15 @@ import {
     TypeOrmModule.forFeature([Pipeline, PipelineStage, Deal, DealHistory]),
     ContactModule,
     IdentityModule,
+    OrderModule,
   ],
   controllers: [PipelineController, DealController],
   providers: [
     PipelineService,
     DealService,
+    DealOrderService,
     DealQueryService,
+    DealSearchProvider,
     PipelineRepository,
     DealRepository,
     { provide: PIPELINE_REPOSITORY_TOKEN, useExisting: PipelineRepository },

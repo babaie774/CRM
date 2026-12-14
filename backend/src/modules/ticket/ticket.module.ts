@@ -27,6 +27,7 @@ import {
   TicketAlertService,
   TicketCategoryService,
   TicketContactMergeListener,
+  TicketSearchProvider,
   TicketService,
 } from './use-case/service';
 
@@ -45,6 +46,7 @@ import {
     TicketAlertService,
     TicketAlertJob,
     TicketContactMergeListener,
+    TicketSearchProvider,
     TicketRepository,
     TicketCategoryRepository,
     TicketMessageRepository,

@@ -7,6 +7,8 @@ import { FastifyRequest } from 'fastify';
 
 import {
   ACCESS_TOKEN_COOKIE,
+  API_KEY_HEADER,
+  API_KEY_READ_METHODS,
   AUTH_MESSAGES,
   BEARER_PREFIX,
   IS_PUBLIC_ROUTE_KEY,
@@ -14,7 +16,10 @@ import {
   ROUTE_ROLES_KEY,
 } from '../../domain/constant';
 import { PackageKey, RoleType } from '../../domain/enum';
-import { AccessTokenService } from '../../use-case/service';
+import {
+  AccessTokenService,
+  ApiKeyVerifierRegistry,
+} from '../../use-case/service';
 
 /**
  * Global guard: verifies the access token (cookie or Bearer header), puts
@@ -27,6 +32,7 @@ export class AuthGuard implements CanActivate {
   constructor(
     private readonly reflector: Reflector,
     private readonly tokens: AccessTokenService,
+    private readonly apiKeys: ApiKeyVerifierRegistry,
     private readonly context: RequestContextService
   ) {}
 
@@ -38,6 +44,11 @@ export class AuthGuard implements CanActivate {
       return true;
     }
     const request = execution.switchToHttp().getRequest<FastifyRequest>();
+    const apiKey = request.headers[API_KEY_HEADER];
+    if (typeof apiKey === 'string' && apiKey) {
+      await this.actAsApiKey(apiKey, request.method, targets);
+      return true;
+    }
     const token = this.readToken(request);
     if (!token) {
       throw AppException.unauthorized();
@@ -53,6 +64,30 @@ export class AuthGuard implements CanActivate {
     this.checkRole(payload.role, targets);
     this.checkPackage(payload.packages, targets);
     return true;
+  }
+
+  /** External systems (16.04): a write needs a key with write access. */
+  private async actAsApiKey(
+    rawKey: string,
+    method: string,
+    targets: object[]
+  ): Promise<void> {
+    const identity = await this.apiKeys.verify(rawKey);
+    if (!identity) {
+      throw AppException.unauthorized();
+    }
+    if (!identity.canWrite && !API_KEY_READ_METHODS.includes(method)) {
+      throw AppException.forbidden(AUTH_MESSAGES.API_KEY_READ_ONLY);
+    }
+    this.context.setActor({
+      userId: identity.userId,
+      tenantId: identity.tenantId,
+      role: identity.role,
+      packages: identity.packages,
+      sessionId: `api-key:${identity.keyId}`,
+    });
+    this.checkRole(identity.role, targets);
+    this.checkPackage(identity.packages, targets);
   }
 
   private readToken(request: FastifyRequest): string | undefined {

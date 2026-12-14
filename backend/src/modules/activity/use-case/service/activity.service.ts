@@ -1,12 +1,9 @@
 import { TENANT_WIDE_ROLES } from '@modules/base/auth/domain/constant';
 import { RoleType } from '@modules/base/auth/domain/enum';
+import { recordLink } from '@modules/base/core/domain/util';
 import { AppException } from '@modules/base/error-monitoring/domain/exception';
 import { Page } from '@modules/base/repository/domain/interface';
 import { RequestContextService } from '@modules/base/request-context/use-case/service';
-import {
-  CONTACT_MERGED_EVENT,
-  ContactMergedEvent,
-} from '@modules/contact/domain/event';
 import {
   CONTACT_REFERENCE_PORT,
   ContactReferencePort,
@@ -15,9 +12,13 @@ import {
   USER_DIRECTORY_PORT,
   UserDirectoryPort,
 } from '@modules/identity/use-case/port';
+import {
+  NOTIFIER_PORT,
+  NotifierPort,
+} from '@modules/notification/use-case/port';
 
 import { Inject, Injectable } from '@nestjs/common';
-import { EventEmitter2, OnEvent } from '@nestjs/event-emitter';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 
 import { ACTIVITY_MESSAGES } from '../../domain/constant';
 import { Activity } from '../../domain/entity';
@@ -32,6 +33,8 @@ import {
   SaveActivityRequestDto,
 } from '../dto';
 
+const MENTION_PREVIEW_LENGTH = 140;
+
 @Injectable()
 export class ActivityService {
   constructor(
@@ -40,6 +43,7 @@ export class ActivityService {
     @Inject(CONTACT_REFERENCE_PORT)
     private readonly contacts: ContactReferencePort,
     @Inject(USER_DIRECTORY_PORT) private readonly users: UserDirectoryPort,
+    @Inject(NOTIFIER_PORT) private readonly notifier: NotifierPort,
     private readonly context: RequestContextService,
     private readonly events: EventEmitter2
   ) {}
@@ -64,11 +68,14 @@ export class ActivityService {
 
   async create(input: SaveActivityRequestDto): Promise<ActivityResponseDto> {
     await this.checkTarget(input);
+    const mentionedUserIds = await this.checkMentions(input.mentionedUserIds);
     const activity = await this.activities.create({
       ...this.toValues(input),
+      mentionedUserIds,
       ownerUserId: this.context.getUserId(),
     });
     await this.touchContact(activity);
+    await this.notifyMentioned(activity, mentionedUserIds);
     return this.toResponse(activity);
   }
 
@@ -78,18 +85,19 @@ export class ActivityService {
   ): Promise<ActivityResponseDto> {
     const activity = await this.getEditable(id);
     await this.checkTarget(input);
-    Object.assign(activity, this.toValues(input));
-    return this.toResponse(await this.activities.save(activity));
+    const mentionedUserIds = await this.checkMentions(input.mentionedUserIds);
+    const added = mentionedUserIds.filter(
+      userId => !activity.mentionedUserIds.includes(userId)
+    );
+    Object.assign(activity, this.toValues(input), { mentionedUserIds });
+    const saved = await this.activities.save(activity);
+    await this.notifyMentioned(saved, added);
+    return this.toResponse(saved);
   }
 
   async remove(id: string): Promise<void> {
     await this.getEditable(id);
     await this.activities.softDelete(id);
-  }
-
-  @OnEvent(CONTACT_MERGED_EVENT, { async: true, promisify: true })
-  async onContactMerged(event: ContactMergedEvent): Promise<void> {
-    await this.activities.moveContact(event.sourceId, event.targetId);
   }
 
   /** Only the author, or an OWNER / MANAGER, may change an entry. */
@@ -113,6 +121,32 @@ export class ActivityService {
     if (input.contactId && !(await this.contacts.exists(input.contactId))) {
       throw AppException.notFound(ACTIVITY_MESSAGES.CONTACT_NOT_FOUND);
     }
+  }
+
+  /** Unique, active members only; the author is never notified about their own note. */
+  private async checkMentions(ids: string[] | undefined): Promise<string[]> {
+    const unique = Array.from(new Set(ids ?? []));
+    for (const userId of unique) {
+      if (!(await this.users.isActiveMember(userId))) {
+        throw AppException.badRequest(ACTIVITY_MESSAGES.MENTION_INVALID);
+      }
+    }
+    return unique;
+  }
+
+  private async notifyMentioned(
+    activity: Activity,
+    userIds: string[]
+  ): Promise<void> {
+    const authorId = this.context.getUserId();
+    const targets = userIds.filter(userId => userId !== authorId);
+    if (!targets.length) return;
+    await this.notifier.notify({
+      userIds: targets,
+      title: ACTIVITY_MESSAGES.MENTION_TITLE,
+      body: activity.subject ?? activity.body?.slice(0, MENTION_PREVIEW_LENGTH),
+      link: recordLink(activity) ?? undefined,
+    });
   }
 
   private toValues(input: SaveActivityRequestDto): Partial<Activity> {

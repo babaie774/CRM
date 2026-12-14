@@ -16,6 +16,7 @@ import {
   TicketSummary,
 } from '../../domain/interface';
 
+const TICKET_SEQUENCE = 'ticket';
 const ALIAS = 'ticket';
 const DAYS_IN_MONTH = 30;
 const MS_IN_DAY = 86_400_000;
@@ -26,7 +27,7 @@ export class TicketRepository implements TicketRepositoryPort {
   private readonly scoped: TenantScopedRepository<Ticket>;
 
   constructor(
-    @InjectRepository(Ticket) private readonly orm: Repository<Ticket>,
+    @InjectRepository(Ticket) orm: Repository<Ticket>,
     private readonly context: RequestContextService
   ) {
     this.scoped = new TenantScopedRepository(orm, context);
@@ -117,25 +118,7 @@ export class TicketRepository implements TicketRepositoryPort {
 
   /** A per-tenant advisory lock keeps two tickets from getting one number. */
   createNumbered(values: Partial<Ticket>): Promise<Ticket> {
-    const tenantId = this.scoped.tenantId();
-    return this.orm.manager.transaction(async manager => {
-      await manager.query(
-        `SELECT pg_advisory_xact_lock(hashtext('ticket:' || $1))`,
-        [tenantId]
-      );
-      const row = await manager
-        .createQueryBuilder(Ticket, ALIAS)
-        .withDeleted()
-        .select(`COALESCE(MAX(${ALIAS}.number), 0)`, 'last')
-        .where(`${ALIAS}.tenantId = :tenantId`, { tenantId })
-        .getRawOne<{ last: string }>();
-      const entity = manager.create(Ticket, {
-        ...values,
-        tenantId,
-        number: Number(row?.last ?? 0) + 1,
-      });
-      return manager.save(entity);
-    });
+    return this.scoped.createNumbered(values, TICKET_SEQUENCE);
   }
 
   save(ticket: Ticket): Promise<Ticket> {

@@ -1,0 +1,11 @@
+export const ATTACHMENT_MESSAGES = {
+  LIST_LOADED: 'فهرست پیوست‌ها دریافت شد',
+  UPLOADED: 'فایل پیوست شد',
+  DELETED: 'پیوست حذف شد',
+  NOT_FOUND: 'پیوست پیدا نشد',
+  FILE_REQUIRED: 'فایلی انتخاب نشده است',
+  FILE_TOO_LARGE: 'حجم فایل بیش از ۱۰ مگابایت است',
+  TYPE_NOT_ALLOWED: 'این نوع فایل پذیرفته نمی‌شود',
+  CONTACT_NOT_FOUND: 'مخاطب پیدا نشد',
+  NOT_YOURS: 'فقط فرستنده فایل یا مدیر می‌تواند آن را حذف کند',
+} as const;

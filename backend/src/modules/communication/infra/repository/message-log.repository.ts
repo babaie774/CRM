@@ -39,6 +39,11 @@ export class MessageLogRepository implements MessageLogRepositoryPort {
     return this.scoped.create(values);
   }
 
+  async createMany(values: Partial<MessageLog>[]): Promise<void> {
+    const tenantId = this.scoped.tenantId();
+    await this.scoped.orm.insert(values.map(row => ({ ...row, tenantId })));
+  }
+
   moveContact(fromId: string, toId: string): Promise<void> {
     return this.scoped.moveContact(fromId, toId);
   }

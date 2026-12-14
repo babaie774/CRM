@@ -3,7 +3,7 @@ const ARABIC_ZERO = 0x0660;
 const DIGIT_COUNT = 10;
 const IRAN_COUNTRY_PREFIX = /^(\+98|0098|98)(?=9\d{9}$)/;
 
-const toLatinDigits = (value: string): string =>
+export const toLatinDigits = (value: string): string =>
   value.replace(/[۰-۹٠-٩]/g, digit => {
     const code = digit.charCodeAt(0);
     const zero =

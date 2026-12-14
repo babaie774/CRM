@@ -1,5 +1,6 @@
 import { ContactModule } from '@modules/contact';
 import { IdentityModule } from '@modules/identity';
+import { NotificationModule } from '@modules/notification';
 
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -8,17 +9,22 @@ import { Activity } from './domain/entity';
 import { ACTIVITY_REPOSITORY_TOKEN } from './domain/interface';
 import { ActivityRepository } from './infra/repository';
 import { ActivityController } from './presentation/controller';
-import { ActivityService } from './use-case/service';
+import {
+  ActivityContactMergeListener,
+  ActivityService,
+} from './use-case/service';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([Activity]),
     ContactModule,
     IdentityModule,
+    NotificationModule,
   ],
   controllers: [ActivityController],
   providers: [
     ActivityService,
+    ActivityContactMergeListener,
     ActivityRepository,
     { provide: ACTIVITY_REPOSITORY_TOKEN, useExisting: ActivityRepository },
   ],

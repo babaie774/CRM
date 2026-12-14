@@ -102,6 +102,34 @@ export class TenantScopedRepository<T extends TenantOwnedEntity> {
     return this.orm.save(entity);
   }
 
+  /**
+   * Inserts a row with the next running number of this tenant (column
+   * "number"). An advisory lock per tenant and sequence keeps two inserts
+   * from taking the same number; deleted rows keep theirs.
+   */
+  createNumbered(values: DeepPartial<T>, sequence: string): Promise<T> {
+    const tenantId = this.tenantId();
+    return this.orm.manager.transaction(async manager => {
+      await manager.query(
+        `SELECT pg_advisory_xact_lock(hashtext($1 || ':' || $2))`,
+        [sequence, tenantId]
+      );
+      const repository = manager.getRepository(this.orm.target);
+      const row = await repository
+        .createQueryBuilder('numbered')
+        .withDeleted()
+        .select('COALESCE(MAX(numbered.number), 0)', 'last')
+        .where('numbered.tenantId = :tenantId', { tenantId })
+        .getRawOne<{ last: string }>();
+      const entity = repository.create({
+        ...values,
+        tenantId,
+        number: Number(row?.last ?? 0) + 1,
+      } as DeepPartial<T>);
+      return repository.save(entity) as Promise<T>;
+    });
+  }
+
   save(entity: T): Promise<T> {
     if (entity.tenantId !== this.tenantId()) {
       throw AppException.notFound();

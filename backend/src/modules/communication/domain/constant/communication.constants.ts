@@ -8,3 +8,7 @@ export const SMS_GATEWAY_TIMEOUT_MS = 10_000;
 export const KAVENEGAR_BASE_URL = 'https://api.kavenegar.com/v1';
 /** {{ name }} style placeholders, letters, digits and underscore. */
 export const TEMPLATE_PLACEHOLDER_PATTERN = /\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/g;
+
+/** Bulk SMS (15.13): contacts per request, and SMS the worker sends per run. */
+export const BULK_SMS_MAX_CONTACTS = 500;
+export const SMS_QUEUE_BATCH_SIZE = 100;

@@ -6,20 +6,27 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { MessageLog, MessageTemplate } from './domain/entity';
 import {
   MESSAGE_LOG_REPOSITORY_TOKEN,
+  MESSAGE_QUEUE_REPOSITORY_TOKEN,
   MESSAGE_TEMPLATE_REPOSITORY_TOKEN,
   SMS_GATEWAY_TOKEN,
 } from './domain/interface';
 import { KavenegarSmsGateway } from './infra/gateway';
 import {
   MessageLogRepository,
+  MessageQueueRepository,
   MessageTemplateRepository,
 } from './infra/repository';
 import {
   MessageController,
   MessageTemplateController,
 } from './presentation/controller';
+import { SmsQueueJob } from './presentation/job';
 import { MESSAGE_SENDER_PORT } from './use-case/port';
-import { MessageService, MessageTemplateService } from './use-case/service';
+import {
+  MessageBulkService,
+  MessageService,
+  MessageTemplateService,
+} from './use-case/service';
 
 /** Message templates, single SMS sending and the message log (sections 06, 16.06). */
 @Module({
@@ -30,8 +37,15 @@ import { MessageService, MessageTemplateService } from './use-case/service';
   controllers: [MessageController, MessageTemplateController],
   providers: [
     MessageService,
+    MessageBulkService,
     MessageTemplateService,
+    SmsQueueJob,
     MessageLogRepository,
+    MessageQueueRepository,
+    {
+      provide: MESSAGE_QUEUE_REPOSITORY_TOKEN,
+      useExisting: MessageQueueRepository,
+    },
     MessageTemplateRepository,
     KavenegarSmsGateway,
     {

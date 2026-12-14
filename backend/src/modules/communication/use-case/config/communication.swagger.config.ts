@@ -49,3 +49,13 @@ export const listMessagesEndpoint = () =>
     `${USERS} Sent messages, newest first; filter by contact, related record or channel (06.10).`,
     [okResponse('A page of messages.')]
   );
+
+export const bulkSmsEndpoint = () =>
+  describeEndpoint(
+    'Bulk SMS',
+    'OWNER and MANAGER. Up to 500 contacts; a template or a text with {{name}} filled per contact. Contacts without a phone, marked do-not-contact or not visible are skipped. The SMS are queued and the worker sends them within a minute; each one shows in the message log (15.13).',
+    [
+      createdResponse('Queued and skipped counts.'),
+      badRequestResponse('No text, or a variable is missing.'),
+    ]
+  );

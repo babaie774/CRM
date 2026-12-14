@@ -13,6 +13,7 @@ export * from '../../domain/interface';
 const DEFAULT_DATABASE_PORT = 5432;
 const DEFAULT_ACCESS_TTL_SECONDS = 900;
 const DEFAULT_REFRESH_TTL_SECONDS = 2_592_000;
+const DEFAULT_UPLOAD_DIR = 'uploads';
 
 const readList = (value: string | undefined): string[] =>
   (value ?? '')
@@ -60,6 +61,9 @@ export const readEnvironment = (): Environment => ({
   sms: {
     apiKey: process.env.SMS_API_KEY ?? '',
     sender: process.env.SMS_SENDER ?? '',
+  },
+  storage: {
+    uploadDir: process.env.UPLOAD_DIR || DEFAULT_UPLOAD_DIR,
   },
 });
 

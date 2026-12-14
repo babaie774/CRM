@@ -51,4 +51,13 @@ export class Activity extends TenantOwnedEntity {
 
   @Column({ name: 'contact_id', type: 'uuid', nullable: true })
   contactId!: string | null;
+
+  /** Colleagues called with @ in an internal note (15.11); they get a notification. */
+  @Column({
+    name: 'mentioned_user_ids',
+    type: 'uuid',
+    array: true,
+    default: () => "'{}'",
+  })
+  mentionedUserIds!: string[];
 }

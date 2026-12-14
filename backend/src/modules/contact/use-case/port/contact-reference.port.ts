@@ -2,6 +2,8 @@ export interface ContactMessagingInfo {
   id: string;
   name: string;
   phone: string | null;
+  /** The customer asked not to be contacted (01.14); bulk sends skip them. */
+  isDoNotContact: boolean;
 }
 
 /** What other modules may ask about contacts (tasks, deals, invoices, activities). */

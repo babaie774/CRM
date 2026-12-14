@@ -2,6 +2,8 @@ import { PageQueryRequestDto } from '@modules/base/repository/use-case/dto';
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
+  ArrayMaxSize,
+  IsArray,
   IsDateString,
   IsEnum,
   IsInt,
@@ -15,6 +17,7 @@ import {
 
 import {
   ACTIVITY_BODY_MAX_LENGTH,
+  ACTIVITY_MAX_MENTIONS,
   ACTIVITY_MAX_DURATION_MINUTES,
   ACTIVITY_OUTCOME_MAX_LENGTH,
   ACTIVITY_RELATED_TYPE_MAX_LENGTH,
@@ -78,6 +81,17 @@ export class SaveActivityRequestDto {
   @IsOptional()
   @IsUUID()
   relatedId?: string;
+
+  @ApiPropertyOptional({
+    type: [String],
+    description:
+      'Colleagues called with @ in a note; each gets a notification once (15.11).',
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(ACTIVITY_MAX_MENTIONS)
+  @IsUUID('all', { each: true })
+  mentionedUserIds?: string[];
 }
 
 export class ActivityListQueryRequestDto extends PageQueryRequestDto {
@@ -118,6 +132,7 @@ export class ActivityResponseDto {
   @ApiProperty({ nullable: true }) relatedId!: string | null;
   @ApiProperty() ownerUserId!: string;
   @ApiProperty({ nullable: true }) ownerName!: string | null;
+  @ApiProperty({ type: [String] }) mentionedUserIds!: string[];
   @ApiProperty() createdAt!: string;
 
   static fromEntity(
@@ -138,6 +153,7 @@ export class ActivityResponseDto {
       relatedId: activity.relatedId,
       ownerUserId: activity.ownerUserId,
       ownerName,
+      mentionedUserIds: activity.mentionedUserIds,
       createdAt: activity.createdAt.toISOString(),
     };
   }

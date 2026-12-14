@@ -19,6 +19,7 @@ import {
   ContactCommandService,
   ContactQueryService,
   ContactRelationService,
+  ContactSearchProvider,
 } from './use-case/service';
 
 @Module({
@@ -32,6 +33,7 @@ import {
     ContactCommandService,
     ContactQueryService,
     ContactRelationService,
+    ContactSearchProvider,
     ContactRepository,
     ContactRelationRepository,
     { provide: CONTACT_REPOSITORY_TOKEN, useExisting: ContactRepository },

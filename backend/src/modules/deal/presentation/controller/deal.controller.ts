@@ -3,6 +3,7 @@ import {
   RequirePackage,
   Roles,
 } from '@modules/base/auth/presentation/decorator';
+import { IdParam } from '@modules/base/core/presentation/decorator';
 import {
   UnifiedGetResponse,
   UnifiedPaginatedResponse,
@@ -12,6 +13,7 @@ import {
   PaginatedResponseFactory,
 } from '@modules/base/response/use-case/factory';
 import { ApiEndpoint } from '@modules/base/swagger/presentation/decorator';
+import { CreatedOrder } from '@modules/order/use-case/port';
 
 import {
   Body,
@@ -20,8 +22,6 @@ import {
   Get,
   HttpCode,
   HttpStatus,
-  Param,
-  ParseUUIDPipe,
   Post,
   Put,
   Query,
@@ -34,6 +34,7 @@ import {
   closeDealEndpoint,
   dealBoardEndpoint,
   dealHistoryEndpoint,
+  dealOrderEndpoint,
   deleteDealEndpoint,
   getDealEndpoint,
   listDealsEndpoint,
@@ -52,7 +53,11 @@ import {
   ReopenDealRequestDto,
   SaveDealRequestDto,
 } from '../../use-case/dto';
-import { DealQueryService, DealService } from '../../use-case/service';
+import {
+  DealOrderService,
+  DealQueryService,
+  DealService,
+} from '../../use-case/service';
 
 type DealResponse = Promise<UnifiedGetResponse<DealResponseDto>>;
 
@@ -63,7 +68,8 @@ type DealResponse = Promise<UnifiedGetResponse<DealResponseDto>>;
 export class DealController {
   constructor(
     private readonly deals: DealService,
-    private readonly queries: DealQueryService
+    private readonly queries: DealQueryService,
+    private readonly dealOrders: DealOrderService
   ) {}
 
   @Get()
@@ -92,14 +98,14 @@ export class DealController {
 
   @Get(':id')
   @ApiEndpoint(getDealEndpoint())
-  async getOne(@Param('id', ParseUUIDPipe) id: string): DealResponse {
+  async getOne(@IdParam() id: string): DealResponse {
     return this.respond(await this.deals.getById(id), DEAL_MESSAGES.LOADED);
   }
 
   @Get(':id/history')
   @ApiEndpoint(dealHistoryEndpoint())
   async history(
-    @Param('id', ParseUUIDPipe) id: string
+    @IdParam() id: string
   ): Promise<UnifiedGetResponse<DealHistoryResponseDto[]>> {
     return GetResponseFactory.createGetResponse({
       data: await this.queries.history(await this.deals.getById(id)),
@@ -120,7 +126,7 @@ export class DealController {
   @Put(':id')
   @ApiEndpoint(saveDealEndpoint())
   async update(
-    @Param('id', ParseUUIDPipe) id: string,
+    @IdParam() id: string,
     @Body() body: SaveDealRequestDto
   ): DealResponse {
     return this.respond(
@@ -133,7 +139,7 @@ export class DealController {
   @HttpCode(HttpStatus.OK)
   @ApiEndpoint(moveDealEndpoint())
   async move(
-    @Param('id', ParseUUIDPipe) id: string,
+    @IdParam() id: string,
     @Body() body: MoveDealRequestDto
   ): DealResponse {
     return this.respond(
@@ -145,15 +151,27 @@ export class DealController {
   @Post(':id/won')
   @HttpCode(HttpStatus.OK)
   @ApiEndpoint(closeDealEndpoint())
-  async won(@Param('id', ParseUUIDPipe) id: string): DealResponse {
+  async won(@IdParam() id: string): DealResponse {
     return this.respond(await this.deals.win(id), DEAL_MESSAGES.WON);
+  }
+
+  @Post(':id/order')
+  @HttpCode(HttpStatus.OK)
+  @ApiEndpoint(dealOrderEndpoint())
+  async toOrder(
+    @IdParam() id: string
+  ): Promise<UnifiedGetResponse<CreatedOrder>> {
+    return GetResponseFactory.createGetResponse({
+      data: await this.dealOrders.toOrder(id),
+      message: DEAL_MESSAGES.ORDER_CREATED,
+    });
   }
 
   @Post(':id/lost')
   @HttpCode(HttpStatus.OK)
   @ApiEndpoint(closeDealEndpoint())
   async lost(
-    @Param('id', ParseUUIDPipe) id: string,
+    @IdParam() id: string,
     @Body() body: LoseDealRequestDto
   ): DealResponse {
     return this.respond(
@@ -166,7 +184,7 @@ export class DealController {
   @HttpCode(HttpStatus.OK)
   @ApiEndpoint(reopenDealEndpoint())
   async reopen(
-    @Param('id', ParseUUIDPipe) id: string,
+    @IdParam() id: string,
     @Body() body: ReopenDealRequestDto
   ): DealResponse {
     return this.respond(
@@ -178,9 +196,7 @@ export class DealController {
   @Delete(':id')
   @Roles(RoleType.OWNER, RoleType.MANAGER)
   @ApiEndpoint(deleteDealEndpoint())
-  async remove(
-    @Param('id', ParseUUIDPipe) id: string
-  ): Promise<UnifiedGetResponse<null>> {
+  async remove(@IdParam() id: string): Promise<UnifiedGetResponse<null>> {
     await this.deals.remove(id);
     return GetResponseFactory.createGetResponse({
       data: null,
