@@ -1,0 +1,13 @@
+export const ROUTING_NAME_MAX_LENGTH = 80;
+export const ROUTING_TAG_MAX_LENGTH = 60;
+export const ROUTING_MAX_TAGS = 30;
+export const ROUTING_MAX_MEMBERS = 100;
+export const ROUTING_MAX_RULES = 50;
+export const ROUTING_MAX_ACTIVE_LEADS = 10_000;
+export const ROUTING_MAX_RECLAIM_HOURS = 24 * 30;
+export const ROUTING_MAX_REACTIVATE_DAYS = 365 * 2;
+export const SCORE_VALUE_MAX_LENGTH = 100;
+export const SCORE_POINTS_LIMIT = 1000;
+export const SCORE_MAX_RULES = 100;
+export const HOUR_MS = 60 * 60 * 1000;
+export const DAY_MS = 24 * HOUR_MS;

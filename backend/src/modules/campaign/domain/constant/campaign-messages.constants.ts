@@ -1,0 +1,17 @@
+export const CAMPAIGN_MESSAGES = {
+  LIST_LOADED: 'فهرست کمپین‌ها دریافت شد',
+  LOADED: 'کمپین دریافت شد',
+  CREATED: 'کمپین ثبت شد',
+  UPDATED: 'کمپین به‌روز شد',
+  DELETED: 'کمپین به سطل بازیافت رفت',
+  NOT_FOUND: 'کمپین پیدا نشد',
+  UTM_TAKEN: 'این شناسه UTM برای کمپین دیگری ثبت شده است',
+  UTM_INVALID: 'شناسه UTM فقط حروف کوچک انگلیسی، عدد، خط تیره و زیرخط می‌پذیرد',
+  DATES_INVALID: 'تاریخ پایان نباید پیش از تاریخ شروع باشد',
+  COSTS_LOADED: 'هزینه‌های کمپین دریافت شد',
+  COST_ADDED: 'هزینه ثبت شد',
+  COST_DELETED: 'هزینه حذف شد',
+  COST_NOT_FOUND: 'هزینه پیدا نشد',
+  TOO_MANY_COSTS: 'حداکثر ۵۰۰ ردیف هزینه برای هر کمپین ثبت می‌شود',
+  REFERRERS_LOADED: 'گزارش معرف‌ها دریافت شد',
+} as const;

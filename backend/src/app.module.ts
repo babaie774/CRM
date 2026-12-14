@@ -12,6 +12,7 @@ import { RepositoryModule } from '@modules/base/repository/repository.module';
 import { RequestContextModule } from '@modules/base/request-context/request-context.module';
 import { SearchRegistryModule } from '@modules/base/search/search.module';
 import { TrashRegistryModule } from '@modules/base/trash/trash.module';
+import { CampaignModule } from '@modules/campaign';
 import { CatalogModule } from '@modules/catalog';
 import { CommunicationModule } from '@modules/communication';
 import { ContactModule } from '@modules/contact';
@@ -20,6 +21,9 @@ import { DealModule } from '@modules/deal';
 import { IdentityModule } from '@modules/identity';
 import { IntegrationModule } from '@modules/integration';
 import { InvoiceModule } from '@modules/invoice';
+import { LeadModule } from '@modules/lead';
+import { LeadCaptureModule } from '@modules/lead-capture';
+import { LeadRoutingModule } from '@modules/lead-routing';
 import { NotificationModule } from '@modules/notification';
 import { OrderModule } from '@modules/order';
 import { PortalModule } from '@modules/portal';
@@ -33,6 +37,9 @@ import { TrashModule } from '@modules/trash';
 import { Module } from '@nestjs/common';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 
+/** Every module that keeps contact links listens to contact.merged. */
+const EVENT_MAX_LISTENERS = 50;
+
 /**
  * src/base modules first. Business modules from src/modules are added after
  * them, grouped by package (core, then add-ons); removing an add-on must not
@@ -41,7 +48,11 @@ import { EventEmitterModule } from '@nestjs/event-emitter';
 @Module({
   imports: [
     CoreModule,
-    EventEmitterModule.forRoot({ wildcard: false, ignoreErrors: false }),
+    EventEmitterModule.forRoot({
+      wildcard: false,
+      ignoreErrors: false,
+      maxListeners: EVENT_MAX_LISTENERS,
+    }),
     RequestContextModule,
     ErrorMonitoringModule,
     RepositoryModule,
@@ -57,6 +68,7 @@ import { EventEmitterModule } from '@nestjs/event-emitter';
     ActivityModule,
     NotificationModule,
     TaskModule,
+    LeadModule,
     CommunicationModule,
     AppointmentModule,
     CatalogModule,
@@ -74,6 +86,9 @@ import { EventEmitterModule } from '@nestjs/event-emitter';
     IntegrationModule,
     // marketing add-on
     DealModule,
+    CampaignModule,
+    LeadCaptureModule,
+    LeadRoutingModule,
   ],
 })
 export class AppModule {}

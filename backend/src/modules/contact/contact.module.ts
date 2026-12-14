@@ -14,10 +14,11 @@ import {
   ContactRepository,
 } from './infra/repository';
 import { ContactController } from './presentation/controller';
-import { CONTACT_REFERENCE_PORT } from './use-case/port';
+import { CONTACT_INTAKE_PORT, CONTACT_REFERENCE_PORT } from './use-case/port';
 import {
   ContactBulkService,
   ContactCommandService,
+  ContactIntakeService,
   ContactQueryService,
   ContactRelationService,
   ContactSearchProvider,
@@ -33,6 +34,7 @@ import {
     ContactTrashProvider,
     ContactBulkService,
     ContactCommandService,
+    ContactIntakeService,
     ContactQueryService,
     ContactRelationService,
     ContactSearchProvider,
@@ -44,7 +46,8 @@ import {
       useExisting: ContactRelationRepository,
     },
     { provide: CONTACT_REFERENCE_PORT, useExisting: ContactQueryService },
+    { provide: CONTACT_INTAKE_PORT, useExisting: ContactIntakeService },
   ],
-  exports: [CONTACT_REFERENCE_PORT],
+  exports: [CONTACT_REFERENCE_PORT, CONTACT_INTAKE_PORT],
 })
 export class ContactModule {}

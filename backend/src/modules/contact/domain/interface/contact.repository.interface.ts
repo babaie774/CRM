@@ -30,6 +30,9 @@ export interface ContactRepositoryPort {
     excludeId: string | null,
     limit: number
   ): Promise<Contact[]>;
+  /** Any owner's contact with this phone: intake must not create a twin. */
+  findByPhoneTenantWide(phone: string): Promise<Contact | null>;
+  setOwnerIfEmpty(id: string, userId: string): Promise<void>;
   findDistinctTags(limit: number): Promise<string[]>;
   findDeletedPage(page: PageRequest): Promise<Page<Contact>>;
   create(values: Partial<Contact>): Promise<Contact>;

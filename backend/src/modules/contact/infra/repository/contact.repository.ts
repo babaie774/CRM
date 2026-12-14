@@ -4,7 +4,14 @@ import { RequestContextService } from '@modules/base/request-context/use-case/se
 
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Brackets, In, Repository, SelectQueryBuilder } from 'typeorm';
+import {
+  ArrayContains,
+  Brackets,
+  In,
+  IsNull,
+  Repository,
+  SelectQueryBuilder,
+} from 'typeorm';
 
 import { Contact } from '../../domain/entity';
 import {
@@ -72,6 +79,23 @@ export class ContactRepository implements ContactRepositoryPort {
     );
     if (excludeId) query.andWhere(`${ALIAS}.id <> :excludeId`, { excludeId });
     return query.take(limit).getMany();
+  }
+
+  findByPhoneTenantWide(phone: string): Promise<Contact | null> {
+    return this.scoped.orm.findOne({
+      where: {
+        tenantId: this.scoped.tenantId(),
+        phones: ArrayContains([phone]),
+      },
+      order: { createdAt: 'ASC' },
+    });
+  }
+
+  async setOwnerIfEmpty(id: string, userId: string): Promise<void> {
+    await this.scoped.orm.update(
+      { id, tenantId: this.scoped.tenantId(), ownerUserId: IsNull() },
+      { ownerUserId: userId }
+    );
   }
 
   async findDistinctTags(limit: number): Promise<string[]> {

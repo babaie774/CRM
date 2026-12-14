@@ -5,6 +5,7 @@ import {
   HTTP_STATUS_FORBIDDEN,
   HTTP_STATUS_INTERNAL_ERROR,
   HTTP_STATUS_NOT_FOUND,
+  HTTP_STATUS_TOO_MANY_REQUESTS,
   HTTP_STATUS_UNAUTHORIZED,
 } from '../constant';
 import { ErrorCode } from '../enum';
@@ -61,5 +62,15 @@ export class AppException extends Error {
 
   static conflict(message: string = ERROR_MESSAGES.CONFLICT): AppException {
     return new AppException(ErrorCode.CONFLICT, message, HTTP_STATUS_CONFLICT);
+  }
+
+  static tooManyRequests(
+    message: string = ERROR_MESSAGES.TOO_MANY_REQUESTS
+  ): AppException {
+    return new AppException(
+      ErrorCode.TOO_MANY_REQUESTS,
+      message,
+      HTTP_STATUS_TOO_MANY_REQUESTS
+    );
   }
 }
