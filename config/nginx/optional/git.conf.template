@@ -1,0 +1,44 @@
+# Proxy for the self-hosted git service (docker/docker-compose.git.yml).
+# To turn it on: copy this file to config/nginx/templates/, set GIT_DOMAIN in
+# docker/.env.prod, add GIT_DOMAIN to the nginx environment in
+# docker-compose.prod.yml, get a certificate for the domain, restart nginx.
+# The upstream is resolved per request, so nginx still starts when the git
+# stack is down.
+
+server {
+    listen 80;
+    server_name ${GIT_DOMAIN};
+
+    location /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name ${GIT_DOMAIN};
+
+    ssl_certificate /etc/letsencrypt/live/${GIT_DOMAIN}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/${GIT_DOMAIN}/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+
+    # Image layers pushed to the Gitea container registry can be large.
+    client_max_body_size 2g;
+
+    resolver 127.0.0.11 valid=30s;
+    set $gitea_upstream http://gitea:3000;
+
+    location / {
+        proxy_pass $gitea_upstream;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_request_buffering off;
+    }
+}

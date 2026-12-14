@@ -1,0 +1,139 @@
+# Backend pipeline. Runs only when backend/** (or this file, or the deploy
+# files) change. Works on GitHub Actions and on Gitea Actions unchanged.
+#
+# check  -> every pull request and push
+# image  -> push to main or develop, when vars.REGISTRY is set
+# deploy -> push to main, when vars.DEPLOY_ENABLED is 'true'
+# The settings it reads are listed in docs/deployment.md.
+name: backend
+
+on:
+  pull_request:
+    paths:
+      - 'backend/**'
+      - '.github/workflows/backend.yml'
+  push:
+    branches: [main, develop]
+    paths:
+      - 'backend/**'
+      - '.github/workflows/backend.yml'
+      - 'docker/docker-compose.prod.yml'
+      - 'scripts/deploy/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: postgres:16.6-alpine
+        env:
+          POSTGRES_DB: crm
+          POSTGRES_USER: crm
+          POSTGRES_PASSWORD: crm-ci
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U crm -d crm"
+          --health-interval 10s --health-timeout 5s --health-retries 5
+    env:
+      DB_HOST: localhost
+      DB_PORT: 5432
+      DB_USER: crm
+      DB_PASSWORD: crm-ci
+      DB_NAME: crm
+      JWT_ACCESS_SECRET: ci-access-secret-not-for-production-use
+      JWT_REFRESH_SECRET: ci-refresh-secret-not-for-production-use
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - run: npx eslint --max-warnings=0 "src/**/*.ts"
+      - run: npm run typecheck
+      - run: npm test -- --maxWorkers=2
+      - run: npm run architecture:check
+      - run: npm run migration:check:contract
+      - run: npm run migration:run
+      - run: npm run build
+
+  image:
+    needs: check
+    if: github.event_name == 'push' && vars.REGISTRY != ''
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: meta
+        run: echo "tag=${GITHUB_REF_NAME}-${GITHUB_SHA::8}" >> "$GITHUB_OUTPUT"
+      - name: Log in to the registry
+        env:
+          REGISTRY: ${{ vars.REGISTRY }}
+          REGISTRY_USERNAME: ${{ secrets.REGISTRY_USERNAME }}
+          REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }}
+        run: printf '%s' "$REGISTRY_PASSWORD" | docker login "${REGISTRY%%/*}" -u "$REGISTRY_USERNAME" --password-stdin
+      - name: Build and push
+        env:
+          IMAGE: ${{ vars.REGISTRY }}/crm-backend
+          TAG: ${{ steps.meta.outputs.tag }}
+          NPM_REGISTRY: ${{ vars.NPM_REGISTRY || 'https://registry.npmjs.org/' }}
+        run: |
+          docker pull "$IMAGE:$GITHUB_REF_NAME" || true
+          docker build backend \
+            --cache-from "$IMAGE:$GITHUB_REF_NAME" \
+            --build-arg BUILDKIT_INLINE_CACHE=1 \
+            --build-arg NPM_REGISTRY="$NPM_REGISTRY" \
+            --build-arg BUILD_GIT_SHA="$GITHUB_SHA" \
+            --build-arg BUILD_TIME="$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            -t "$IMAGE:$TAG" -t "$IMAGE:$GITHUB_REF_NAME"
+          docker push "$IMAGE:$TAG"
+          docker push "$IMAGE:$GITHUB_REF_NAME"
+
+  deploy:
+    needs: image
+    if: github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment: production
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+      - name: Copy stack files and deploy
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT || '22' }}
+          DEPLOY_PATH: ${{ vars.DEPLOY_PATH || '/opt/crm' }}
+          TAG: ${{ needs.image.outputs.tag }}
+        run: |
+          SSH="ssh -i $HOME/.ssh/deploy_key -p $DEPLOY_PORT -o StrictHostKeyChecking=yes $DEPLOY_USER@$DEPLOY_HOST"
+          tar czf - docker/docker-compose.prod.yml docker/*.example config scripts \
+            | $SSH "mkdir -p '$DEPLOY_PATH' && tar xzf - -C '$DEPLOY_PATH'"
+          $SSH "PROJECT_DIR='$DEPLOY_PATH' '$DEPLOY_PATH/scripts/deploy/deploy.sh' api '$TAG'"
+      - if: always()
+        run: rm -f ~/.ssh/deploy_key

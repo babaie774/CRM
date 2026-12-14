@@ -1,0 +1,119 @@
+# Self-hosted git service: Gitea (repositories, pull requests, container
+# registry) and a Gitea Actions runner. Gitea Actions reads the same
+# .github/workflows/*.yml files as GitHub, so CI is written once.
+#
+# Runs next to the CRM stack on the same server and shares its nginx: start
+# the CRM stack first (it creates the crm_frontend_net network), then
+#   docker compose -f docker/docker-compose.git.yml --env-file docker/.env.git up -d
+# Setup steps: docs/deployment.md, "Git service".
+#
+# Sized for about 1 GiB of RAM in total (the runner's jobs need more while
+# they build images).
+
+name: crm-git
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: '10m'
+    max-file: '5'
+
+services:
+  gitea-db:
+    image: postgres:16.6-alpine
+    restart: always
+    mem_limit: 384m
+    environment:
+      POSTGRES_DB: gitea
+      POSTGRES_USER: gitea
+      POSTGRES_PASSWORD: ${GITEA_DB_PASSWORD:?set GITEA_DB_PASSWORD in docker/.env.git}
+    volumes:
+      - gitea-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U gitea -d gitea']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    logging: *logging
+    networks:
+      - git_db_net
+
+  gitea:
+    image: gitea/gitea:1.26.4
+    restart: always
+    mem_limit: 768m
+    depends_on:
+      gitea-db:
+        condition: service_healthy
+    environment:
+      USER_UID: '1000'
+      USER_GID: '1000'
+      GITEA__database__DB_TYPE: postgres
+      GITEA__database__HOST: gitea-db:5432
+      GITEA__database__NAME: gitea
+      GITEA__database__USER: gitea
+      GITEA__database__PASSWD: ${GITEA_DB_PASSWORD}
+      GITEA__server__DOMAIN: ${GIT_DOMAIN:?set GIT_DOMAIN in docker/.env.git}
+      GITEA__server__ROOT_URL: https://${GIT_DOMAIN}/
+      GITEA__server__SSH_DOMAIN: ${GIT_DOMAIN}
+      GITEA__server__SSH_PORT: ${GIT_SSH_PORT:-2222}
+      GITEA__server__SSH_LISTEN_PORT: '22'
+      GITEA__service__DISABLE_REGISTRATION: 'true'
+      GITEA__security__INSTALL_LOCK: 'true'
+      GITEA__actions__ENABLED: 'true'
+      GITEA__packages__ENABLED: 'true'
+    volumes:
+      - gitea-data:/data
+      - /etc/timezone:/etc/timezone:ro
+      - /etc/localtime:/etc/localtime:ro
+    ports:
+      # Git over SSH. HTTP goes through the CRM nginx.
+      - '${GIT_SSH_PORT:-2222}:22'
+    healthcheck:
+      test: ['CMD-SHELL', 'curl -fsS http://127.0.0.1:3000/api/healthz >/dev/null']
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    logging: *logging
+    networks:
+      git_db_net:
+      crm_frontend_net:
+        aliases: ['gitea']
+
+  # Runs workflow jobs in containers on this host's Docker. It can build and
+  # push images and reach the server's deploy script, so it only takes jobs
+  # from this Gitea instance.
+  runner:
+    image: gitea/act_runner:0.6.1
+    restart: always
+    mem_limit: 256m
+    depends_on:
+      gitea:
+        condition: service_healthy
+    environment:
+      CONFIG_FILE: /config/runner.yaml
+      GITEA_INSTANCE_URL: http://gitea:3000
+      GITEA_RUNNER_REGISTRATION_TOKEN: ${GITEA_RUNNER_TOKEN:?set GITEA_RUNNER_TOKEN in docker/.env.git}
+      GITEA_RUNNER_NAME: crm-runner-1
+      # Same label as GitHub; the image has the Docker CLI, git and Node.
+      GITEA_RUNNER_LABELS: ubuntu-latest:docker://catthehacker/ubuntu:act-24.04
+    volumes:
+      - ../config/gitea/runner.yaml:/config/runner.yaml:ro
+      - gitea-runner-data:/data
+      - /var/run/docker.sock:/var/run/docker.sock
+    logging: *logging
+    networks:
+      - crm_frontend_net
+
+volumes:
+  gitea-pgdata: {}
+  gitea-data: {}
+  gitea-runner-data: {}
+
+networks:
+  git_db_net:
+    driver: bridge
+    internal: true
+  crm_frontend_net:
+    external: true
