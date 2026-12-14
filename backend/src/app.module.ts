@@ -24,6 +24,7 @@ import { ContactModule } from '@modules/contact';
 import { CustomFieldModule } from '@modules/custom-field';
 import { DealModule } from '@modules/deal';
 import { EducationModule } from '@modules/education';
+import { ExtensibilityModule } from '@modules/extensibility';
 import { FinanceModule } from '@modules/finance';
 import { IdentityModule } from '@modules/identity';
 import { IntegrationModule } from '@modules/integration';
@@ -111,6 +112,7 @@ const EVENT_MAX_LISTENERS = 50;
     SalesGrowthModule,
     SubscriptionModule,
     FinanceModule,
+    ExtensibilityModule,
   ],
 })
 export class AppModule {}
