@@ -67,6 +67,31 @@ export interface PaymentEnvironment {
   gatewayUrl: string;
 }
 
+/** Cloud (many businesses, vendor panel) or a customer's own server (23.09, 23.14). */
+export type DeploymentMode = 'cloud' | 'onprem';
+
+export interface InstallationEnvironment {
+  mode: DeploymentMode;
+  /** The vendor's Ed25519 public key (PEM) that signs licenses and module files. */
+  licensePublicKey: string;
+  /** Read for the server fingerprint a machine-bound license names (23.13). */
+  machineIdFile: string;
+  /** A signed key file on a USB drive, for a USB-bound license (23.13). */
+  usbKeyFile: string;
+  /** The first business and owner the install script creates (23.09). */
+  firstSetup: OnPremFirstSetup;
+}
+
+export interface OnPremFirstSetup {
+  orgName: string;
+  orgSlug: string;
+  ownerName: string;
+  ownerPhone: string;
+  ownerPassword: string;
+  /** Path of the signed license file to apply on first run; empty for none. */
+  licenseFile: string;
+}
+
 export interface Environment {
   app: AppEnvironment;
   database: DatabaseEnvironment;
@@ -78,4 +103,5 @@ export interface Environment {
   ai: AiEnvironment;
   messenger: MessengerEnvironment;
   payment: PaymentEnvironment;
+  installation: InstallationEnvironment;
 }

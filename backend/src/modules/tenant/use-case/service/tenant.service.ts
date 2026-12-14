@@ -131,6 +131,10 @@ export class TenantService implements TenantLookupPort, TenantAdminPort {
     return toSummary(tenant);
   }
 
+  countTenants(): Promise<number> {
+    return this.tenants.count();
+  }
+
   async findSummary(tenantId: string): Promise<TenantSummary | null> {
     const tenant = await this.tenants.findById(tenantId);
     return tenant ? toSummary(tenant) : null;

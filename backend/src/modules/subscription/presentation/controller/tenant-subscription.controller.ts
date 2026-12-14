@@ -1,5 +1,5 @@
 import { RoleType } from '@modules/base/auth/domain/enum';
-import { Roles } from '@modules/base/auth/presentation/decorator';
+import { CloudOnly, Roles } from '@modules/base/auth/presentation/decorator';
 import { UnifiedGetResponse } from '@modules/base/response/domain/interface';
 import { GetResponseFactory } from '@modules/base/response/use-case/factory';
 import { ApiEndpoint } from '@modules/base/swagger/presentation/decorator';
@@ -25,6 +25,7 @@ import { TenantSubscriptionService } from '../../use-case/service';
 /** The business's own subscription (29.02, 29.03, 29.04). */
 @ApiTags('Subscription')
 @Controller('subscription')
+@CloudOnly()
 export class TenantSubscriptionController {
   constructor(private readonly subscription: TenantSubscriptionService) {}
 

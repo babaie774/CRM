@@ -10,6 +10,8 @@ export interface UserDirectoryPort {
   findTeamMateIds(userId: string): Promise<string[]>;
   /** The built-in role of a user of the request tenant, or null. */
   findRole(userId: string): Promise<RoleType | null>;
+  /** Re-entered password check before a step that can't be undone (16.08, 16.14). */
+  checkPassword(userId: string, password: string): Promise<boolean>;
 }
 
 export const USER_DIRECTORY_PORT = Symbol('USER_DIRECTORY_PORT');

@@ -188,6 +188,13 @@ export class UserService implements UserDirectoryPort, TenantOwnerSetupPort {
     return (await this.users.findById(userId))?.role ?? null;
   }
 
+  async checkPassword(userId: string, password: string): Promise<boolean> {
+    return this.passwords.verify(
+      password,
+      await this.users.findPasswordHash(userId)
+    );
+  }
+
   private checkOwnerGrant(role: RoleType): void {
     if (
       role === RoleType.OWNER &&

@@ -5,7 +5,11 @@ import {
   DEFAULT_API_PORT,
   ENVIRONMENT_CONFIG_KEY,
 } from '../../domain/constant';
-import { Environment, PaymentEnvironment } from '../../domain/interface';
+import {
+  Environment,
+  InstallationEnvironment,
+  PaymentEnvironment,
+} from '../../domain/interface';
 
 export { ENVIRONMENT_CONFIG_KEY } from '../../domain/constant';
 export * from '../../domain/interface';
@@ -19,6 +23,27 @@ const DEFAULT_PAYMENT_GATEWAY_URL = 'https://payment.zarinpal.com';
 const readPayment = (): PaymentEnvironment => ({
   merchantId: process.env.PAYMENT_MERCHANT_ID ?? '',
   gatewayUrl: process.env.PAYMENT_GATEWAY_URL || DEFAULT_PAYMENT_GATEWAY_URL,
+});
+
+const DEFAULT_MACHINE_ID_FILE = '/etc/machine-id';
+
+/** The PEM may come with literal \\n in a one-line .env value. */
+const readInstallation = (): InstallationEnvironment => ({
+  mode: process.env.DEPLOYMENT_MODE === 'onprem' ? 'onprem' : 'cloud',
+  licensePublicKey: (process.env.LICENSE_PUBLIC_KEY ?? '').replaceAll(
+    '\\n',
+    '\n'
+  ),
+  machineIdFile: process.env.LICENSE_MACHINE_ID_FILE || DEFAULT_MACHINE_ID_FILE,
+  usbKeyFile: process.env.LICENSE_USB_KEY_FILE ?? '',
+  firstSetup: {
+    orgName: process.env.ONPREM_ORG_NAME ?? '',
+    orgSlug: process.env.ONPREM_ORG_SLUG ?? '',
+    ownerName: process.env.ONPREM_OWNER_NAME ?? '',
+    ownerPhone: process.env.ONPREM_OWNER_PHONE ?? '',
+    ownerPassword: process.env.ONPREM_OWNER_PASSWORD ?? '',
+    licenseFile: process.env.ONPREM_LICENSE_FILE ?? '',
+  },
 });
 
 const readList = (value: string | undefined): string[] =>
@@ -86,6 +111,7 @@ export const readEnvironment = (): Environment => ({
     apiBaseOverride: process.env.MESSENGER_API_BASE_OVERRIDE ?? '',
   },
   payment: readPayment(),
+  installation: readInstallation(),
 });
 
 export const environmentConfig = registerAs(

@@ -383,6 +383,27 @@
         ],
         "type": "object"
       },
+      "ApplyImportRequestDto": {
+        "properties": {
+          "confirmSlug": {
+            "description": "This organization's short name, typed to confirm.",
+            "type": "string"
+          },
+          "passphrase": {
+            "type": "string"
+          },
+          "password": {
+            "description": "The owner's own sign-in password, asked again.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "passphrase",
+          "password",
+          "confirmSlug"
+        ],
+        "type": "object"
+      },
       "ApprovalStepRequestDto": {
         "properties": {
           "label": {
@@ -2229,6 +2250,23 @@
         },
         "type": "object"
       },
+      "ExportRequestDto": {
+        "properties": {
+          "passphrase": {
+            "description": "Pass phrase that locks the file; needed again to import it.",
+            "type": "string"
+          },
+          "password": {
+            "description": "The owner's own sign-in password, asked again.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "password",
+          "passphrase"
+        ],
+        "type": "object"
+      },
       "FeedbackRequestDto": {
         "properties": {
           "feedback": {
@@ -3152,6 +3190,17 @@
         "required": [
           "tenantSlug",
           "phone"
+        ],
+        "type": "object"
+      },
+      "PreviewImportRequestDto": {
+        "properties": {
+          "passphrase": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "passphrase"
         ],
         "type": "object"
       },
@@ -6204,6 +6253,18 @@
         },
         "required": [
           "userIds"
+        ],
+        "type": "object"
+      },
+      "SignedFileRequestDto": {
+        "properties": {
+          "content": {
+            "description": "The whole file as text.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "content"
         ],
         "type": "object"
       },
@@ -20128,6 +20189,87 @@
         ]
       }
     },
+    "/api/license": {
+      "get": {
+        "description": "OWNER and MANAGER, on a customer's own server only (23.13). Whether the license is valid and why not, this server's fingerprint, the license's limits and modules, and the activated modules.",
+        "operationId": "LicenseController_status",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The status."
+          },
+          "403": {
+            "description": "Role or package not allowed."
+          }
+        },
+        "summary": "License status",
+        "tags": [
+          "License"
+        ]
+      },
+      "put": {
+        "description": "OWNER only. A license file signed by the vendor, for this server and not past its end date. Its modules and limits are applied to the business at once.",
+        "operationId": "LicenseController_upload",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignedFileRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Saved; the new status."
+          },
+          "400": {
+            "description": "Unreadable, not signed by the vendor, for another server or expired."
+          },
+          "403": {
+            "description": "Role or package not allowed."
+          }
+        },
+        "summary": "Upload the license",
+        "tags": [
+          "License"
+        ]
+      }
+    },
+    "/api/license/modules": {
+      "post": {
+        "description": "OWNER only. A module activation file signed by the vendor for the current license (23.12). The module opens with its screens; turning a module off never deletes its data (23.08).",
+        "operationId": "LicenseController_activate",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignedFileRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Activated; the new status."
+          },
+          "400": {
+            "description": "Unreadable, unsigned, for another license or expired."
+          },
+          "403": {
+            "description": "Role or package not allowed."
+          }
+        },
+        "summary": "Activate a module",
+        "tags": [
+          "License"
+        ]
+      }
+    },
     "/api/localization/me": {
       "get": {
         "description": "Any signed-in user. The settings in force for this user: their own language and time zone where set, the organization values otherwise.",
@@ -21061,6 +21203,167 @@
         "summary": "Move an order",
         "tags": [
           "Orders"
+        ]
+      }
+    },
+    "/api/org-transfer/exports": {
+      "post": {
+        "description": "OWNER only. Asks the password again. Every record, setting and uploaded file of this organization goes into one file locked with the pass phrase (16.08). The file can be downloaded for a day.",
+        "operationId": "OrgTransferController_export",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExportRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The file is ready."
+          },
+          "400": {
+            "description": "Wrong password or a short pass phrase."
+          },
+          "403": {
+            "description": "Role or package not allowed."
+          }
+        },
+        "summary": "Export the whole organization",
+        "tags": [
+          "Organization transfer"
+        ]
+      }
+    },
+    "/api/org-transfer/exports/{id}/download": {
+      "get": {
+        "description": "OWNER only. The encrypted file.",
+        "operationId": "OrgTransferController_download",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The file."
+          },
+          "404": {
+            "description": "Not this organization's, or older than a day."
+          }
+        },
+        "summary": "Download an export",
+        "tags": [
+          "Organization transfer"
+        ]
+      }
+    },
+    "/api/org-transfer/imports": {
+      "post": {
+        "description": "OWNER only. Multipart, one \"file\" part. Nothing changes yet; the next step reads the file with its pass phrase (16.14).",
+        "operationId": "OrgTransferController_upload",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Stored."
+          },
+          "400": {
+            "description": "No file or too large."
+          }
+        },
+        "summary": "Upload an export to import",
+        "tags": [
+          "Organization transfer"
+        ]
+      }
+    },
+    "/api/org-transfer/imports/{id}/apply": {
+      "post": {
+        "description": "OWNER only. Asks the password again and the organization's short name. Reads the whole file once more, then in one transaction removes this organization's records and puts the file's in their place, and closes every sign-in. Billing and support records stay.",
+        "operationId": "OrgTransferController_apply",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplyImportRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Replaced; sign in again."
+          },
+          "400": {
+            "description": "Wrong password, short name or pass phrase."
+          },
+          "409": {
+            "description": "More active users than this organization may have."
+          }
+        },
+        "summary": "Replace the organization with an import",
+        "tags": [
+          "Organization transfer"
+        ]
+      }
+    },
+    "/api/org-transfer/imports/{id}/preview": {
+      "post": {
+        "description": "OWNER only. Opens the file with its pass phrase and lists, per table, the rows it has and the rows that would be replaced, the file count and the active users against this organization's limit.",
+        "operationId": "OrgTransferController_preview",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreviewImportRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The summary."
+          },
+          "400": {
+            "description": "Wrong pass phrase, damaged file or not an export."
+          },
+          "404": {
+            "description": "Upload the file again."
+          }
+        },
+        "summary": "Preview an import",
+        "tags": [
+          "Organization transfer"
         ]
       }
     },

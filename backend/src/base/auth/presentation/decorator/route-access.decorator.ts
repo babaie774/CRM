@@ -4,6 +4,7 @@ import {
   ACCESS_ACTION_KEY,
   ACCESS_SECTION_KEY,
   IS_PUBLIC_ROUTE_KEY,
+  ROUTE_DEPLOYMENT_KEY,
   ROUTE_PACKAGE_KEY,
   ROUTE_ROLES_KEY,
 } from '../../domain/constant';
@@ -40,3 +41,11 @@ export const AccessArea = (
 export const AccessDoes = (
   action: AccessAction
 ): MethodDecorator & ClassDecorator => SetMetadata(ACCESS_ACTION_KEY, action);
+
+/** The vendor panel and subscription billing exist only in the cloud (23.14). */
+export const CloudOnly = (): MethodDecorator & ClassDecorator =>
+  SetMetadata(ROUTE_DEPLOYMENT_KEY, 'cloud');
+
+/** License and module files exist only on a customer's own server (23.12). */
+export const OnPremOnly = (): MethodDecorator & ClassDecorator =>
+  SetMetadata(ROUTE_DEPLOYMENT_KEY, 'onprem');

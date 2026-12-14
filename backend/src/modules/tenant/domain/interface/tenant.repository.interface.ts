@@ -9,6 +9,7 @@ export interface TenantRepositoryPort {
     search: string | undefined,
     page: PageRequest
   ): Promise<Page<Tenant>>;
+  count(): Promise<number>;
   save(tenant: Partial<Tenant>): Promise<Tenant>;
 }
 

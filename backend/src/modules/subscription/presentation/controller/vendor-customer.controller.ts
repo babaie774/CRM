@@ -1,5 +1,5 @@
 import { RoleType } from '@modules/base/auth/domain/enum';
-import { Roles } from '@modules/base/auth/presentation/decorator';
+import { CloudOnly, Roles } from '@modules/base/auth/presentation/decorator';
 import {
   UnifiedGetResponse,
   UnifiedPaginatedResponse,
@@ -52,6 +52,7 @@ type Invoice = Promise<UnifiedGetResponse<SubscriptionInvoiceResponseDto>>;
 /** The vendor's customers, their subscriptions and invoices (29.03–29.05). */
 @ApiTags('Vendor: customers')
 @Controller('vendor')
+@CloudOnly()
 @Roles(RoleType.ADMIN, RoleType.SUPPORT)
 export class VendorCustomerController {
   constructor(private readonly customers: CustomerService) {}

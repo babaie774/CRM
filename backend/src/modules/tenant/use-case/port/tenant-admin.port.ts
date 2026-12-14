@@ -29,6 +29,8 @@ export interface TenantSummary {
 export interface TenantAdminPort {
   createTenant(input: NewTenantInput): Promise<TenantSummary>;
   findSummary(tenantId: string): Promise<TenantSummary | null>;
+  /** How many businesses exist; a customer's own server holds exactly one. */
+  countTenants(): Promise<number>;
   applyLimits(tenantId: string, limits: TenantLimits): Promise<void>;
   setAccess(
     tenantId: string,

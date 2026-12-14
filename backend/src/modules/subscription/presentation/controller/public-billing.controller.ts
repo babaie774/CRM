@@ -1,4 +1,4 @@
-import { Public } from '@modules/base/auth/presentation/decorator';
+import { CloudOnly, Public } from '@modules/base/auth/presentation/decorator';
 import { UnifiedGetResponse } from '@modules/base/response/domain/interface';
 import { GetResponseFactory } from '@modules/base/response/use-case/factory';
 import { ApiEndpoint } from '@modules/base/swagger/presentation/decorator';
@@ -30,6 +30,7 @@ import { SubscriptionBillingService } from '../../use-case/service';
 /** The pages behind /pay/{token}: pay without logging in (29.03). */
 @ApiTags('Billing (public)')
 @Controller('public/billing/invoices')
+@CloudOnly()
 @Public()
 export class PublicBillingController {
   constructor(private readonly billing: SubscriptionBillingService) {}

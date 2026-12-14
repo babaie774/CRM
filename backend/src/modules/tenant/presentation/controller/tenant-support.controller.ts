@@ -1,5 +1,5 @@
 import { RoleType } from '@modules/base/auth/domain/enum';
-import { Roles } from '@modules/base/auth/presentation/decorator';
+import { CloudOnly, Roles } from '@modules/base/auth/presentation/decorator';
 import {
   UnifiedGetResponse,
   UnifiedPaginatedResponse,
@@ -39,6 +39,7 @@ import { TenantService } from '../../use-case/service';
 
 @ApiTags('Tenant (support)')
 @Controller('tenants')
+@CloudOnly()
 export class TenantSupportController {
   constructor(private readonly tenants: TenantService) {}
 

@@ -31,6 +31,7 @@ import { ExtensibilityModule } from '@modules/extensibility';
 import { FinanceModule } from '@modules/finance';
 import { IdentityModule } from '@modules/identity';
 import { InboxModule } from '@modules/inbox';
+import { InstallationModule } from '@modules/installation';
 import { IntegrationModule } from '@modules/integration';
 import { InvoiceModule } from '@modules/invoice';
 import { LeadModule } from '@modules/lead';
@@ -40,6 +41,7 @@ import { LocalizationModule } from '@modules/localization';
 import { MarketingAutomationModule } from '@modules/marketing-automation';
 import { NotificationModule } from '@modules/notification';
 import { OrderModule } from '@modules/order';
+import { OrgTransferModule } from '@modules/org-transfer';
 import { PortalModule } from '@modules/portal';
 import { ReportModule } from '@modules/report';
 import { ResellerModule } from '@modules/reseller';
@@ -76,6 +78,8 @@ const EVENT_MAX_LISTENERS = 50;
     ErrorMonitoringModule,
     I18nModule,
     RepositoryModule,
+    // Before AuthModule: its guard runs first, so a route of the other installation kind is a 404.
+    InstallationModule,
     AuthModule,
     AuditModule,
     HealthModule,
@@ -87,6 +91,7 @@ const EVENT_MAX_LISTENERS = 50;
     IdentityModule,
     AccessModule,
     LocalizationModule,
+    OrgTransferModule,
     ContactModule,
     ActivityModule,
     NotificationModule,

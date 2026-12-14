@@ -18,6 +18,8 @@
     "start:worker": "ts-node --files -r tsconfig-paths/register src/worker.ts",
     "start:worker:prod": "node dist/src/worker.js",
     "seed": "ts-node --files -r tsconfig-paths/register src/seed.ts",
+    "onprem:init": "ts-node --files -r tsconfig-paths/register src/onprem-init.ts",
+    "onprem:init:prod": "node dist/src/onprem-init.js",
     "lint": "eslint \"src/**/*.ts\" --fix",
     "lint:ci": "eslint \"src/**/*.ts\" --max-warnings=0",
     "typecheck": "tsc --noEmit",

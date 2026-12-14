@@ -38,6 +38,10 @@ export class TenantRepository implements TenantRepositoryPort {
     return { items, total, page: page.page, limit: page.limit };
   }
 
+  count(): Promise<number> {
+    return this.orm.count();
+  }
+
   save(tenant: Partial<Tenant>): Promise<Tenant> {
     return this.orm.save(this.orm.create(tenant));
   }

@@ -8,4 +8,6 @@ export enum ErrorCode {
   VALIDATION_FAILED = 'VALIDATION_FAILED',
   SERVICE_UNAVAILABLE = 'SERVICE_UNAVAILABLE',
   INTERNAL_ERROR = 'INTERNAL_ERROR',
+  /** A customer's own server has no valid license (23.13). */
+  LICENSE_REQUIRED = 'LICENSE_REQUIRED',
 }

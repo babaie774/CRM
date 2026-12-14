@@ -1,0 +1,45 @@
+/** English answer messages, part 4 (23.11); keyed by the Persian source. */
+export const EN_MESSAGES_PART_4: Record<string, string> = {
+  'لایسنس این نسخه معتبر نیست': "This installation's license is not valid",
+  'وضعیت لایسنس دریافت شد': 'License status loaded',
+  'لایسنس ثبت شد': 'License saved',
+  'ماژول فعال شد': 'Module activated',
+  'فایل خوانده نشد؛ همان فایلی را که از فروشنده گرفته‌اید بارگذاری کنید':
+    'The file could not be read; upload the same file you got from the vendor',
+  'امضای فایل معتبر نیست؛ این فایل را فروشنده صادر نکرده است':
+    'The file signature is not valid; this file was not issued by the vendor',
+  'این فایل از نوع خواسته‌شده نیست': 'This file is not of the requested kind',
+  'تاریخ اعتبار لایسنس گذشته است': 'The license has expired',
+  'این لایسنس برای سرور دیگری صادر شده است':
+    'This license was issued for another server',
+  'قفل USB لایسنس پیدا نشد یا با لایسنس نمی‌خواند':
+    "The license USB key was not found or doesn't match the license",
+  'لایسنس این نسخه معتبر نیست؛ مالک سازمان باید از صفحه لایسنس، لایسنس معتبر را بارگذاری کند':
+    "This installation's license is not valid; the organization owner must upload a valid license on the license page",
+  'هنوز لایسنسی ثبت نشده است': 'No license has been uploaded yet',
+  'این فایل فعال‌سازی برای لایسنس دیگری صادر شده است':
+    'This activation file was issued for another license',
+  'تاریخ اعتبار فایل فعال‌سازی گذشته است': 'The activation file has expired',
+  'فایل خروجی سازمان آماده شد': 'The organization export file is ready',
+  'فایل خروجی پیدا نشد یا مهلت دریافتش گذشته است':
+    'The export file was not found or its download time has passed',
+  'فایل بارگذاری شد؛ برای دیدن خلاصه، رمز فایل را وارد کنید':
+    "The file was uploaded; enter the file's pass phrase to see the summary",
+  'خلاصه فایل آماده شد': 'The file summary is ready',
+  'اطلاعات سازمان جایگزین شد؛ همه باید دوباره وارد شوند':
+    "The organization's data was replaced; everyone must sign in again",
+  'فایل خروجی سازمان را انتخاب کنید': 'Choose the organization export file',
+  'حجم فایل بیشتر از سقف مجاز است': 'The file is larger than the allowed limit',
+  'فایل بارگذاری‌شده پیدا نشد؛ دوباره بارگذاری کنید':
+    'The uploaded file was not found; upload it again',
+  'رمز ورود شما درست نیست': 'Your sign-in password is not correct',
+  'فایل باز نشد؛ رمز فایل اشتباه است یا فایل آسیب دیده است':
+    "The file didn't open; the pass phrase is wrong or the file is damaged",
+  'این فایل خروجی سازمان نیست': 'This file is not an organization export',
+  'این فایل با نسخه تازه‌تری ساخته شده است؛ اول نرم‌افزار را به‌روز کنید':
+    'This file was made with a newer version; update the software first',
+  'برای تأیید، نام کوتاه سازمان را درست بنویسید':
+    "To confirm, type the organization's short name correctly",
+  'تعداد کاربران فعال فایل از سقف کاربران این سازمان بیشتر است':
+    "The file has more active users than this organization's user limit",
+};

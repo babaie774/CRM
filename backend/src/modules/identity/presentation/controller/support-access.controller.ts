@@ -1,5 +1,5 @@
 import { RoleType } from '@modules/base/auth/domain/enum';
-import { Roles } from '@modules/base/auth/presentation/decorator';
+import { CloudOnly, Roles } from '@modules/base/auth/presentation/decorator';
 import { ENVIRONMENT_CONFIG_KEY } from '@modules/base/core/domain/constant';
 import { Environment } from '@modules/base/core/domain/interface';
 import {
@@ -54,6 +54,7 @@ type Grant = Promise<UnifiedGetResponse<SupportAccessResponseDto>>;
 /** Support login with the customer's permission (29.06). */
 @ApiTags('Support access')
 @Controller('support-access')
+@CloudOnly()
 export class SupportAccessController {
   private readonly isCookieSecure: boolean;
 

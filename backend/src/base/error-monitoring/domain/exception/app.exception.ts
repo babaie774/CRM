@@ -73,4 +73,13 @@ export class AppException extends Error {
       HTTP_STATUS_TOO_MANY_REQUESTS
     );
   }
+
+  /** Every route but sign-in and the license page, while the license is not valid. */
+  static licenseRequired(message: string): AppException {
+    return new AppException(
+      ErrorCode.LICENSE_REQUIRED,
+      message,
+      HTTP_STATUS_FORBIDDEN
+    );
+  }
 }

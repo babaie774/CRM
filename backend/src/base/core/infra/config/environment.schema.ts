@@ -31,5 +31,18 @@ export const environmentSchema = Joi.object({
   MESSENGER_API_BASE_OVERRIDE: Joi.string().uri().allow(''),
   PAYMENT_MERCHANT_ID: Joi.string().allow(''),
   PAYMENT_GATEWAY_URL: Joi.string().uri().allow(''),
+  DEPLOYMENT_MODE: Joi.string().valid('cloud', 'onprem').default('cloud'),
+  LICENSE_PUBLIC_KEY: Joi.string().allow('').when('DEPLOYMENT_MODE', {
+    is: 'onprem',
+    then: Joi.required(),
+  }),
+  LICENSE_MACHINE_ID_FILE: Joi.string().allow(''),
+  LICENSE_USB_KEY_FILE: Joi.string().allow(''),
+  ONPREM_ORG_NAME: Joi.string().allow(''),
+  ONPREM_ORG_SLUG: Joi.string().allow(''),
+  ONPREM_OWNER_NAME: Joi.string().allow(''),
+  ONPREM_OWNER_PHONE: Joi.string().allow(''),
+  ONPREM_OWNER_PASSWORD: Joi.string().allow(''),
+  ONPREM_LICENSE_FILE: Joi.string().allow(''),
   APP_PROCESS_ROLE: Joi.string().valid('web', 'worker').default('web'),
 });
