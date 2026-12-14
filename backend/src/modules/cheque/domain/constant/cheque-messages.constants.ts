@@ -1,0 +1,17 @@
+export const CHEQUE_MESSAGES = {
+  LIST_LOADED: 'فهرست چک‌ها دریافت شد',
+  LOADED: 'چک دریافت شد',
+  SUMMARY_LOADED: 'خلاصه چک‌ها دریافت شد',
+  SAVED: 'چک ذخیره شد',
+  STATUS_CHANGED: 'وضعیت چک تغییر کرد',
+  DELETED: 'چک حذف شد',
+  NOT_FOUND: 'چک پیدا نشد',
+  CONTACT_NOT_FOUND: 'مخاطب پیدا نشد',
+  SAYAD_TAKEN: 'چکی با این شماره صیادی ثبت شده است',
+  SAYAD_INVALID: 'شماره صیادی باید ۱۶ رقم باشد',
+  DUE_BEFORE_ISSUE: 'تاریخ سررسید نمی‌تواند پیش از تاریخ صدور باشد',
+  BAD_TRANSITION: 'این تغییر وضعیت برای این چک ممکن نیست',
+  SPENT_TO_REQUIRED: 'برای چک خرج‌شده، گیرنده را بنویسید',
+  LOCKED: 'چک وصول‌شده یا باطل‌شده را نمی‌شود ویرایش کرد',
+  REMINDER_TITLE: 'سررسید چک نزدیک است',
+} as const;

@@ -43,4 +43,22 @@ export const EN_MESSAGES_PART_4: Record<string, string> = {
     "To confirm, type the organization's short name correctly",
   'تعداد کاربران فعال فایل از سقف کاربران این سازمان بیشتر است':
     "The file has more active users than this organization's user limit",
+  'فهرست چک‌ها دریافت شد': 'Cheques loaded',
+  'چک دریافت شد': 'Cheque loaded',
+  'خلاصه چک‌ها دریافت شد': 'Cheque summary loaded',
+  'چک ذخیره شد': 'Cheque saved',
+  'وضعیت چک تغییر کرد': 'Cheque status changed',
+  'چک حذف شد': 'Cheque deleted',
+  'چک پیدا نشد': 'Cheque not found',
+  'چکی با این شماره صیادی ثبت شده است':
+    'A cheque with this Sayad number already exists',
+  'شماره صیادی باید ۱۶ رقم باشد': 'The Sayad number must have 16 digits',
+  'تاریخ سررسید نمی‌تواند پیش از تاریخ صدور باشد':
+    'The due date cannot be before the issue date',
+  'این تغییر وضعیت برای این چک ممکن نیست':
+    'This status change is not possible for this cheque',
+  'برای چک خرج‌شده، گیرنده را بنویسید': 'Write who received the spent cheque',
+  'چک وصول‌شده یا باطل‌شده را نمی‌شود ویرایش کرد':
+    'A cleared, returned or cancelled cheque cannot be edited',
+  'سررسید چک نزدیک است': 'A cheque is due soon',
 };

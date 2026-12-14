@@ -38,6 +38,10 @@ const ALLOWED = new Map([
     WORKER,
   ],
   [
+    'src/modules/cheque/infra/repository/cheque-job.repository.ts:builder',
+    WORKER,
+  ],
+  [
     'src/modules/communication/infra/repository/message-queue.repository.ts:message_log',
     WORKER,
   ],

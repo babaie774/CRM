@@ -699,6 +699,33 @@
         ],
         "type": "object"
       },
+      "ChangeChequeStatusRequestDto": {
+        "properties": {
+          "note": {
+            "type": "string"
+          },
+          "spentTo": {
+            "description": "Required when the status is spent.",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "deposited",
+              "cleared",
+              "bounced",
+              "spent",
+              "returned",
+              "cancelled"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "type": "object"
+      },
       "ChangeLeadStatusRequestDto": {
         "properties": {
           "lostReasonId": {
@@ -4116,6 +4143,64 @@
           "name",
           "steps",
           "isActive"
+        ],
+        "type": "object"
+      },
+      "SaveChequeRequestDto": {
+        "properties": {
+          "amount": {
+            "description": "Rials.",
+            "type": "number"
+          },
+          "bankName": {
+            "type": "string"
+          },
+          "branchName": {
+            "type": "string"
+          },
+          "contactId": {
+            "type": "string"
+          },
+          "direction": {
+            "enum": [
+              "received",
+              "paid"
+            ],
+            "type": "string"
+          },
+          "dueDate": {
+            "example": "2027-01-15",
+            "type": "string"
+          },
+          "invoiceId": {
+            "type": "string"
+          },
+          "issueDate": {
+            "example": "2026-12-01",
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "partyName": {
+            "description": "Who wrote it (received) or whom it is to (paid).",
+            "type": "string"
+          },
+          "sayadNumber": {
+            "description": "16 digits; Persian digits and spaces are accepted.",
+            "type": "string"
+          },
+          "serialNumber": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "direction",
+          "sayadNumber",
+          "bankName",
+          "partyName",
+          "amount",
+          "dueDate"
         ],
         "type": "object"
       },
@@ -10526,6 +10611,295 @@
         "summary": "Delete a campaign cost",
         "tags": [
           "Campaigns"
+        ]
+      }
+    },
+    "/api/cheques": {
+      "get": {
+        "description": "OWNER and MANAGER (18.19). Received and paid cheques, earliest due date first. Filter by direction, status, contact, due range, or search a Sayad or serial number prefix, the party or the bank.",
+        "operationId": "ChequeController_list",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 50,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "direction",
+            "required": false,
+            "schema": {
+              "enum": [
+                "received",
+                "paid"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "enum": [
+                "pending",
+                "deposited",
+                "cleared",
+                "bounced",
+                "spent",
+                "returned",
+                "cancelled"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "contactId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "dueFrom",
+            "required": false,
+            "schema": {
+              "example": "2027-01-01",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "dueTo",
+            "required": false,
+            "schema": {
+              "example": "2027-01-31",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of cheques."
+          }
+        },
+        "summary": "Cheques",
+        "tags": [
+          "Cheques"
+        ]
+      },
+      "post": {
+        "description": "OWNER and MANAGER (18.19). The Sayad number has 16 digits and is unique in the business. A new cheque starts as pending; a cleared, returned or cancelled one is not edited. A changed due date sends a new reminder.",
+        "operationId": "ChequeController_create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveChequeRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Saved."
+          },
+          "201": {
+            "description": "Created."
+          },
+          "400": {
+            "description": "Bad Sayad number, dates, or a closed cheque."
+          },
+          "404": {
+            "description": "No such cheque, contact or invoice."
+          },
+          "409": {
+            "description": "Another cheque has this Sayad number."
+          }
+        },
+        "summary": "Save a cheque",
+        "tags": [
+          "Cheques"
+        ]
+      }
+    },
+    "/api/cheques/summary": {
+      "get": {
+        "description": "OWNER and MANAGER (18.19). Per direction: open (pending or deposited), overdue, due within dueSoonDays, and bounced — count and rials.",
+        "operationId": "ChequeController_summary",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The summary."
+          }
+        },
+        "summary": "Cheque summary",
+        "tags": [
+          "Cheques"
+        ]
+      }
+    },
+    "/api/cheques/{id}": {
+      "delete": {
+        "description": "OWNER and MANAGER (18.19). Goes to the trash.",
+        "operationId": "ChequeController_remove",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deleted."
+          },
+          "404": {
+            "description": "No such cheque."
+          }
+        },
+        "summary": "Delete a cheque",
+        "tags": [
+          "Cheques"
+        ]
+      },
+      "get": {
+        "description": "OWNER and MANAGER (18.19). With its status history.",
+        "operationId": "ChequeController_detail",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The cheque."
+          },
+          "404": {
+            "description": "No such cheque."
+          }
+        },
+        "summary": "Cheque",
+        "tags": [
+          "Cheques"
+        ]
+      },
+      "put": {
+        "description": "OWNER and MANAGER (18.19). The Sayad number has 16 digits and is unique in the business. A new cheque starts as pending; a cleared, returned or cancelled one is not edited. A changed due date sends a new reminder.",
+        "operationId": "ChequeController_update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveChequeRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Saved."
+          },
+          "201": {
+            "description": "Created."
+          },
+          "400": {
+            "description": "Bad Sayad number, dates, or a closed cheque."
+          },
+          "404": {
+            "description": "No such cheque, contact or invoice."
+          },
+          "409": {
+            "description": "Another cheque has this Sayad number."
+          }
+        },
+        "summary": "Save a cheque",
+        "tags": [
+          "Cheques"
+        ]
+      }
+    },
+    "/api/cheques/{id}/status": {
+      "post": {
+        "description": "OWNER and MANAGER (18.19). Received: pending → deposited, cleared, spent (with spentTo), returned or bounced; deposited → cleared or bounced. Paid: pending → cleared, bounced or cancelled. The response lists the moves allowed next.",
+        "operationId": "ChequeController_changeStatus",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeChequeStatusRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Changed."
+          },
+          "400": {
+            "description": "Not allowed from here."
+          }
+        },
+        "summary": "Change a cheque status",
+        "tags": [
+          "Cheques"
         ]
       }
     },

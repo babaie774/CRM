@@ -20,6 +20,7 @@ import { CallBankModule } from '@modules/call-bank';
 import { CallCenterModule } from '@modules/call-center';
 import { CampaignModule } from '@modules/campaign';
 import { CatalogModule } from '@modules/catalog';
+import { ChequeModule } from '@modules/cheque';
 import { ClinicModule } from '@modules/clinic';
 import { CommunicationModule } from '@modules/communication';
 import { ContactModule } from '@modules/contact';
@@ -120,6 +121,7 @@ const EVENT_MAX_LISTENERS = 50;
     EducationModule,
     ClinicModule,
     CampaignModule,
+    ChequeModule,
     LeadCaptureModule,
     LeadRoutingModule,
     SalesInsightModule,
