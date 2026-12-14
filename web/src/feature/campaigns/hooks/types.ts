@@ -1,4 +1,10 @@
 export type {
+  AddTouchInput,
+  AttributionModel,
+  AttributionReport,
+  AttributionRow,
+  CampaignTouch,
+  TouchKind,
   Campaign,
   CampaignChannel,
   CampaignCost,

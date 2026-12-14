@@ -103,6 +103,12 @@ export const NAVIGATION: NavigationItem[] = [
     access: 'managers',
   },
   {
+    href: '/reports/attribution',
+    label: 'اثر کانال‌های جذب',
+    packageKey: 'marketing',
+    access: 'managers',
+  },
+  {
     href: '/settings/fields',
     label: 'فیلدهای سفارشی',
     packageKey: 'core',

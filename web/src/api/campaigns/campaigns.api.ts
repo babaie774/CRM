@@ -430,3 +430,77 @@ export const useBookLeadFormSlotMutation = (token: string) =>
         { startsAt: input.startsAt }
       ),
   });
+
+/* Multi-touch attribution (25.08) */
+
+export type TouchKind = 'campaign' | 'referral' | 'source';
+export type AttributionModel = 'first' | 'last' | 'linear' | 'position';
+
+export interface CampaignTouch {
+  id: string;
+  kind: TouchKind;
+  campaignId: string | null;
+  campaignName: string | null;
+  referrerContactId: string | null;
+  referrerName: string | null;
+  source: string | null;
+  leadId: string | null;
+  touchedAt: string;
+  note: string | null;
+}
+
+export interface AddTouchInput {
+  kind: TouchKind;
+  campaignId?: string;
+  referrerContactId?: string;
+  source?: string;
+  touchedAt?: string;
+  note?: string;
+}
+
+export interface AttributionRow {
+  kind: TouchKind;
+  key: string;
+  label: string;
+  customers: number;
+  touches: number;
+  revenue: number;
+}
+
+export interface AttributionReport {
+  model: AttributionModel;
+  totalRevenue: number;
+  unattributed: number;
+  rows: AttributionRow[];
+}
+
+export const useContactTouchesQuery = (contactId: string, isEnabled: boolean) =>
+  useTenantQuery([MARKETING_AREA, 'touches', contactId, isEnabled], () =>
+    isEnabled
+      ? apiGet<CampaignTouch[]>(`/attribution/contacts/${contactId}/touches`)
+      : Promise.resolve([] as CampaignTouch[])
+  );
+
+export const useAttributionReportQuery = (filter: {
+  from: string;
+  to: string;
+  model: AttributionModel;
+}) =>
+  useTenantQuery([MARKETING_AREA, 'attribution', filter], () =>
+    apiGet<AttributionReport>('/attribution/report', filter)
+  );
+
+export const useAddTouchMutation = () =>
+  useMarketingMutation((input: AddTouchInput & { contactId: string }) => {
+    const { contactId, ...body } = input;
+    return apiSend<CampaignTouch[]>(
+      'POST',
+      `/attribution/contacts/${contactId}/touches`,
+      body
+    );
+  });
+
+export const useDeleteTouchMutation = () =>
+  useMarketingMutation((id: string) =>
+    apiSend<null>('DELETE', `/attribution/touches/${id}`)
+  );
