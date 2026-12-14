@@ -10,6 +10,7 @@ import { ACTIVITY_REPOSITORY_TOKEN } from './domain/interface';
 import { ActivityTrashProvider } from './infra/provider';
 import { ActivityRepository } from './infra/repository';
 import { ActivityController } from './presentation/controller';
+import { ACTIVITY_LOG_PORT } from './use-case/port';
 import {
   ActivityContactMergeListener,
   ActivityService,
@@ -29,6 +30,8 @@ import {
     ActivityContactMergeListener,
     ActivityRepository,
     { provide: ACTIVITY_REPOSITORY_TOKEN, useExisting: ActivityRepository },
+    { provide: ACTIVITY_LOG_PORT, useExisting: ActivityService },
   ],
+  exports: [ACTIVITY_LOG_PORT],
 })
 export class ActivityModule {}

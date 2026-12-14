@@ -41,6 +41,12 @@ export interface StorageEnvironment {
   uploadDir: string;
 }
 
+/** Phone system link (06.03). */
+export interface TelephonyEnvironment {
+  /** Let click to call reach a LAN address, where an on-site PBX usually is. */
+  allowPrivateDialer: boolean;
+}
+
 export interface Environment {
   app: AppEnvironment;
   database: DatabaseEnvironment;
@@ -48,4 +54,5 @@ export interface Environment {
   platformAdmin: PlatformAdminEnvironment;
   sms: SmsEnvironment;
   storage: StorageEnvironment;
+  telephony: TelephonyEnvironment;
 }

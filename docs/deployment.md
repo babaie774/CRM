@@ -79,6 +79,15 @@ Gitea holds the repository, pull requests and a container registry, and its runn
 
 Git over SSH listens on `GIT_SSH_PORT` (default 2222), so the server's own SSH stays on 22.
 
+## Phone system (call center)
+
+The CRM does not talk to the PBX directly. A small bridge next to the phone system (for Issabel, a script on its AMI) does two things:
+
+1. **Events in.** For every call it posts JSON to `https://<panel>/api/public/telephony/<token>/events`; the token is on the call center settings page and can be rotated there. Send `ringing` (with `direction`, `from`, `to`, `extension`), `answered`, `hangup` and, if recordings are kept, `recording` with `recordingUrl`. Use the PBX's own call id as `callId` for all events of one call.
+2. **Click to call out.** Set the bridge URL and token on the settings page. The API posts `{ callId, extension, number }` with `Authorization: Bearer <token>`; the bridge rings the extension, then the number, and sends `crmCallId = callId` on the first event of that call.
+
+If the bridge is on the LAN (a private address), set `TELEPHONY_ALLOW_PRIVATE_DIALER=true` in `docker/.env.api`; otherwise private addresses are refused.
+
 ## Day-to-day
 
 - Deploy by hand: `cd /opt/crm && scripts/deploy/deploy.sh api <tag>` (or `web`, `all`).

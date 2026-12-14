@@ -28,7 +28,11 @@ import {
   ContactRepositoryPort,
 } from '../../domain/interface';
 import { ContactDuplicateQueryRequestDto, ContactResponseDto } from '../dto';
-import { ContactMessagingInfo, ContactReferencePort } from '../port';
+import {
+  ContactMessagingInfo,
+  ContactPhoneMatch,
+  ContactReferencePort,
+} from '../port';
 
 const LIST_SEPARATOR = ' | ';
 
@@ -130,6 +134,13 @@ export class ContactQueryService implements ContactReferencePort {
       phone: contact.phones[0] ?? null,
       isDoNotContact: contact.isDoNotContact,
     };
+  }
+
+  async findByPhone(phone: string): Promise<ContactPhoneMatch | null> {
+    const contact = await this.contacts.findByPhoneTenantWide(phone);
+    return contact
+      ? { id: contact.id, name: contact.name, ownerUserId: contact.ownerUserId }
+      : null;
   }
 
   private async toResponses(

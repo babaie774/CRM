@@ -32,11 +32,12 @@ import {
   ActivityResponseDto,
   SaveActivityRequestDto,
 } from '../dto';
+import { ActivityLogPort, SystemActivityInput } from '../port';
 
 const MENTION_PREVIEW_LENGTH = 140;
 
 @Injectable()
-export class ActivityService {
+export class ActivityService implements ActivityLogPort {
   constructor(
     @Inject(ACTIVITY_REPOSITORY_TOKEN)
     private readonly activities: ActivityRepositoryPort,
@@ -77,6 +78,15 @@ export class ActivityService {
     await this.touchContact(activity);
     await this.notifyMentioned(activity, mentionedUserIds);
     return this.toResponse(activity);
+  }
+
+  async log(input: SystemActivityInput): Promise<string> {
+    const activity = await this.activities.create({
+      ...input,
+      mentionedUserIds: [],
+    });
+    await this.touchContact(activity);
+    return activity.id;
   }
 
   async update(

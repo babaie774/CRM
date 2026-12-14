@@ -37,6 +37,8 @@ export enum LeadChannel {
   MANUAL = 'manual',
   FORM = 'form',
   API = 'api',
+  /** An unknown caller turned into a lead by the operator (02.05). */
+  CALL = 'call',
 }
 
 export enum LeadHistoryKind {

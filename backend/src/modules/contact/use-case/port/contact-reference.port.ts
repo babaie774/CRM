@@ -6,6 +6,13 @@ export interface ContactMessagingInfo {
   isDoNotContact: boolean;
 }
 
+/** A contact found by phone across the tenant (incoming calls, 06.04). */
+export interface ContactPhoneMatch {
+  id: string;
+  name: string;
+  ownerUserId: string | null;
+}
+
 /** What other modules may ask about contacts (tasks, deals, invoices, activities). */
 export interface ContactReferencePort {
   /** Names by id; ids of other tenants are simply missing. */
@@ -14,6 +21,8 @@ export interface ContactReferencePort {
   touchActivity(id: string, at: Date): Promise<void>;
   /** Name and first phone, for sending a message; null when not visible. */
   findMessagingInfo(id: string): Promise<ContactMessagingInfo | null>;
+  /** The oldest contact with this normalised phone, whoever owns it. */
+  findByPhone(phone: string): Promise<ContactPhoneMatch | null>;
 }
 
 export const CONTACT_REFERENCE_PORT = Symbol('CONTACT_REFERENCE_PORT');

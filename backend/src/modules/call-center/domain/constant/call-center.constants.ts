@@ -1,0 +1,26 @@
+export const CALL_RELATED_TYPE = 'call';
+export const WEBHOOK_TOKEN_BYTES = 32;
+export const WEBHOOK_TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;
+export const PHONE_MAX_LENGTH = 20;
+export const EXTENSION_MAX_LENGTH = 20;
+export const EXTERNAL_ID_MAX_LENGTH = 120;
+export const URL_MAX_LENGTH = 500;
+export const TOKEN_MAX_LENGTH = 200;
+export const NOTE_MAX_LENGTH = 2000;
+export const NOTICE_MAX_LENGTH = 300;
+export const MAX_EXTENSIONS = 200;
+export const DEFAULT_MISSED_FOLLOW_UP_HOURS = 2;
+export const MAX_FOLLOW_UP_HOURS = 24 * 7;
+export const DEFAULT_COLLISION_MINUTES = 10;
+export const MAX_COLLISION_MINUTES = 120;
+export const MAX_RETENTION_DAYS = 3650;
+/** A ringing call older than this is no longer shown as live (06.04). */
+export const LIVE_CALL_WINDOW_MS = 2 * 60_000;
+export const DIALER_TIMEOUT_MS = 8_000;
+export const DIALER_ERROR_MAX_LENGTH = 300;
+export const MS_IN_SECOND = 1000;
+export const MS_IN_MINUTE = 60_000;
+export const MS_IN_HOUR = 3_600_000;
+export const MS_IN_DAY = 86_400_000;
+export const SECONDS_IN_MINUTE = 60;
+export const PURGE_BATCH = 500;

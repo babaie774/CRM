@@ -70,6 +70,9 @@ export const readEnvironment = (): Environment => ({
   storage: {
     uploadDir: process.env.UPLOAD_DIR || DEFAULT_UPLOAD_DIR,
   },
+  telephony: {
+    allowPrivateDialer: process.env.TELEPHONY_ALLOW_PRIVATE_DIALER === 'true',
+  },
 });
 
 export const environmentConfig = registerAs(
