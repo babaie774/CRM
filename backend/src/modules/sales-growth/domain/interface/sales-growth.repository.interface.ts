@@ -1,4 +1,8 @@
-import { Page, PageRequest } from '@modules/base/repository/domain/interface';
+import {
+  Page,
+  PageRequest,
+  TenantStorePort,
+} from '@modules/base/repository/domain/interface';
 
 import {
   CommissionEntry,
@@ -9,7 +13,12 @@ import {
 } from '../entity';
 import { CommissionStatus, DiscountStatus } from '../enum';
 
-import { DealFacts, LoyaltyBalance, PaymentFacts } from './sales-growth.types';
+import {
+  DealFacts,
+  LoyaltyBalance,
+  PaidInvoiceFacts,
+  PaymentFacts,
+} from './sales-growth.types';
 
 export interface SalesGrowthSettingsRepositoryPort {
   find(): Promise<SalesGrowthSettings | null>;
@@ -63,7 +72,12 @@ export interface LoyaltyRepositoryPort {
 export interface GrowthQueryRepositoryPort {
   findDeal(dealId: string): Promise<DealFacts | null>;
   findPayment(paymentId: string): Promise<PaymentFacts | null>;
+  /** Invoices this payment left fully paid (25.07). */
+  findPaidInvoicesOf(paymentId: string): Promise<PaidInvoiceFacts[]>;
 }
+
+export type UpsellStorePort = TenantStorePort;
+export const UPSELL_STORE_PORT = Symbol('UPSELL_STORE_PORT');
 
 export const SALES_GROWTH_SETTINGS_REPOSITORY_TOKEN = Symbol(
   'SALES_GROWTH_SETTINGS_REPOSITORY_TOKEN'

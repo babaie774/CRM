@@ -1,5 +1,8 @@
+import { TenantStoreRepository } from '@modules/base/repository/infra/repository';
+import { CatalogModule } from '@modules/catalog';
 import { ContactModule } from '@modules/contact';
 import { IdentityModule } from '@modules/identity';
+import { NotificationModule } from '@modules/notification';
 import { TenantModule } from '@modules/tenant';
 
 import { Module } from '@nestjs/common';
@@ -11,6 +14,8 @@ import {
   DiscountRedemption,
   LoyaltyEntry,
   SalesGrowthSettings,
+  UpsellOffer,
+  UpsellRule,
 } from './domain/entity';
 import {
   COMMISSION_REPOSITORY_TOKEN,
@@ -18,6 +23,7 @@ import {
   GROWTH_QUERY_REPOSITORY_TOKEN,
   LOYALTY_REPOSITORY_TOKEN,
   SALES_GROWTH_SETTINGS_REPOSITORY_TOKEN,
+  UPSELL_STORE_PORT,
 } from './domain/interface';
 import {
   CommissionRepository,
@@ -31,6 +37,7 @@ import {
   DiscountCodeController,
   GrowthSettingsController,
   LoyaltyController,
+  UpsellController,
 } from './presentation/controller';
 import {
   CommissionService,
@@ -38,11 +45,13 @@ import {
   GrowthSettingsService,
   LoyaltyService,
   SalesGrowthListener,
+  UpsellService,
 } from './use-case/service';
 
 /**
  * Marketing add-on: discount codes with manager approval (25.09, 10.06),
- * commission shares (25.06) and the loyalty club (25.23).
+ * commission shares (25.06), the loyalty club (25.23) and upsell offers
+ * after a purchase (25.07).
  */
 @Module({
   imports: [
@@ -52,9 +61,13 @@ import {
       DiscountRedemption,
       CommissionEntry,
       LoyaltyEntry,
+      UpsellRule,
+      UpsellOffer,
     ]),
+    CatalogModule,
     ContactModule,
     IdentityModule,
+    NotificationModule,
     TenantModule,
   ],
   controllers: [
@@ -62,6 +75,7 @@ import {
     DiscountCodeController,
     CommissionController,
     LoyaltyController,
+    UpsellController,
   ],
   providers: [
     GrowthSettingsService,
@@ -69,6 +83,9 @@ import {
     CommissionService,
     LoyaltyService,
     SalesGrowthListener,
+    UpsellService,
+    TenantStoreRepository,
+    { provide: UPSELL_STORE_PORT, useExisting: TenantStoreRepository },
     SalesGrowthSettingsRepository,
     DiscountCodeRepository,
     CommissionRepository,

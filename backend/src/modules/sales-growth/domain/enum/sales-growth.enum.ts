@@ -29,3 +29,10 @@ export enum LoyaltyReason {
   REFUND = 'refund',
   MANUAL = 'manual',
 }
+
+/** Where an upsell offer stands (25.07). */
+export enum UpsellOfferStatus {
+  OPEN = 'open',
+  ACCEPTED = 'accepted',
+  DECLINED = 'declined',
+}

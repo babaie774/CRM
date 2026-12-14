@@ -7,6 +7,7 @@ import { DataSource } from 'typeorm';
 import {
   DealFacts,
   GrowthQueryRepositoryPort,
+  PaidInvoiceFacts,
   PaymentFacts,
 } from '../../domain/interface';
 
@@ -49,5 +50,31 @@ export class GrowthQueryRepository implements GrowthQueryRepositoryPort {
       amount: Number(row.amount),
       direction: String(row.direction),
     };
+  }
+
+  async findPaidInvoicesOf(paymentId: string): Promise<PaidInvoiceFacts[]> {
+    const rows: {
+      id: string;
+      contact_id: string;
+      owner_user_id: string;
+      product_ids: string[] | null;
+    }[] = await this.data.query(
+      `SELECT i.id, i.contact_id, i.owner_user_id,
+                ARRAY_REMOVE(ARRAY_AGG(DISTINCT it.product_id), NULL) AS product_ids
+         FROM payment_allocation a
+         JOIN invoice i ON i.id = a.invoice_id AND i.tenant_id = a.tenant_id
+         LEFT JOIN invoice_item it ON it.invoice_id = i.id AND it.deleted_at IS NULL
+         WHERE a.tenant_id = $1 AND a.payment_id = $2 AND a.deleted_at IS NULL
+           AND i.status = 'paid'
+           AND i.deleted_at IS NULL
+         GROUP BY i.id`,
+      [this.context.getTenantId(), paymentId]
+    );
+    return rows.map(row => ({
+      invoiceId: row.id,
+      contactId: row.contact_id,
+      ownerUserId: row.owner_user_id,
+      productIds: row.product_ids ?? [],
+    }));
   }
 }

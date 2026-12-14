@@ -24,3 +24,11 @@ export interface LoyaltyBalance {
   contactId: string;
   points: number;
 }
+
+/** An invoice a payment fully paid, with its products (25.07). */
+export interface PaidInvoiceFacts {
+  invoiceId: string;
+  contactId: string;
+  ownerUserId: string;
+  productIds: string[];
+}

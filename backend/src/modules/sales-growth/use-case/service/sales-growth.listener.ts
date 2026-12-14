@@ -21,10 +21,12 @@ import {
 
 import { CommissionService } from './commission.service';
 import { LoyaltyService } from './loyalty.service';
+import { UpsellService } from './upsell.service';
 
 /**
  * A deal changed status: the owner's commission (25.06). A payment was
- * saved or removed: loyalty points (25.23). Failures are logged and never
+ * saved or removed: loyalty points (25.23), and upsell offers for the
+ * invoices it paid (25.07). Failures are logged and never
  * block the change that caused them.
  */
 @Injectable()
@@ -34,6 +36,7 @@ export class SalesGrowthListener {
   constructor(
     private readonly commissions: CommissionService,
     private readonly loyalty: LoyaltyService,
+    private readonly upsell: UpsellService,
     @Inject(TENANT_LOOKUP_PORT) private readonly tenants: TenantLookupPort,
     private readonly context: RequestContextService
   ) {}
@@ -65,7 +68,11 @@ export class SalesGrowthListener {
     }
     if (change.entityType !== PAYMENT_ENTITY) return null;
     if (change.action === AuditAction.CREATE) {
-      return () => this.loyalty.onPaymentSaved(id);
+      return async () => {
+        const hasEarned = await this.loyalty.onPaymentSaved(id);
+        const hasOffered = await this.upsell.onPaymentSaved(id);
+        return hasEarned || hasOffered;
+      };
     }
     if (change.action === AuditAction.DELETE) {
       return () => this.loyalty.onPaymentRemoved(id);
