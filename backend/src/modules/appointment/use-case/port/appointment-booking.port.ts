@@ -9,6 +9,12 @@ export interface BookingSlot {
   contactId: string | null;
 }
 
+export interface BusyTime {
+  providerUserId: string;
+  startsAt: Date;
+  endsAt: Date;
+}
+
 export interface BookSlotInput {
   title: string;
   startsAt: Date;
@@ -31,6 +37,8 @@ export interface AppointmentBookingPort {
   reschedule(id: string, startsAt: Date, endsAt: Date): Promise<BookingSlot>;
   setStatus(id: string, status: BookingStatusChange): Promise<BookingSlot>;
   find(id: string): Promise<BookingSlot>;
+  /** Taken time of these providers in [from, to), to offer free slots (25.05). */
+  busy(providerUserIds: string[], from: Date, to: Date): Promise<BusyTime[]>;
 }
 
 export const APPOINTMENT_BOOKING_PORT = Symbol('APPOINTMENT_BOOKING_PORT');

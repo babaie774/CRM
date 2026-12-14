@@ -1,5 +1,6 @@
 import {
   badRequestResponse,
+  conflictResponse,
   createdResponse,
   describeEndpoint,
   notFoundResponse,
@@ -59,5 +60,48 @@ export const submitPublicFormEndpoint = () =>
         status: 429,
         description: 'Too many posts from this address.',
       },
+    ]
+  );
+
+export const startPublicFormEndpoint = () =>
+  describeEndpoint(
+    'Start a multi-step web form',
+    `${PUBLIC} Step one (25.04): name and phone become a lead at once, with the same anti-abuse rules as a one-step form. Returns a draft token for the next steps.`,
+    [
+      createdResponse('The draft token.'),
+      badRequestResponse('Missing field or invalid phone.'),
+      notFoundResponse(),
+      { status: 429, description: 'Too many posts from this address.' },
+    ]
+  );
+
+export const stepPublicFormEndpoint = () =>
+  describeEndpoint(
+    'Send a later step of a web form',
+    `${PUBLIC} Need and city go onto the lead (25.04). Without a booking step this ends the form and returns the thank-you text.`,
+    [
+      okResponse('Saved.'),
+      notFoundResponse('No such form, or the draft is unknown or finished.'),
+    ]
+  );
+
+export const slotsPublicFormEndpoint = () =>
+  describeEndpoint(
+    'Free sales meeting times',
+    `${PUBLIC} Slots in the form's working hours over the next days in which at least one of its staff has nothing booked (25.05).`,
+    [
+      okResponse('The free slots.'),
+      notFoundResponse('No such form, or it has no booking step.'),
+    ]
+  );
+
+export const bookPublicFormEndpoint = () =>
+  describeEndpoint(
+    'Book a sales meeting',
+    `${PUBLIC} Books the slot with the first free staff member on the calendar, tied to the lead's contact, and ends the form (25.05).`,
+    [
+      createdResponse('Booked.'),
+      notFoundResponse('No such form or draft, or no booking step.'),
+      conflictResponse('The slot is no longer free.'),
     ]
   );

@@ -29,7 +29,7 @@ import {
   LeadFormRepositoryPort,
   LeadFormSubmissionRepositoryPort,
 } from '../../domain/interface';
-import { hashAddress, looksAutomated } from '../../domain/util';
+import { fieldValue, hashAddress, looksAutomated } from '../../domain/util';
 import { PublicLeadFormResponseDto, SubmitLeadFormRequestDto } from '../dto';
 
 /** Visitor side of web forms, without a login (02.03, 02.09, 02.12). */
@@ -46,7 +46,7 @@ export class LeadFormSubmitService {
   ) {}
 
   async findPublic(token: string): Promise<PublicLeadFormResponseDto> {
-    return PublicLeadFormResponseDto.fromEntity(await this.findOpen(token));
+    return PublicLeadFormResponseDto.fromEntity(await this.open(token));
   }
 
   async submit(
@@ -54,32 +54,50 @@ export class LeadFormSubmitService {
     input: SubmitLeadFormRequestDto,
     address: string
   ): Promise<string> {
-    const form = await this.findOpen(token);
+    const form = await this.open(token);
     return this.context.runAsTenantSystem(form.tenantId, async () => {
-      const ipHash = hashAddress(form.id, address);
-      const since = new Date(Date.now() - LEAD_FORM_IP_WINDOW_MS);
-      if (
-        (await this.submissions.countSince(form.id, ipHash, since)) >=
-        LEAD_FORM_IP_LIMIT
-      ) {
-        throw AppException.tooManyRequests(LEAD_FORM_MESSAGES.RATE_LIMITED);
-      }
-      const thanks = form.successMessage ?? LEAD_FORM_MESSAGES.DEFAULT_SUCCESS;
-      if (looksAutomated(input.website, input.renderedAt, Date.now())) {
-        await this.record(form, ipHash, FormSubmissionStatus.SPAM, null);
-        return thanks;
-      }
-      const leadId = await this.leads.register(
-        this.toLead(form, input),
-        LeadChannel.FORM
-      );
-      await this.record(form, ipHash, FormSubmissionStatus.ACCEPTED, leadId);
-      return thanks;
+      await this.accept(form, input, address);
+      return this.thanks(form);
     });
   }
 
+  thanks(form: LeadForm): string {
+    return form.successMessage ?? LEAD_FORM_MESSAGES.DEFAULT_SUCCESS;
+  }
+
+  /**
+   * The address limit and bot checks, then the lead. Returns null for a post
+   * that looks automated: it is counted, and the visitor sees the usual thanks.
+   * Runs inside the form's tenant.
+   */
+  async accept(
+    form: LeadForm,
+    input: SubmitLeadFormRequestDto,
+    address: string,
+    isFirstStep = false
+  ): Promise<string | null> {
+    const ipHash = hashAddress(form.id, address);
+    const since = new Date(Date.now() - LEAD_FORM_IP_WINDOW_MS);
+    if (
+      (await this.submissions.countSince(form.id, ipHash, since)) >=
+      LEAD_FORM_IP_LIMIT
+    ) {
+      throw AppException.tooManyRequests(LEAD_FORM_MESSAGES.RATE_LIMITED);
+    }
+    if (looksAutomated(input.website, input.renderedAt, Date.now())) {
+      await this.record(form, ipHash, FormSubmissionStatus.SPAM, null);
+      return null;
+    }
+    const leadId = await this.leads.register(
+      this.toLead(form, input, isFirstStep),
+      LeadChannel.FORM
+    );
+    await this.record(form, ipHash, FormSubmissionStatus.ACCEPTED, leadId);
+    return leadId;
+  }
+
   /** Unknown, inactive, or the tenant lost the add-on: all look the same. */
-  private async findOpen(token: string): Promise<LeadForm> {
+  async open(token: string): Promise<LeadForm> {
     const form = LEAD_FORM_TOKEN_PATTERN.test(token)
       ? await this.forms.findActiveByToken(token)
       : null;
@@ -96,17 +114,23 @@ export class LeadFormSubmitService {
     return form;
   }
 
-  private toLead(form: LeadForm, input: SubmitLeadFormRequestDto) {
+  /** Need and city wait for the next step of a multi-step form (25.04). */
+  private toLead(
+    form: LeadForm,
+    input: SubmitLeadFormRequestDto,
+    isFirstStep: boolean
+  ) {
     const phone = normalizePhone(input.phone);
     if (!LEAD_VALID_PHONE.test(phone)) {
       throw AppException.badRequest(LEAD_FORM_MESSAGES.PHONE_INVALID);
     }
-    const value = (mode: FormFieldMode, given: string | undefined) => {
-      const text = mode === FormFieldMode.HIDDEN ? '' : (given?.trim() ?? '');
-      if (mode === FormFieldMode.REQUIRED && !text) {
-        throw AppException.badRequest(LEAD_FORM_MESSAGES.FIELD_REQUIRED);
-      }
-      return text || undefined;
+    const value = (
+      mode: FormFieldMode,
+      given: string | undefined,
+      isLater = false
+    ) => {
+      if (isLater && isFirstStep) return undefined;
+      return fieldValue(mode, given);
     };
     if (!input.name.trim()) {
       throw AppException.badRequest(LEAD_FORM_MESSAGES.FIELD_REQUIRED);
@@ -115,8 +139,8 @@ export class LeadFormSubmitService {
       name: input.name.trim(),
       phone,
       email: value(form.fields.email, input.email),
-      city: value(form.fields.city, input.city),
-      need: value(form.fields.need, input.need),
+      city: value(form.fields.city, input.city, true),
+      need: value(form.fields.need, input.need, true),
       source: form.source,
       campaignId: form.campaignId ?? undefined,
       utm: input.utm,

@@ -21,6 +21,7 @@ import { Lead } from '../../domain/entity';
 import { LeadQuality, LeadStatus } from '../../domain/enum';
 import {
   LeadCampaignCounts,
+  LeadDetails,
   LeadListFilter,
   LeadReferrerCount,
   LeadRepositoryPort,
@@ -90,6 +91,17 @@ export class LeadRepository implements LeadRepositoryPort {
     await this.scoped.orm.update(
       { id, tenantId: this.scoped.tenantId() },
       { campaignId }
+    );
+  }
+
+  async fillDetails(id: string, details: LeadDetails): Promise<void> {
+    const values = Object.fromEntries(
+      Object.entries(details).filter(([, value]) => value)
+    );
+    if (!Object.keys(values).length) return;
+    await this.scoped.orm.update(
+      { id, tenantId: this.scoped.tenantId() },
+      values
     );
   }
 

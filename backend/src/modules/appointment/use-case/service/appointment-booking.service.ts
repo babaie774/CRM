@@ -7,6 +7,7 @@ import {
   BookingSlot,
   BookingStatusChange,
   BookSlotInput,
+  BusyTime,
 } from '../port';
 
 import { AppointmentService } from './appointment.service';
@@ -76,5 +77,18 @@ export class AppointmentBookingService implements AppointmentBookingPort {
 
   async find(id: string): Promise<BookingSlot> {
     return toSlot(await this.appointments.getOne(id));
+  }
+
+  async busy(
+    providerUserIds: string[],
+    from: Date,
+    to: Date
+  ): Promise<BusyTime[]> {
+    const rows = await this.appointments.findBusy(providerUserIds, from, to);
+    return rows.map(row => ({
+      providerUserId: row.providerUserId,
+      startsAt: row.startsAt,
+      endsAt: row.endsAt,
+    }));
   }
 }

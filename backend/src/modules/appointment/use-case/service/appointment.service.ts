@@ -81,6 +81,19 @@ export class AppointmentService {
     return this.toResponses(rows);
   }
 
+  findBusy(
+    providerUserIds: string[],
+    from: Date,
+    to: Date
+  ): Promise<Appointment[]> {
+    return this.appointments.findBusy(
+      providerUserIds,
+      from,
+      to,
+      APPOINTMENT_RANGE_MAX_ROWS
+    );
+  }
+
   async getOne(id: string): Promise<AppointmentResponseDto> {
     const [response] = await this.toResponses([await this.getById(id)]);
     return response;

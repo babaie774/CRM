@@ -1,5 +1,9 @@
 import { LeadChannel } from '../../domain/enum';
-import { LeadCampaignCounts, LeadReferrerCount } from '../../domain/interface';
+import {
+  LeadCampaignCounts,
+  LeadDetails,
+  LeadReferrerCount,
+} from '../../domain/interface';
 import { CreateLeadRequestDto } from '../dto';
 
 /** What the marketing add-on reads to route and score a lead. */
@@ -46,6 +50,8 @@ export interface LeadManagementPort {
   setAutoScore(leadId: string, score: number): Promise<void>;
   /** Links a lead to the campaign its utm_campaign names (02.09). */
   setCampaign(leadId: string, campaignId: string): Promise<void>;
+  /** Need and city a visitor gives on a later step of a form (25.04). */
+  fillDetails(leadId: string, details: LeadDetails): Promise<void>;
   countOpenByOwners(userIds: string[]): Promise<Map<string, number>>;
   /** Assigned but untouched since before the date: back to the queue. Returns how many. */
   reclaimWaiting(assignedBefore: Date): Promise<number>;

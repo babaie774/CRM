@@ -11,6 +11,7 @@ import { LeadChannel, LeadHistoryKind, LeadStatus } from '../../domain/enum';
 import {
   LEAD_REPOSITORY_TOKEN,
   LeadCampaignCounts,
+  LeadDetails,
   LeadReferrerCount,
   LeadRepositoryPort,
 } from '../../domain/interface';
@@ -78,6 +79,10 @@ export class LeadManagementService implements LeadManagementPort {
 
   setCampaign(leadId: string, campaignId: string): Promise<void> {
     return this.leads.setCampaign(leadId, campaignId);
+  }
+
+  fillDetails(leadId: string, details: LeadDetails): Promise<void> {
+    return this.leads.fillDetails(leadId, details);
   }
 
   countOpenByOwners(userIds: string[]): Promise<Map<string, number>> {

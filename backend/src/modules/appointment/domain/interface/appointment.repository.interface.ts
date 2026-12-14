@@ -21,6 +21,13 @@ export interface AppointmentRepositoryPort {
     to: Date,
     exceptId: string | null
   ): Promise<Appointment[]>;
+  /** Active appointments of these providers that overlap [from, to). */
+  findBusy(
+    providerUserIds: string[],
+    from: Date,
+    to: Date,
+    limit: number
+  ): Promise<Appointment[]>;
   findById(id: string): Promise<Appointment | null>;
   create(values: Partial<Appointment>): Promise<Appointment>;
   save(appointment: Appointment): Promise<Appointment>;

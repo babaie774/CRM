@@ -5,6 +5,10 @@ import {
   CAMPAIGN_LOOKUP_PORT,
   CampaignLookupPort,
 } from '@modules/campaign/use-case/port';
+import {
+  USER_DIRECTORY_PORT,
+  UserDirectoryPort,
+} from '@modules/identity/use-case/port';
 
 import { Inject, Injectable } from '@nestjs/common';
 
@@ -20,9 +24,14 @@ import {
   LEAD_FORM_REPOSITORY_TOKEN,
   LEAD_FORM_SUBMISSION_REPOSITORY_TOKEN,
   LeadFormRepositoryPort,
+  LeadFormBooking,
   LeadFormSubmissionRepositoryPort,
 } from '../../domain/interface';
-import { LeadFormResponseDto, SaveLeadFormRequestDto } from '../dto';
+import {
+  LeadFormBookingRequestDto,
+  LeadFormResponseDto,
+  SaveLeadFormRequestDto,
+} from '../dto';
 
 const newToken = (): string =>
   randomBytes(LEAD_FORM_TOKEN_BYTES).toString('base64url');
@@ -35,7 +44,9 @@ export class LeadFormService {
     private readonly forms: LeadFormRepositoryPort,
     @Inject(LEAD_FORM_SUBMISSION_REPOSITORY_TOKEN)
     private readonly submissions: LeadFormSubmissionRepositoryPort,
-    @Inject(CAMPAIGN_LOOKUP_PORT) private readonly campaigns: CampaignLookupPort
+    @Inject(CAMPAIGN_LOOKUP_PORT)
+    private readonly campaigns: CampaignLookupPort,
+    @Inject(USER_DIRECTORY_PORT) private readonly users: UserDirectoryPort
   ) {}
 
   async findAll(): Promise<LeadFormResponseDto[]> {
@@ -106,6 +117,32 @@ export class LeadFormService {
       campaignId,
       source: input.source?.trim() || LEAD_FORM_DEFAULT_SOURCE,
       successMessage: input.successMessage?.trim() || null,
+      isMultiStep: input.isMultiStep ?? false,
+      booking: await this.toBooking(input.booking ?? null),
+    };
+  }
+
+  private async toBooking(
+    input: LeadFormBookingRequestDto | null
+  ): Promise<LeadFormBooking | null> {
+    if (!input) return null;
+    if (input.dayEnd <= input.dayStart) {
+      throw AppException.badRequest(LEAD_FORM_MESSAGES.BOOKING_HOURS_INVALID);
+    }
+    const userIds = [...new Set(input.userIds)];
+    for (const userId of userIds) {
+      if (!(await this.users.isActiveMember(userId))) {
+        throw AppException.badRequest(LEAD_FORM_MESSAGES.BOOKING_USERS_INVALID);
+      }
+    }
+    return {
+      userIds,
+      title: input.title.trim(),
+      minutes: input.minutes,
+      daysAhead: input.daysAhead,
+      dayStart: input.dayStart,
+      dayEnd: input.dayEnd,
+      weekdays: [...new Set(input.weekdays)].sort(),
     };
   }
 }

@@ -2,7 +2,7 @@ import { TenantOwnedEntity } from '@modules/base/repository/domain/entity';
 
 import { Column, Entity, Index } from 'typeorm';
 
-import { LeadFormFields } from '../interface/lead-form.types';
+import { LeadFormBooking, LeadFormFields } from '../interface/lead-form.types';
 
 /** A web form that sends leads straight into the CRM (02.03). */
 @Entity('lead_form')
@@ -39,4 +39,12 @@ export class LeadForm extends TenantOwnedEntity {
 
   @Column({ name: 'is_active', type: 'boolean', default: true })
   isActive!: boolean;
+
+  /** Name and phone first, saved at once; the rest on the next step (25.04). */
+  @Column({ name: 'is_multi_step', type: 'boolean', default: false })
+  isMultiStep!: boolean;
+
+  /** When set, the last step books a sales meeting (25.05). */
+  @Column({ type: 'jsonb', nullable: true })
+  booking!: LeadFormBooking | null;
 }

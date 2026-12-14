@@ -48,6 +48,30 @@ export class AppointmentRepository implements AppointmentRepositoryPort {
     return query.orderBy(`${ALIAS}.startsAt`, 'ASC').take(limit).getMany();
   }
 
+  findBusy(
+    providerUserIds: string[],
+    from: Date,
+    to: Date,
+    limit: number
+  ): Promise<Appointment[]> {
+    if (!providerUserIds.length) return Promise.resolve([]);
+    return this.scoped
+      .scopedQuery(ALIAS)
+      .andWhere(`${ALIAS}.providerUserId IN (:...providers)`, {
+        providers: providerUserIds,
+      })
+      .andWhere(`${ALIAS}.status IN (:...active)`, {
+        active: APPOINTMENT_ACTIVE_STATUSES,
+      })
+      .andWhere(`${ALIAS}.startsAt < :to AND ${ALIAS}.endsAt > :from`, {
+        from,
+        to,
+      })
+      .orderBy(`${ALIAS}.startsAt`, 'ASC')
+      .take(limit)
+      .getMany();
+  }
+
   findOverlapping(
     providerUserId: string,
     from: Date,
