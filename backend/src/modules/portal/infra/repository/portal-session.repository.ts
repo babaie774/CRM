@@ -70,4 +70,17 @@ export class PortalSessionRepository implements PortalSessionRepositoryPort {
       { revokedAt: new Date() }
     );
   }
+
+  async lastUsedByContacts(contactIds: string[]): Promise<Map<string, Date>> {
+    if (contactIds.length === 0) return new Map();
+    const rows = await this.scoped
+      .scopedQuery('s')
+      .innerJoin('portal_account', 'a', 'a.id = s.account_id')
+      .select('a.contact_id', 'contactId')
+      .addSelect('MAX(s.last_used_at)', 'lastUsedAt')
+      .andWhere('a.contact_id IN (:...ids)', { ids: contactIds })
+      .groupBy('a.contact_id')
+      .getRawMany<{ contactId: string; lastUsedAt: Date }>();
+    return new Map(rows.map(row => [row.contactId, new Date(row.lastUsedAt)]));
+  }
 }

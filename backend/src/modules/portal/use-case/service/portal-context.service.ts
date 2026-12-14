@@ -5,14 +5,19 @@ import { ClsService } from 'nestjs-cls';
 
 import { PORTAL_ACTOR_KEY } from '../../domain/constant';
 import { PortalActor } from '../../domain/interface';
+import { PortalActorPort } from '../port';
 
 /** The signed-in customer of this request; never the staff actor. */
 @Injectable()
-export class PortalContextService {
+export class PortalContextService implements PortalActorPort {
   constructor(private readonly cls: ClsService) {}
 
   set(actor: PortalActor): void {
     this.cls.set(PORTAL_ACTOR_KEY, actor);
+  }
+
+  current(): PortalActor {
+    return this.get();
   }
 
   get(): PortalActor {

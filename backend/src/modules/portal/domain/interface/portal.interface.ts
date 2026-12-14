@@ -51,6 +51,8 @@ export interface PortalSessionRepositoryPort {
   rotate(id: string, refreshTokenHash: string, expiresAt: Date): Promise<void>;
   revoke(id: string, accountId: string): Promise<boolean>;
   revokeAll(accountId: string, exceptId?: string): Promise<void>;
+  /** Last portal use per contact of this tenant (25.27). */
+  lastUsedByContacts(contactIds: string[]): Promise<Map<string, Date>>;
 }
 
 export const PORTAL_ACCOUNT_REPOSITORY_TOKEN = Symbol(

@@ -25,6 +25,7 @@ import {
   PortalMeController,
 } from './presentation/controller';
 import { PortalAuthGuard } from './presentation/guard';
+import { PORTAL_ACTIVITY_PORT, PORTAL_ACTOR_PORT } from './use-case/port';
 import {
   PortalAccountService,
   PortalAuthService,
@@ -71,6 +72,17 @@ import {
       provide: PORTAL_SESSION_REPOSITORY_TOKEN,
       useExisting: PortalSessionRepository,
     },
+    { provide: PORTAL_ACTOR_PORT, useExisting: PortalContextService },
+    { provide: PORTAL_ACTIVITY_PORT, useExisting: PortalSessionRepository },
+  ],
+  /** The guard and its parts, for add-on portal routes. */
+  exports: [
+    PortalAuthGuard,
+    PortalContextService,
+    PortalTokenService,
+    PORTAL_SESSION_REPOSITORY_TOKEN,
+    PORTAL_ACTOR_PORT,
+    PORTAL_ACTIVITY_PORT,
   ],
 })
 export class PortalModule {}
