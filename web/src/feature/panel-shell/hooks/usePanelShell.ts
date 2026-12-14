@@ -3,7 +3,7 @@
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 
-import { useLogoutMutation } from '@/api';
+import { useInstallationQuery, useLogoutMutation } from '@/api';
 import { useSession } from '@/shared/hooks/auth/useSession';
 
 import { NAVIGATION, type NavigationAccess } from '../constants/navigation';
@@ -39,8 +39,13 @@ export function usePanelShell() {
     managers: session.isManager,
     owner: session.isOwner,
   };
+  // Unknown while loading: items of either kind stay hidden until then.
+  const deployment = useInstallationQuery().data?.mode ?? null;
   const visible = NAVIGATION.filter(
-    item => session.hasPackage(item.packageKey) && canOpen[item.access ?? 'all']
+    item =>
+      session.hasPackage(item.packageKey) &&
+      canOpen[item.access ?? 'all'] &&
+      (!item.deployment || item.deployment === deployment)
   );
   const current = activeHref(
     pathname,

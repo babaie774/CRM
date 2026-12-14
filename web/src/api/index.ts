@@ -43,3 +43,4 @@ export * from './inbox/inbox.api';
 export * from './service-delivery/service-delivery.api';
 export * from './document-template/document-template.api';
 export * from './localization/localization.api';
+export * from './installation/installation.api';

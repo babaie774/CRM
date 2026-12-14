@@ -1,5 +1,5 @@
 import { localized } from '@/shared/i18n/localized';
-import type { PackageKey } from '@/api';
+import type { DeploymentMode, PackageKey } from '@/api';
 
 export type NavigationAccess = 'all' | 'managers' | 'owner';
 
@@ -8,6 +8,8 @@ export interface NavigationItem {
   label: string;
   packageKey: PackageKey;
   access?: NavigationAccess;
+  /** Shown only on this kind of installation (cloud or the customer's server). */
+  deployment?: DeploymentMode;
 }
 
 /** Menu of the panel. Add-on items appear only for tenants with that package. */
@@ -270,12 +272,27 @@ export const NAVIGATION: NavigationItem[] = localized([
     label: 'اشتراک و صورتحساب',
     packageKey: 'core',
     access: 'managers',
+    deployment: 'cloud',
   },
   {
     href: '/settings/support-access',
     label: 'دسترسی پشتیبانی',
     packageKey: 'core',
     access: 'managers',
+    deployment: 'cloud',
+  },
+  {
+    href: '/settings/license',
+    label: 'لایسنس و ماژول‌ها',
+    packageKey: 'core',
+    access: 'managers',
+    deployment: 'onprem',
+  },
+  {
+    href: '/settings/transfer',
+    label: 'خروجی و ورود اطلاعات',
+    packageKey: 'core',
+    access: 'owner',
   },
   {
     href: '/settings/record-types',
