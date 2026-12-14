@@ -1,4 +1,5 @@
 export const INSTALLATION_MESSAGES = {
+  MODE_LOADED: 'نوع نصب دریافت شد',
   STATUS_LOADED: 'وضعیت لایسنس دریافت شد',
   LICENSE_SAVED: 'لایسنس ثبت شد',
   MODULE_ACTIVATED: 'ماژول فعال شد',

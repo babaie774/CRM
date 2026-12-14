@@ -8,7 +8,10 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { InstallationLicense, ModuleActivation } from './domain/entity';
 import { LICENSE_REPOSITORY_TOKEN } from './domain/interface';
 import { LicenseRepository } from './infra/repository';
-import { LicenseController } from './presentation/controller';
+import {
+  InstallationController,
+  LicenseController,
+} from './presentation/controller';
 import { InstallationGuard } from './presentation/guard';
 import {
   HardwareService,
@@ -27,7 +30,7 @@ import {
     TenantModule,
     IdentityModule,
   ],
-  controllers: [LicenseController],
+  controllers: [InstallationController, LicenseController],
   providers: [
     LicenseRepository,
     { provide: LICENSE_REPOSITORY_TOKEN, useExisting: LicenseRepository },

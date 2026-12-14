@@ -5,6 +5,13 @@ import {
   okResponse,
 } from '@modules/base/swagger/use-case/util';
 
+export const installationEndpoint = () =>
+  describeEndpoint(
+    'Kind of installation',
+    "Public. 'cloud' on the vendor's cloud, 'onprem' on a customer's own server (23.08), so the panel shows only the screens of this kind.",
+    [okResponse('The kind of installation.')]
+  );
+
 export const licenseStatusEndpoint = () =>
   describeEndpoint(
     'License status',

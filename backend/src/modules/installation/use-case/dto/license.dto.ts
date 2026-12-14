@@ -6,6 +6,10 @@ import { IsString, MaxLength, MinLength } from 'class-validator';
 import { LicenseBinding, SIGNED_FILE_MAX_LENGTH } from '../../domain/constant';
 
 /** The text of a signed .crmlic or .crmmod file the vendor gave the customer. */
+export class InstallationResponseDto {
+  @ApiProperty({ enum: ['cloud', 'onprem'] }) mode!: 'cloud' | 'onprem';
+}
+
 export class SignedFileRequestDto {
   @ApiProperty({ description: 'The whole file as text.' })
   @IsString()

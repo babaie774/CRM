@@ -18,6 +18,7 @@ export const SIGNED_FILE_MAX_LENGTH = 20_000;
 export const LICENSE_FREE_PATH_PREFIXES = [
   '/api/auth/',
   '/api/license',
+  '/api/installation',
   '/api/health',
   '/api/localization',
   '/api/tenants/current',

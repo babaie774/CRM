@@ -18723,6 +18723,22 @@
         ]
       }
     },
+    "/api/installation": {
+      "get": {
+        "description": "Public. 'cloud' on the vendor's cloud, 'onprem' on a customer's own server (23.08), so the panel shows only the screens of this kind.",
+        "operationId": "InstallationController_installation",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The kind of installation."
+          }
+        },
+        "summary": "Kind of installation",
+        "tags": [
+          "License"
+        ]
+      }
+    },
     "/api/invoices": {
       "get": {
         "description": "Tenant users; AGENT sees own documents. Filter by kind, status, contact, number, issue dates or overdue.",

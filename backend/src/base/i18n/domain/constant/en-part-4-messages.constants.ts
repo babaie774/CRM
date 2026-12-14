@@ -1,6 +1,7 @@
 /** English answer messages, part 4 (23.11); keyed by the Persian source. */
 export const EN_MESSAGES_PART_4: Record<string, string> = {
   'لایسنس این نسخه معتبر نیست': "This installation's license is not valid",
+  'نوع نصب دریافت شد': 'Installation kind loaded',
   'وضعیت لایسنس دریافت شد': 'License status loaded',
   'لایسنس ثبت شد': 'License saved',
   'ماژول فعال شد': 'Module activated',
