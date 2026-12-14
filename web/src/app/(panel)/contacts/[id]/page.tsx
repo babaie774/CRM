@@ -7,6 +7,7 @@ import { CustomFieldsPanel } from '@/feature/custom-fields/ui/CustomFieldsPanel'
 import { ContactConversationsPanel } from '@/feature/inbox/ui/ContactConversationsPanel';
 import { ContactServicesPanel } from '@/feature/services/ui/ContactServicesPanel';
 import { ContactPortalPanel } from '@/feature/portal-accounts/ui/ContactPortalPanel';
+import { ContactUpsellPanel } from '@/feature/sales-growth/ui/ContactUpsellPanel';
 
 export default async function ContactPage({
   params,
@@ -24,6 +25,7 @@ export default async function ContactPage({
           <ContactConversationsPanel contactId={id} />
           <ContactServicesPanel contactId={id} />
           <ContactPortalPanel contactId={id} />
+          <ContactUpsellPanel contactId={id} />
           <ContactEducationLink contactId={id} />
           <ContactClinicLink contactId={id} />
           <PrintMenuPanel kind="contact" recordId={id} />

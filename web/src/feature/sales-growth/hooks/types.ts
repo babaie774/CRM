@@ -14,4 +14,9 @@ export type {
   LoyaltyLeader,
   LoyaltyReason,
   LoyaltyTier,
+  Product,
+  SaveUpsellRuleInput,
+  UpsellOffer,
+  UpsellOfferStatus,
+  UpsellRule,
 } from '@/api';

@@ -27,6 +27,7 @@ export * from './campaigns/campaigns.api';
 export * from './sales-insights/sales-insights.api';
 export * from './marketing-automation/marketing-automation.api';
 export * from './sales-growth/sales-growth.api';
+export * from './catalog/catalog.api';
 export * from './calls/calls.api';
 export * from './education/education.api';
 export * from './clinic/clinic.api';

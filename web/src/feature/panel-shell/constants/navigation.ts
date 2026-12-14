@@ -19,6 +19,7 @@ export const NAVIGATION: NavigationItem[] = [
   { href: '/tickets', label: 'تیکت‌ها', packageKey: 'core' },
   { href: '/orders', label: 'سفارش‌ها', packageKey: 'core' },
   { href: '/invoices', label: 'فاکتورها', packageKey: 'core' },
+  { href: '/products', label: 'محصولات و خدمات', packageKey: 'core' },
   {
     href: '/contracts',
     label: 'قراردادهای دوره‌ای',
@@ -58,6 +59,7 @@ export const NAVIGATION: NavigationItem[] = [
   { href: '/discount-codes', label: 'کدهای تخفیف', packageKey: 'marketing' },
   { href: '/commissions', label: 'پورسانت‌ها', packageKey: 'marketing' },
   { href: '/loyalty', label: 'باشگاه مشتریان', packageKey: 'marketing' },
+  { href: '/upsell', label: 'پیشنهاد مکمل', packageKey: 'marketing' },
   { href: '/call-bank', label: 'بانک تماس', packageKey: 'marketing' },
   { href: '/ai', label: 'ابزارهای هوشمند', packageKey: 'marketing' },
   {
@@ -139,6 +141,12 @@ export const NAVIGATION: NavigationItem[] = [
   {
     href: '/settings/sales-growth',
     label: 'تخفیف، پورسانت، باشگاه',
+    packageKey: 'marketing',
+    access: 'managers',
+  },
+  {
+    href: '/settings/upsell-rules',
+    label: 'قانون‌های پیشنهاد مکمل',
     packageKey: 'marketing',
     access: 'managers',
   },

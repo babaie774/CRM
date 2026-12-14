@@ -222,3 +222,88 @@ export const useAdjustLoyaltyMutation = () =>
         { points: input.points, note: input.note }
       )
   );
+
+/* upsell (25.07) */
+
+export type UpsellOfferStatus = 'open' | 'accepted' | 'declined';
+
+export interface UpsellRule {
+  id: string;
+  name: string;
+  triggerProductId: string;
+  triggerProductName: string | null;
+  offerProductId: string;
+  offerProductName: string | null;
+  pitch: string | null;
+  delayDays: number;
+  isActive: boolean;
+}
+
+export interface SaveUpsellRuleInput {
+  name: string;
+  triggerProductId: string;
+  offerProductId: string;
+  pitch: string | null;
+  delayDays: number;
+  isActive: boolean;
+}
+
+export interface UpsellOffer {
+  id: string;
+  contactId: string;
+  contactName: string | null;
+  offerProductId: string;
+  offerProductName: string | null;
+  ruleName: string | null;
+  pitch: string | null;
+  invoiceId: string | null;
+  ownerUserId: string;
+  ownerName: string | null;
+  need: string | null;
+  status: UpsellOfferStatus;
+  dueAt: string;
+  closedAt: string | null;
+  closeNote: string | null;
+  createdAt: string;
+}
+
+export const useUpsellRulesQuery = () =>
+  useTenantQuery([GROWTH_AREA, 'upsell-rules'], () =>
+    apiGet<UpsellRule[]>('/upsell/rules')
+  );
+
+export const useSaveUpsellRuleMutation = () =>
+  useGrowthMutation((input: SaveUpsellRuleInput & { id?: string }) => {
+    const { id, ...body } = input;
+    return id
+      ? apiSend<UpsellRule[]>('PUT', `/upsell/rules/${id}`, body)
+      : apiSend<UpsellRule[]>('POST', '/upsell/rules', body);
+  });
+
+export const useUpsellOffersQuery = (filter: {
+  page: number;
+  scope?: 'mine' | 'all';
+  status?: UpsellOfferStatus;
+  contactId?: string;
+}) =>
+  useTenantQuery([GROWTH_AREA, 'upsell-offers', filter], () =>
+    apiPage<UpsellOffer>('/upsell/offers', {
+      ...filter,
+      limit: GROWTH_PAGE_LIMIT,
+    })
+  );
+
+export const useCreateUpsellOfferMutation = () =>
+  useGrowthMutation(
+    (input: { contactId: string; offerProductId: string; need?: string }) =>
+      apiSend<UpsellOffer>('POST', '/upsell/offers', input)
+  );
+
+export const useCloseUpsellOfferMutation = () =>
+  useGrowthMutation(
+    (input: { id: string; status: 'accepted' | 'declined'; note?: string }) =>
+      apiSend<UpsellOffer>('POST', `/upsell/offers/${input.id}/close`, {
+        status: input.status,
+        note: input.note,
+      })
+  );
