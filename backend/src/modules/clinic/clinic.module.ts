@@ -27,6 +27,7 @@ import {
   PATIENT_PAPER_REPOSITORY_TOKEN,
   VISIT_REPOSITORY_TOKEN,
 } from './domain/interface';
+import { ClinicSetupContributor } from './infra/provider';
 import {
   BookingRepository,
   ClinicSetupRepository,
@@ -91,6 +92,7 @@ import {
     PatientController,
   ],
   providers: [
+    ClinicSetupContributor,
     CheckoutService,
     ClinicAccessService,
     ClinicalRecordService,

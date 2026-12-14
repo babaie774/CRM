@@ -221,6 +221,24 @@
         ],
         "type": "object"
       },
+      "AddImportRowsRequestDto": {
+        "properties": {
+          "rows": {
+            "description": "Up to 1000 rows of cells, in file order, without the header.",
+            "items": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "rows"
+        ],
+        "type": "object"
+      },
       "AddServiceRequestDto": {
         "properties": {
           "compensatesId": {
@@ -1537,6 +1555,15 @@
             "example": "09121234567",
             "type": "string"
           },
+          "industry": {
+            "description": "Installs the ready-made setup of this business type for the new customer (29.04).",
+            "enum": [
+              "clinic",
+              "school",
+              "call_center"
+            ],
+            "type": "string"
+          },
           "name": {
             "example": "آموزشگاه نوید",
             "type": "string"
@@ -1562,6 +1589,10 @@
           "trialDays": {
             "description": "Defaults to the plan trial days.",
             "type": "number"
+          },
+          "withSamples": {
+            "description": "With the setup, add sample data.",
+            "type": "boolean"
           }
         },
         "required": [
@@ -1659,6 +1690,60 @@
           "title",
           "contactId",
           "items"
+        ],
+        "type": "object"
+      },
+      "CreateImportRequestDto": {
+        "properties": {
+          "fileName": {
+            "type": "string"
+          },
+          "header": {
+            "description": "Column names, first row of the file.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "isDuplicateAllowed": {
+            "description": "Import rows whose phone or email already exists.",
+            "type": "boolean"
+          },
+          "mapping": {
+            "additionalProperties": {
+              "nullable": true,
+              "type": "integer"
+            },
+            "description": "Column index per field key (null leaves it out). Left out: columns are matched by name.",
+            "type": "object"
+          },
+          "moneyUnit": {
+            "enum": [
+              "toman",
+              "rial"
+            ],
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "didar",
+              "payamgostar",
+              "excel",
+              "other"
+            ],
+            "type": "string"
+          },
+          "target": {
+            "description": "contacts, deals, invoices or activities.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "target",
+          "fileName",
+          "header",
+          "moneyUnit"
         ],
         "type": "object"
       },
@@ -2481,6 +2566,18 @@
         ],
         "type": "object"
       },
+      "GuideKeyRequestDto": {
+        "properties": {
+          "key": {
+            "example": "contacts",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key"
+        ],
+        "type": "object"
+      },
       "HandoverRequestDto": {
         "properties": {
           "fromUserId": {
@@ -2537,6 +2634,27 @@
         },
         "required": [
           "phone"
+        ],
+        "type": "object"
+      },
+      "InstallSetupRequestDto": {
+        "properties": {
+          "industry": {
+            "enum": [
+              "clinic",
+              "school",
+              "call_center"
+            ],
+            "type": "string"
+          },
+          "withSamples": {
+            "description": "Add sample contacts, deals and classes.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "industry",
+          "withSamples"
         ],
         "type": "object"
       },
@@ -4421,6 +4539,10 @@
             "type": "boolean"
           },
           "isConfidentialDefault": {
+            "type": "boolean"
+          },
+          "isEconomy": {
+            "description": "Economy mode (28.13): the panel shows only reception, bookings, patient files and payments. Left out: unchanged.",
             "type": "boolean"
           },
           "lateCancelFee": {
@@ -19513,6 +19635,274 @@
         ]
       }
     },
+    "/api/imports": {
+      "get": {
+        "description": "OWNER and MANAGER (01.13, 16.07). Newest first.",
+        "operationId": "DataImportController_list",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 50,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of imports."
+          }
+        },
+        "summary": "Imports",
+        "tags": [
+          "Data import"
+        ]
+      },
+      "post": {
+        "description": "OWNER and MANAGER (01.13, 16.07). Takes the column names and, optionally, the column of each field; without it columns are matched by name. Every required field needs a column.",
+        "operationId": "DataImportController_create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateImportRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "The import, waiting for rows."
+          },
+          "400": {
+            "description": "Unknown target, or a bad or missing column."
+          }
+        },
+        "summary": "Start an import",
+        "tags": [
+          "Data import"
+        ]
+      }
+    },
+    "/api/imports/presets": {
+      "get": {
+        "description": "OWNER and MANAGER (01.13, 16.07). Sources (Didar, Payamgostar, Excel, other), the targets of the business's packages with their fields, kinds and the column names each field is matched by, and the row limits.",
+        "operationId": "DataImportController_presets",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The presets."
+          }
+        },
+        "summary": "What can be imported",
+        "tags": [
+          "Data import"
+        ]
+      }
+    },
+    "/api/imports/{id}": {
+      "delete": {
+        "description": "OWNER and MANAGER (01.13, 16.07). Removes the import and its waiting rows; records already imported stay.",
+        "operationId": "DataImportController_remove",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deleted."
+          },
+          "400": {
+            "description": "It is running."
+          },
+          "404": {
+            "description": "No such import."
+          }
+        },
+        "summary": "Delete an import",
+        "tags": [
+          "Data import"
+        ]
+      },
+      "get": {
+        "description": "OWNER and MANAGER (01.13, 16.07). With its first checked rows as a preview until it is done.",
+        "operationId": "DataImportController_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The import."
+          },
+          "404": {
+            "description": "No such import."
+          }
+        },
+        "summary": "One import",
+        "tags": [
+          "Data import"
+        ]
+      }
+    },
+    "/api/imports/{id}/apply": {
+      "post": {
+        "description": "OWNER and MANAGER (01.13, 16.07). Imports up to 250 rows and returns the counts; call again until the status is done. Rows whose phone or email exists are skipped unless the import allows duplicates.",
+        "operationId": "DataImportController_apply",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The import with its counts."
+          },
+          "400": {
+            "description": "Not checked, or no good rows."
+          },
+          "404": {
+            "description": "No such import."
+          }
+        },
+        "summary": "Import the next rows",
+        "tags": [
+          "Data import"
+        ]
+      }
+    },
+    "/api/imports/{id}/check": {
+      "post": {
+        "description": "OWNER and MANAGER (01.13, 16.07). The import waits for the start, with a preview of its first rows.",
+        "operationId": "DataImportController_check",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The checked import."
+          },
+          "400": {
+            "description": "Not uploading."
+          },
+          "404": {
+            "description": "No such import."
+          }
+        },
+        "summary": "Finish sending rows",
+        "tags": [
+          "Data import"
+        ]
+      }
+    },
+    "/api/imports/{id}/report": {
+      "get": {
+        "description": "OWNER and MANAGER (01.13, 16.07). Refused cells (row, field, problem) and skipped rows (row, reason: duplicate, not_allowed, failed), for the error report.",
+        "operationId": "DataImportController_report",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The problems."
+          },
+          "404": {
+            "description": "No such import."
+          }
+        },
+        "summary": "Problems of an import",
+        "tags": [
+          "Data import"
+        ]
+      }
+    },
+    "/api/imports/{id}/rows": {
+      "post": {
+        "description": "OWNER and MANAGER (01.13, 16.07). Up to 1,000 rows per request, in file order. Each cell is checked for its field (required, phone, email, number, amount, Solar Hijri or Gregorian date); good rows are kept, problems are counted.",
+        "operationId": "DataImportController_addRows",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddImportRowsRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The import with its counts."
+          },
+          "400": {
+            "description": "Too many rows, a row wider than the header, or not uploading."
+          },
+          "404": {
+            "description": "No such import."
+          }
+        },
+        "summary": "Send rows of an import",
+        "tags": [
+          "Data import"
+        ]
+      }
+    },
     "/api/inbox/channels": {
       "get": {
         "description": "OWNER and MANAGER.",
@@ -26751,6 +27141,148 @@
         "summary": "Tick a step",
         "tags": [
           "Service delivery"
+        ]
+      }
+    },
+    "/api/setup/guides": {
+      "get": {
+        "description": "Every user of the business. Keys of the page guides this user closed (15.10).",
+        "operationId": "SetupTemplateController_dismissed",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The keys."
+          }
+        },
+        "summary": "Closed page guides",
+        "tags": [
+          "Setup"
+        ]
+      }
+    },
+    "/api/setup/guides/dismissed": {
+      "delete": {
+        "description": "Every user of the business.",
+        "operationId": "SetupTemplateController_reset",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Reset."
+          }
+        },
+        "summary": "Show page guides again",
+        "tags": [
+          "Setup"
+        ]
+      },
+      "post": {
+        "description": "Every user of the business. It stays closed for this user.",
+        "operationId": "SetupTemplateController_dismiss",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GuideKeyRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Closed."
+          },
+          "400": {
+            "description": "Bad key."
+          }
+        },
+        "summary": "Close a page guide",
+        "tags": [
+          "Setup"
+        ]
+      }
+    },
+    "/api/setup/industries": {
+      "get": {
+        "description": "OWNER and MANAGER. Clinic, school and call center, the parts the business's packages would install and what is installed already (11.13).",
+        "operationId": "SetupTemplateController_industries",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The setups."
+          }
+        },
+        "summary": "Ready-made setups",
+        "tags": [
+          "Setup"
+        ]
+      }
+    },
+    "/api/setup/installs": {
+      "post": {
+        "description": "OWNER and MANAGER. Adds the business's fields, message templates, sales pipeline, website form and, by package, clinic services with consent texts, a course record type and classes, or a call list; with samples also sample contacts, deals and classes. Nothing that exists by name is changed. A part that fails is listed; the rest stay.",
+        "operationId": "SetupTemplateController_install",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InstallSetupRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "What was installed."
+          },
+          "400": {
+            "description": "Unknown business type."
+          },
+          "409": {
+            "description": "This setup is installed already."
+          }
+        },
+        "summary": "Install a ready-made setup",
+        "tags": [
+          "Setup"
+        ]
+      }
+    },
+    "/api/setup/samples": {
+      "delete": {
+        "description": "OWNER and MANAGER. Moves every sample contact, deal and class of the installed setups to the bin; real records stay.",
+        "operationId": "SetupTemplateController_removeSamples",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "How many went."
+          },
+          "400": {
+            "description": "No samples left."
+          }
+        },
+        "summary": "Remove the sample data",
+        "tags": [
+          "Setup"
+        ]
+      }
+    },
+    "/api/setup/start": {
+      "get": {
+        "description": "Every user of the business. Steps (setup, users, contacts, sms, first_sale) read from the data, and the percent done (15.15).",
+        "operationId": "SetupTemplateController_checklist",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The checklist."
+          }
+        },
+        "summary": "Getting started",
+        "tags": [
+          "Setup"
         ]
       }
     },

@@ -18,7 +18,10 @@ import {
   INVOICE_REPOSITORY_TOKEN,
   PAYMENT_REPOSITORY_TOKEN,
 } from './domain/interface';
-import { InvoiceContactPurgeGuard } from './infra/provider';
+import {
+  InvoiceContactPurgeGuard,
+  InvoiceImportTarget,
+} from './infra/provider';
 import {
   InstallmentRepository,
   InvoiceRepository,
@@ -57,6 +60,7 @@ import {
   controllers: [InvoiceController, PaymentController],
   providers: [
     InvoiceContactPurgeGuard,
+    InvoiceImportTarget,
     InvoiceService,
     PaymentService,
     InstallmentService,

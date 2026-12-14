@@ -14,6 +14,7 @@ import {
   LEAD_FORM_REPOSITORY_TOKEN,
   LEAD_FORM_SUBMISSION_REPOSITORY_TOKEN,
 } from './domain/interface';
+import { LeadFormSetupContributor } from './infra/provider';
 import {
   LeadFormRepository,
   LeadFormSubmissionRepository,
@@ -44,6 +45,7 @@ import {
   ],
   controllers: [LeadFormController, PublicLeadFormController],
   providers: [
+    LeadFormSetupContributor,
     LeadFormService,
     LeadFormSubmitService,
     LeadFormStepService,

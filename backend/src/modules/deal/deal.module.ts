@@ -10,7 +10,11 @@ import {
   DEAL_REPOSITORY_TOKEN,
   PIPELINE_REPOSITORY_TOKEN,
 } from './domain/interface';
-import { DealTrashProvider } from './infra/provider';
+import {
+  DealImportTarget,
+  DealSetupContributor,
+  DealTrashProvider,
+} from './infra/provider';
 import { DealRepository, PipelineRepository } from './infra/repository';
 import { DealController, PipelineController } from './presentation/controller';
 import {
@@ -32,6 +36,8 @@ import {
   controllers: [PipelineController, DealController],
   providers: [
     DealTrashProvider,
+    DealImportTarget,
+    DealSetupContributor,
     PipelineService,
     DealService,
     DealOrderService,

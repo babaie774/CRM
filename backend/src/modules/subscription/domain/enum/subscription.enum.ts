@@ -31,6 +31,7 @@ export enum ChurnRisk {
 
 /** First steps of a new customer (29.04), read from its data. */
 export enum OnboardingStep {
+  SETUP_INSTALLED = 'setup_installed',
   OWNER_LOGGED_IN = 'owner_logged_in',
   TEAM_INVITED = 'team_invited',
   CONTACTS_ADDED = 'contacts_added',

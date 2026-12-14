@@ -48,4 +48,11 @@ export class ClinicSettings extends TenantOwnedEntity {
   /** New clinical notes start confidential (only their doctor reads them). */
   @Column({ name: 'is_confidential_default', type: 'boolean', default: false })
   isConfidentialDefault!: boolean;
+
+  /**
+   * Economy mode for a small clinic (28.13): the panel shows only reception,
+   * bookings, patient files and payments; one switch brings everything back.
+   */
+  @Column({ name: 'is_economy', type: 'boolean', default: false })
+  isEconomy!: boolean;
 }

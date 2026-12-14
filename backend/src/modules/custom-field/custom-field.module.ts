@@ -9,6 +9,7 @@ import {
   CUSTOM_FIELD_DEFINITION_REPOSITORY_TOKEN,
   CUSTOM_FIELD_VALUE_REPOSITORY_TOKEN,
 } from './domain/interface';
+import { CustomFieldSetupContributor } from './infra/provider';
 import {
   CustomFieldDefinitionRepository,
   CustomFieldValueRepository,
@@ -30,6 +31,7 @@ import {
   ],
   controllers: [CustomFieldController],
   providers: [
+    CustomFieldSetupContributor,
     CustomFieldPortalService,
     {
       provide: CUSTOM_FIELD_PORTAL_PORT,

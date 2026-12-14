@@ -12,6 +12,7 @@ import {
   SMS_GATEWAY_TOKEN,
 } from './domain/interface';
 import { KavenegarSmsGateway } from './infra/gateway';
+import { MessageTemplateSetupContributor } from './infra/provider';
 import {
   MessageLogRepository,
   MessageQueueRepository,
@@ -39,6 +40,7 @@ import {
   ],
   controllers: [MessageController, MessageTemplateController],
   providers: [
+    MessageTemplateSetupContributor,
     MessageService,
     MessageBulkService,
     MessageTemplateService,

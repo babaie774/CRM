@@ -85,6 +85,8 @@ const toCustomer = (row: Row): CustomerRow => ({
 
 /** Each step is done when its table has a row of the tenant (29.04). */
 const STEP_SQL: Record<OnboardingStep, string> = {
+  [OnboardingStep.SETUP_INSTALLED]:
+    'SELECT 1 FROM setup_install WHERE tenant_id = $1 AND deleted_at IS NULL',
   [OnboardingStep.OWNER_LOGGED_IN]: `SELECT 1 FROM app_user WHERE tenant_id = $1 AND role = '${RoleType.OWNER}' AND last_login_at IS NOT NULL`,
   [OnboardingStep.TEAM_INVITED]: `SELECT 1 FROM app_user WHERE tenant_id = $1 AND role <> '${RoleType.OWNER}' AND deleted_at IS NULL`,
   [OnboardingStep.CONTACTS_ADDED]:

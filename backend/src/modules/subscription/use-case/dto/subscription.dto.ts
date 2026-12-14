@@ -1,4 +1,5 @@
 import { PageQueryRequestDto } from '@modules/base/repository/use-case/dto';
+import { IndustryKey } from '@modules/base/setup/domain/interface';
 import { EXAMPLE_TENANT_NAME } from '@modules/base/swagger/domain/constant';
 import { TENANT_SLUG_PATTERN } from '@modules/tenant/domain/constant';
 
@@ -89,6 +90,20 @@ export class CreateCustomerRequestDto {
   @MinLength(PASSWORD_MIN_LENGTH)
   @MaxLength(PASSWORD_MAX_LENGTH)
   ownerPassword!: string;
+
+  @ApiPropertyOptional({
+    enum: IndustryKey,
+    description:
+      'Installs the ready-made setup of this business type for the new customer (29.04).',
+  })
+  @IsOptional()
+  @IsEnum(IndustryKey)
+  industry?: IndustryKey;
+
+  @ApiPropertyOptional({ description: 'With the setup, add sample data.' })
+  @IsOptional()
+  @IsBoolean()
+  withSamples?: boolean;
 }
 
 export class UpdateCustomerSubscriptionRequestDto {

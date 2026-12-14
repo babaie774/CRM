@@ -35,6 +35,7 @@ export class ClinicSettingsResponseDto {
   @ApiProperty() maxReschedules!: number;
   @ApiProperty() offerCount!: number;
   @ApiProperty() isConfidentialDefault!: boolean;
+  @ApiProperty() isEconomy!: boolean;
 
   static fromEntity(row: ClinicSettings): ClinicSettingsResponseDto {
     return {
@@ -45,6 +46,7 @@ export class ClinicSettingsResponseDto {
       maxReschedules: row.maxReschedules,
       offerCount: row.offerCount,
       isConfidentialDefault: row.isConfidentialDefault,
+      isEconomy: row.isEconomy,
     };
   }
 }

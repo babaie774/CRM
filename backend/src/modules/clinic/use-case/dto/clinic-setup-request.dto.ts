@@ -52,6 +52,14 @@ export class SaveClinicSettingsRequestDto {
   @ApiProperty() @IsInt() @Min(0) @Max(MAX_RESCHEDULES) maxReschedules!: number;
   @ApiProperty() @IsInt() @Min(1) @Max(MAX_OFFER_COUNT) offerCount!: number;
   @ApiProperty() @IsBoolean() isConfidentialDefault!: boolean;
+
+  @ApiPropertyOptional({
+    description:
+      'Economy mode (28.13): the panel shows only reception, bookings, patient files and payments. Left out: unchanged.',
+  })
+  @IsOptional()
+  @IsBoolean()
+  isEconomy?: boolean;
 }
 
 export class SaveMemberRequestDto {

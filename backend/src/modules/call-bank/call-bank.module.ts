@@ -16,6 +16,7 @@ import {
   BANK_RECORD_REPOSITORY_TOKEN,
   CALL_LIST_REPOSITORY_TOKEN,
 } from './domain/interface';
+import { CallListSetupContributor } from './infra/provider';
 import { BankRecordRepository, CallListRepository } from './infra/repository';
 import {
   CallListController,
@@ -48,6 +49,7 @@ import {
   ],
   controllers: [CallListController, CallQueueController],
   providers: [
+    CallListSetupContributor,
     CallListService,
     CallQueueService,
     CallResultService,

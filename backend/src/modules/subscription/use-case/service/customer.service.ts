@@ -1,10 +1,16 @@
+import { RoleType } from '@modules/base/auth/domain/enum';
 import { jalaliMonthStart } from '@modules/base/core/domain/util';
 import { AppException } from '@modules/base/error-monitoring/domain/exception';
 import { Page } from '@modules/base/repository/domain/interface';
+import { RequestContextService } from '@modules/base/request-context/use-case/service';
 import {
   TENANT_OWNER_SETUP_PORT,
   TenantOwnerSetupPort,
 } from '@modules/identity/use-case/port';
+import {
+  SETUP_INSTALL_PORT,
+  SetupInstallPort,
+} from '@modules/setup-template/use-case/port';
 import {
   TENANT_ADMIN_PORT,
   TenantAdminPort,
@@ -54,7 +60,9 @@ export class CustomerService {
     private readonly owners: TenantOwnerSetupPort,
     private readonly plans: SubscriptionPlanService,
     private readonly lifecycle: SubscriptionLifecycleService,
-    private readonly billing: SubscriptionBillingService
+    private readonly billing: SubscriptionBillingService,
+    @Inject(SETUP_INSTALL_PORT) private readonly setup: SetupInstallPort,
+    private readonly context: RequestContextService
   ) {}
 
   async findPage(
@@ -107,12 +115,25 @@ export class CustomerService {
       trialDays
     );
     await this.lifecycle.syncAccess(subscription);
-    await this.owners.createOwner({
+    const owner = await this.owners.createOwner({
       tenantId: tenant.id,
       fullName: input.ownerFullName.trim(),
       phone: input.ownerPhone,
       password: input.ownerPassword,
     });
+    const { industry } = input;
+    if (industry) {
+      // As the new owner, with the plan's packages, so every part fits them.
+      await this.context.runAs(
+        {
+          userId: owner.userId,
+          tenantId: tenant.id,
+          role: RoleType.OWNER,
+          packages: plan.packages,
+        },
+        () => this.setup.install(industry, input.withSamples ?? true)
+      );
+    }
     return this.getDetail(tenant.id);
   }
 

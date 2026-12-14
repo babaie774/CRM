@@ -8,6 +8,7 @@ import { AutomationModule } from '@modules/automation';
 import { AuditModule } from '@modules/base/audit/audit.module';
 import { AuthModule } from '@modules/base/auth/auth.module';
 import { CoreModule } from '@modules/base/core/core.module';
+import { ImportRegistryModule } from '@modules/base/data-import/data-import.module';
 import { ErrorMonitoringModule } from '@modules/base/error-monitoring/error-monitoring.module';
 import { HealthModule } from '@modules/base/health/health.module';
 import { I18nModule } from '@modules/base/i18n';
@@ -15,6 +16,7 @@ import { PaymentModule } from '@modules/base/payment/payment.module';
 import { RepositoryModule } from '@modules/base/repository/repository.module';
 import { RequestContextModule } from '@modules/base/request-context/request-context.module';
 import { SearchRegistryModule } from '@modules/base/search/search.module';
+import { SetupRegistryModule } from '@modules/base/setup/setup.module';
 import { TrashRegistryModule } from '@modules/base/trash/trash.module';
 import { CallBankModule } from '@modules/call-bank';
 import { CallCenterModule } from '@modules/call-center';
@@ -27,6 +29,7 @@ import { ClinicInsuranceModule } from '@modules/clinic-insurance';
 import { CommunicationModule } from '@modules/communication';
 import { ContactModule } from '@modules/contact';
 import { CustomFieldModule } from '@modules/custom-field';
+import { DataImportModule } from '@modules/data-import';
 import { DealModule } from '@modules/deal';
 import { DocumentTemplateModule } from '@modules/document-template';
 import { EducationModule } from '@modules/education';
@@ -53,6 +56,7 @@ import { SalesGrowthModule } from '@modules/sales-growth';
 import { SalesInsightModule } from '@modules/sales-insight';
 import { SearchModule } from '@modules/search';
 import { ServiceDeliveryModule } from '@modules/service-delivery';
+import { SetupTemplateModule } from '@modules/setup-template';
 import { SubscriptionModule } from '@modules/subscription';
 import { TaskModule } from '@modules/task';
 import { TenantModule } from '@modules/tenant';
@@ -89,6 +93,8 @@ const EVENT_MAX_LISTENERS = 50;
     HealthModule,
     SearchRegistryModule,
     TrashRegistryModule,
+    ImportRegistryModule,
+    SetupRegistryModule,
     PaymentModule,
     // core
     TenantModule,
@@ -109,6 +115,8 @@ const EVENT_MAX_LISTENERS = 50;
     TicketModule,
     SearchModule,
     TrashModule,
+    DataImportModule,
+    SetupTemplateModule,
     AutomationModule,
     AccountingModule,
     PortalModule,

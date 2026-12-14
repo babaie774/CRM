@@ -1,6 +1,7 @@
 import { CommunicationModule } from '@modules/communication';
 import { IdentityModule } from '@modules/identity';
 import { NotificationModule } from '@modules/notification';
+import { SetupTemplateModule } from '@modules/setup-template';
 import { TenantModule } from '@modules/tenant';
 
 import { Module } from '@nestjs/common';
@@ -59,6 +60,7 @@ import {
     IdentityModule,
     CommunicationModule,
     NotificationModule,
+    SetupTemplateModule,
   ],
   controllers: [
     VendorPlanController,

@@ -20,6 +20,7 @@ import {
   SharedResource,
 } from './domain/entity';
 import { EXT_QUERY_PORT, EXT_STORE_PORT } from './domain/interface';
+import { ObjectTypeSetupContributor } from './infra/provider';
 import { ExtQueryRepository } from './infra/repository';
 import {
   ApprovalController,
@@ -79,6 +80,7 @@ import {
     PortalPageController,
   ],
   providers: [
+    ObjectTypeSetupContributor,
     TenantStoreRepository,
     ExtQueryRepository,
     { provide: EXT_STORE_PORT, useExisting: TenantStoreRepository },

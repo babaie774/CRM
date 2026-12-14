@@ -18,6 +18,7 @@ import {
   ServiceJob,
 } from './domain/entity';
 import { SD_STORE_PORT } from './domain/interface';
+import { GroupSessionSetupContributor } from './infra/provider';
 import {
   DocumentRequestController,
   GroupSessionController,
@@ -70,6 +71,7 @@ import {
     PortalServicesController,
   ],
   providers: [
+    GroupSessionSetupContributor,
     TenantStoreRepository,
     { provide: SD_STORE_PORT, useExisting: TenantStoreRepository },
     StaffAccessService,

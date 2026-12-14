@@ -153,4 +153,33 @@ export const EN_MESSAGES_PART_4: Record<string, string> = {
   'شماره تماس بیمار در نوبت نبود': 'The booking had no patient phone number',
   'زمان نوبت درست نیست': 'The booking time is not valid',
   'نوبتی برای لغو پیدا نشد': 'No booking was found to cancel',
+  'قالب‌های درون‌ریزی دریافت شد': 'Import presets loaded',
+  'درون‌ریزی‌ها دریافت شد': 'Imports loaded',
+  'درون‌ریزی دریافت شد': 'Import loaded',
+  'درون‌ریزی ساخته شد': 'Import created',
+  'ردیف‌ها دریافت شد': 'Rows received',
+  'فایل بررسی شد': 'File checked',
+  'ردیف‌ها وارد شد': 'Rows imported',
+  'درون‌ریزی حذف شد': 'Import deleted',
+  'درون‌ریزی پیدا نشد': 'Import not found',
+  'این نوع داده برای درون‌ریزی در دسترس نیست':
+    'This kind of data cannot be imported here',
+  'ستون انتخاب‌شده در فایل نیست': 'The chosen column is not in the file',
+  'ستون فیلدهای لازم انتخاب نشده است':
+    'A column for every required field is needed',
+  'این درون‌ریزی در این وضعیت نیست': 'The import is not in this state',
+  'فایل بیش از حد مجاز ردیف دارد؛ آن را چند تکه کنید':
+    'The file has too many rows; split it into parts',
+  'تعداد ستون‌های ردیف با سرستون‌ها یکی نیست':
+    'A row has more cells than the header',
+  'هیچ ردیف درستی برای ورود نیست': 'There are no valid rows to import',
+  'قالب‌های راه‌اندازی دریافت شد': 'Ready-made setups loaded',
+  'قالب راه‌اندازی نصب شد': 'Ready-made setup installed',
+  'این قالب قبلاً نصب شده است': 'This setup is installed already',
+  'داده‌های نمونه حذف شد': 'Sample data removed',
+  'داده نمونه‌ای برای حذف نیست': 'There is no sample data to remove',
+  'وضعیت شروع کار دریافت شد': 'Getting-started status loaded',
+  'راهنماها دریافت شد': 'Guides loaded',
+  'راهنما بسته شد': 'Guide closed',
+  'راهنماها دوباره نمایش داده می‌شوند': 'Guides will show again',
 };
