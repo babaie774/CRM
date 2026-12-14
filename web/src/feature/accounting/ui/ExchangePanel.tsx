@@ -60,7 +60,7 @@ export function ExchangePanel({
 }: {
   connection: AccountingConnection;
 }) {
-  const exchange = useAccountingExchange();
+  const exchange = useAccountingExchange(connection.preset);
   const [balances, setBalances] = useState<string | undefined>();
   const isFile = connection.provider === 'file';
   const imported = exchange.importResult;

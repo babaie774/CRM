@@ -2691,5 +2691,20 @@
   "خرج شده": "Passed on",
   "عودت داده شده": "Returned",
   "باطل شده": "Cancelled",
-  "چکی برای این مخاطب ثبت نشده است.": "No cheques for this contact yet."
+  "چکی برای این مخاطب ثبت نشده است.": "No cheques for this contact yet.",
+  "نرم‌افزار حسابداری آماده": "Ready-made accounting package",
+  "برای سپیدار، همکاران سیستم و محک، قالب فایل و کدهای حساب شروع (درآمد، دریافتنی، مالیات، تخفیف و بانک) آماده است. کدهایی که قبلاً نگاشت کرده‌اید دست نمی‌خورد. ستون‌ها را یک بار با نسخه نرم‌افزار خودتان مقایسه کنید.": "Sepidar, Hamkaran and Mahak come with a ready file layout and starting account codes (revenue, receivable, tax, discount and bank). Codes you already mapped are kept. Compare the columns with your own software version once.",
+  "نرم‌افزار": "Software",
+  "اعمال تنظیمات آماده": "Apply ready-made setup",
+  "قالب فعلی خروجی: {0}": "Current export layout: {0}",
+  "اعمال شد. {0} کد حساب شروع ذخیره شد.": "Applied. {0} starting account codes were saved.",
+  "حساب دفتر کل": "Ledger account",
+  "عمومی (ستون‌های انگلیسی)": "Generic (English columns)",
+  "سپیدار": "Sepidar",
+  "همکاران سیستم": "Hamkaran System",
+  "محک": "Mahak",
+  "فایل با ستون‌های انگلیسی؛ برای واسط یا نرم‌افزاری که خودتان ستون‌هایش را تنظیم می‌کنید.": "A file with English columns, for a bridge or software whose columns you set up yourself.",
+  "یک ردیف برای هر قلم فاکتور با عنوان‌های فارسی و تاریخ شمسی، برای ورود فاکتور فروش از اکسل.": "One row per invoice line with Persian titles and Jalali dates, for importing sales invoices from Excel.",
+  "سند حسابداری تراز: بدهکار و بستانکار هر فاکتور، برگشت و دریافت، با تاریخ شمسی.": "A balanced accounting voucher: debit and credit of each invoice, return and receipt, with Jalali dates.",
+  "یک ردیف برای هر قلم فاکتور با عنوان‌های فارسی، تلفن طرف حساب و تاریخ شمسی.": "One row per invoice line with Persian titles, the party's phone and Jalali dates."
 }

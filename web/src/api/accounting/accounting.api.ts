@@ -11,7 +11,14 @@ export type AccountingCurrency = 'IRR' | 'IRT';
 export type AccountingRounding = 'half_up' | 'down' | 'up';
 export type AccountingOwner = 'crm' | 'accounting';
 export type AccountingMappingKind =
-  'counterparty' | 'product' | 'revenue_account' | 'cost_center' | 'tax_code';
+  | 'counterparty'
+  | 'product'
+  | 'revenue_account'
+  | 'cost_center'
+  | 'tax_code'
+  | 'ledger_account';
+/** Ready-made setup and file layout of a known package (26.11). */
+export type AccountingPreset = 'generic' | 'sepidar' | 'hamkaran' | 'mahak';
 export type AccountingDocumentType =
   'invoice' | 'credit_note' | 'receipt' | 'settlement';
 export type AccountingDirection = 'outbound' | 'inbound';
@@ -40,6 +47,7 @@ export interface AccountingConnection {
   hasToken: boolean;
   currency: AccountingCurrency;
   rounding: AccountingRounding;
+  preset: AccountingPreset;
   ownership: AccountingOwnership;
   settlementsPulledAt: string | null;
   lastReconciledAt: string | null;
@@ -207,7 +215,22 @@ export const useMatchSettlementMutation = () =>
 
 /** Marks the waiting documents as exported, so the file is the only copy. */
 export const useExportAccountingMutation = () =>
-  useAccountingMutation(() => apiDownload('/accounting/export'));
+  useAccountingMutation((layout: AccountingPreset) =>
+    apiDownload(`/accounting/export?layout=${layout}`)
+  );
+
+export interface ApplyAccountingPresetResult {
+  preset: AccountingPreset;
+  addedMappings: number;
+}
+
+/** Picks the package's file layout and saves its starting account codes. */
+export const useApplyAccountingPresetMutation = () =>
+  useAccountingMutation((preset: AccountingPreset) =>
+    apiSend<ApplyAccountingPresetResult>('POST', '/accounting/presets', {
+      preset,
+    })
+  );
 
 export const useImportSettlementsMutation = () =>
   useAccountingMutation((csv: string) =>

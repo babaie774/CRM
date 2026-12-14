@@ -9,6 +9,7 @@ import { useAccountingConnection } from '../hooks/useAccounting';
 import { ConnectionPanel } from './ConnectionPanel';
 import { ExchangePanel } from './ExchangePanel';
 import { MappingsPanel } from './MappingsPanel';
+import { PresetPanel } from './PresetPanel';
 import { SyncItemsPanel } from './SyncItemsPanel';
 
 export function AccountingPage() {
@@ -21,6 +22,7 @@ export function AccountingPage() {
       <ConnectionPanel canEdit={session.isOwner} />
       {connection ? (
         <>
+          <PresetPanel connection={connection} canEdit={session.isManager} />
           <SyncItemsPanel />
           <ExchangePanel connection={connection} />
           <MappingsPanel />

@@ -2,7 +2,7 @@ import { toCsv } from '@modules/base/core/domain/util';
 
 import { Inject, Injectable } from '@nestjs/common';
 
-import { ACCOUNTING_CSV_MAX_ROWS, CSV_BOM } from '../../domain/constant';
+import { ACCOUNTING_CSV_MAX_ROWS } from '../../domain/constant';
 import {
   AccountingLedgerKey,
   AccountingMappingKind,
@@ -125,7 +125,7 @@ export class AccountingExportService {
       { status: AccountingSyncStatus.EXPORTED, processedAt: new Date() }
     );
     return table
-      ? CSV_BOM + toCsv(table.header, table.rows)
+      ? toCsv(table.header, table.rows)
       : toCsv(EXPORT_HEADER, documents.flatMap(exportRows));
   }
 

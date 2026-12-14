@@ -3,12 +3,21 @@ import type {
   AccountingDocumentType,
   AccountingMappingKind,
   AccountingOwner,
+  AccountingPreset,
   AccountingSyncStatus,
 } from '../hooks/types';
 import type { ChipTone } from '@/shared/components/base/Chip';
 
 export const ACCOUNTING_TEXT = localized({
   TITLE: 'اتصال به حسابداری',
+  PRESET: 'نرم‌افزار حسابداری آماده',
+  PRESET_HINT:
+    'برای سپیدار، همکاران سیستم و محک، قالب فایل و کدهای حساب شروع (درآمد، دریافتنی، مالیات، تخفیف و بانک) آماده است. کدهایی که قبلاً نگاشت کرده‌اید دست نمی‌خورد. ستون‌ها را یک بار با نسخه نرم‌افزار خودتان مقایسه کنید.',
+  PRESET_FIELD: 'نرم‌افزار',
+  PRESET_APPLY: 'اعمال تنظیمات آماده',
+  PRESET_CURRENT: (name: string) => `قالب فعلی خروجی: ${name}`,
+  PRESET_DONE: (count: string) =>
+    `اعمال شد. ${count} کد حساب شروع ذخیره شد.`,
   LOAD_ERROR: 'دریافت اطلاعات حسابداری ممکن نشد',
   CONNECTION: 'تنظیمات اتصال',
   CONNECTION_HINT:
@@ -132,7 +141,26 @@ export const MAPPING_KIND_LABELS: Record<AccountingMappingKind, string> =
     revenue_account: 'حساب درآمد',
     cost_center: 'مرکز هزینه',
     tax_code: 'کد مالیات',
+    ledger_account: 'حساب دفتر کل',
   });
+
+export const PRESET_LABELS: Record<AccountingPreset, string> = localized({
+  generic: 'عمومی (ستون‌های انگلیسی)',
+  sepidar: 'سپیدار',
+  hamkaran: 'همکاران سیستم',
+  mahak: 'محک',
+});
+
+export const PRESET_HINTS: Record<AccountingPreset, string> = localized({
+  generic:
+    'فایل با ستون‌های انگلیسی؛ برای واسط یا نرم‌افزاری که خودتان ستون‌هایش را تنظیم می‌کنید.',
+  sepidar:
+    'یک ردیف برای هر قلم فاکتور با عنوان‌های فارسی و تاریخ شمسی، برای ورود فاکتور فروش از اکسل.',
+  hamkaran:
+    'سند حسابداری تراز: بدهکار و بستانکار هر فاکتور، برگشت و دریافت، با تاریخ شمسی.',
+  mahak:
+    'یک ردیف برای هر قلم فاکتور با عنوان‌های فارسی، تلفن طرف حساب و تاریخ شمسی.',
+});
 
 export const SYNC_STATUS_LABELS: Record<AccountingSyncStatus, string> =
   localized({

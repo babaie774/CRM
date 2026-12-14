@@ -31,5 +31,3 @@ export const PRESET_ACCOUNT_CODES = {
   discount: '4103',
   bank: '1102',
 };
-/** Byte order mark, so Excel opens a Persian CSV as UTF-8. */
-export const CSV_BOM = '﻿';

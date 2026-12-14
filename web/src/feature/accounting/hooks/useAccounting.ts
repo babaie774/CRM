@@ -7,6 +7,7 @@ import {
   useAccountingItemsQuery,
   useAccountingMappingsQuery,
   useAccountingSummaryQuery,
+  useApplyAccountingPresetMutation,
   useDeleteAccountingMappingMutation,
   useExportAccountingMutation,
   useImportSettlementsMutation,
@@ -17,12 +18,13 @@ import {
   useSaveAccountingConnectionMutation,
   useSaveAccountingMappingMutation,
   type AccountingDirection,
+  type AccountingPreset,
   type AccountingSyncStatus,
   type SaveAccountingConnectionInput,
   type SaveAccountingMappingInput,
 } from '@/api';
 
-const EXPORT_FILE_NAME = 'accounting-export.csv';
+const exportFileName = (layout: string) => `accounting-${layout}.csv`;
 
 export function useAccountingConnection() {
   const query = useAccountingConnectionQuery();
@@ -100,7 +102,7 @@ const saveFile = (blob: Blob, name: string) => {
   URL.revokeObjectURL(url);
 };
 
-export function useAccountingExchange() {
+export function useAccountingExchange(layout: AccountingPreset) {
   const exporter = useExportAccountingMutation();
   const importer = useImportSettlementsMutation();
   const pull = usePullSettlementsMutation();
@@ -109,8 +111,8 @@ export function useAccountingExchange() {
     isExporting: exporter.isPending,
     exportError: exporter.error?.message,
     exportFile: () =>
-      exporter.mutate(undefined, {
-        onSuccess: blob => saveFile(blob, EXPORT_FILE_NAME),
+      exporter.mutate(layout, {
+        onSuccess: blob => saveFile(blob, exportFileName(layout)),
       }),
     isImporting: importer.isPending,
     importError: importer.error?.message,
@@ -124,5 +126,19 @@ export function useAccountingExchange() {
     reconcileError: reconcile.error?.message,
     reconcileResult: reconcile.data,
     reconcile: (csv?: string) => reconcile.mutate(csv),
+  };
+}
+
+/** Ready-made setup for Sepidar, Hamkaran or Mahak (26.11). */
+export function useAccountingPreset(current: AccountingPreset) {
+  const apply = useApplyAccountingPresetMutation();
+  const [preset, setPreset] = useState<AccountingPreset>(current);
+  return {
+    preset,
+    setPreset,
+    isApplying: apply.isPending,
+    error: apply.error?.message,
+    result: apply.data ?? null,
+    apply: () => apply.mutate(preset),
   };
 }

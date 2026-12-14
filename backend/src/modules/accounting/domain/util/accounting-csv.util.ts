@@ -1,6 +1,6 @@
 import { parseCsv } from '@modules/base/core/domain/util';
 
-import { CSV_BOM, IMPORT_HEADER_ALIASES } from '../constant';
+import { IMPORT_HEADER_ALIASES } from '../constant';
 import { ExternalBalance, ExternalSettlement } from '../interface';
 
 import { parseFlexibleDate } from './jalali-date.util';
@@ -12,7 +12,7 @@ const readTable = (text: string, needed: string[]): Row[] | null => {
   const [header, ...rows] = parseCsv(text);
   if (!header) return null;
   const names = header.map(name => {
-    const clean = name.replace(CSV_BOM, '').trim();
+    const clean = name.trim();
     return IMPORT_HEADER_ALIASES[clean] ?? clean.toLowerCase();
   });
   if (needed.some(name => !names.includes(name))) return null;

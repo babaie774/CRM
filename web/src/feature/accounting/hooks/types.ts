@@ -7,6 +7,8 @@ export type {
   AccountingMappingKind,
   AccountingOwner,
   AccountingOwnership,
+  AccountingPreset,
+  ApplyAccountingPresetResult,
   AccountingProvider,
   AccountingRounding,
   AccountingSyncItem,
