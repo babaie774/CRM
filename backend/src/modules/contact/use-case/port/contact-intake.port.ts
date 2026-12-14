@@ -23,6 +23,8 @@ export interface ContactIntakePort {
   findOrCreate(input: ContactIntakeInput): Promise<ContactIntakeResult>;
   /** The lead's expert becomes the contact's owner when it has none, so they can see it. */
   assignOwnerIfEmpty(contactId: string, userId: string): Promise<void>;
+  /** A permanent no from the call bank stops automated messages too (27.10). */
+  markDoNotContact(phone: string): Promise<void>;
 }
 
 export const CONTACT_INTAKE_PORT = Symbol('CONTACT_INTAKE_PORT');

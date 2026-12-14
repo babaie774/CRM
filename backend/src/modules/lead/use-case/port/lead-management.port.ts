@@ -37,6 +37,12 @@ export interface LeadManagementPort {
     userId: string | null,
     note: string
   ): Promise<void>;
+  /** Every open lead of a user to a successor or the queue, with history (27.11). */
+  transferOpen(
+    fromUserId: string,
+    toUserId: string | null,
+    note: string
+  ): Promise<number>;
   setAutoScore(leadId: string, score: number): Promise<void>;
   /** Links a lead to the campaign its utm_campaign names (02.09). */
   setCampaign(leadId: string, campaignId: string): Promise<void>;

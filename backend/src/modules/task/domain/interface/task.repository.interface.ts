@@ -41,6 +41,8 @@ export interface TaskRepositoryPort {
   save(task: Task): Promise<Task>;
   softDelete(id: string): Promise<void>;
   moveContact(fromId: string, toId: string): Promise<void>;
+  /** Open tasks and their reminders move to another user (27.11). */
+  reassignOpen(fromUserId: string, toUserId: string): Promise<number>;
 }
 
 export const TASK_REPOSITORY_TOKEN = Symbol('TASK_REPOSITORY_TOKEN');

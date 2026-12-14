@@ -12,6 +12,8 @@ export interface SystemTaskInput {
 export interface TaskCreationPort {
   /** Assignee must be an active member; returns null when they are not. */
   createForSystem(input: SystemTaskInput): Promise<string | null>;
+  /** Hands a leaving user's open tasks and reminders to a successor (27.11). */
+  reassignOpen(fromUserId: string, toUserId: string): Promise<number>;
 }
 
 export const TASK_CREATION_PORT = Symbol('TASK_CREATION_PORT');

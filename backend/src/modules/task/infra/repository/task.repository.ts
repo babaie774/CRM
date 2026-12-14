@@ -176,6 +176,16 @@ export class TaskRepository implements TaskRepositoryPort {
     return this.scoped.moveContact(fromId, toId);
   }
 
+  async reassignOpen(fromUserId: string, toUserId: string): Promise<number> {
+    const result = await this.scoped
+      .scopedUpdate()
+      .set({ assigneeUserId: toUserId })
+      .andWhere('assignee_user_id = :fromUserId', { fromUserId })
+      .andWhere('status = :status', { status: TaskStatus.OPEN })
+      .execute();
+    return result.affected ?? 0;
+  }
+
   private applyView(
     query: SelectQueryBuilder<Task>,
     view: TaskView,

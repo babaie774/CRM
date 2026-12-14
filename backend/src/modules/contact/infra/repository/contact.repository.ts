@@ -98,6 +98,18 @@ export class ContactRepository implements ContactRepositoryPort {
     );
   }
 
+  async markDoNotContactByPhone(phone: string): Promise<number> {
+    const result = await this.scoped.orm.update(
+      {
+        tenantId: this.scoped.tenantId(),
+        phones: ArrayContains([phone]),
+        isDoNotContact: false,
+      },
+      { isDoNotContact: true }
+    );
+    return result.affected ?? 0;
+  }
+
   async findDistinctTags(limit: number): Promise<string[]> {
     const rows = await this.scoped
       .scopedQuery(ALIAS)

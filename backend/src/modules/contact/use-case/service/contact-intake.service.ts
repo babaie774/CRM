@@ -62,4 +62,8 @@ export class ContactIntakeService implements ContactIntakePort {
   assignOwnerIfEmpty(contactId: string, userId: string): Promise<void> {
     return this.contacts.setOwnerIfEmpty(contactId, userId);
   }
+
+  async markDoNotContact(phone: string): Promise<void> {
+    await this.contacts.markDoNotContactByPhone(normalizePhone(phone));
+  }
 }

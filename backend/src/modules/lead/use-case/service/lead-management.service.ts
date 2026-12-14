@@ -55,6 +55,23 @@ export class LeadManagementService implements LeadManagementPort {
     await this.assignment.assignTo(lead, userId, { note, isSystem: true });
   }
 
+  async transferOpen(
+    fromUserId: string,
+    toUserId: string | null,
+    note: string
+  ): Promise<number> {
+    let total = 0;
+    for (;;) {
+      const moved = await this.assignment.transfer({
+        fromUserId,
+        toUserId,
+        reason: note,
+      });
+      total += moved;
+      if (moved < LEAD_BATCH_SIZE) return total;
+    }
+  }
+
   setAutoScore(leadId: string, score: number): Promise<void> {
     return this.leads.setAutoScore(leadId, score);
   }

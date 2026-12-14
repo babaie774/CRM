@@ -47,4 +47,8 @@ export class TaskCreationService implements TaskCreationPort {
     });
     return task.id;
   }
+
+  reassignOpen(fromUserId: string, toUserId: string): Promise<number> {
+    return this.tasks.reassignOpen(fromUserId, toUserId);
+  }
 }

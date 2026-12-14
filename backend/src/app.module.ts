@@ -12,6 +12,7 @@ import { RepositoryModule } from '@modules/base/repository/repository.module';
 import { RequestContextModule } from '@modules/base/request-context/request-context.module';
 import { SearchRegistryModule } from '@modules/base/search/search.module';
 import { TrashRegistryModule } from '@modules/base/trash/trash.module';
+import { CallBankModule } from '@modules/call-bank';
 import { CallCenterModule } from '@modules/call-center';
 import { CampaignModule } from '@modules/campaign';
 import { CatalogModule } from '@modules/catalog';
@@ -93,6 +94,7 @@ const EVENT_MAX_LISTENERS = 50;
     // marketing add-on
     DealModule,
     CallCenterModule,
+    CallBankModule,
     EducationModule,
     ClinicModule,
     CampaignModule,
