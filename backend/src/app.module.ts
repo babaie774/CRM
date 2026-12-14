@@ -39,6 +39,7 @@ import { NotificationModule } from '@modules/notification';
 import { OrderModule } from '@modules/order';
 import { PortalModule } from '@modules/portal';
 import { ReportModule } from '@modules/report';
+import { ResellerModule } from '@modules/reseller';
 import { SalesGrowthModule } from '@modules/sales-growth';
 import { SalesInsightModule } from '@modules/sales-insight';
 import { SearchModule } from '@modules/search';
@@ -118,6 +119,7 @@ const EVENT_MAX_LISTENERS = 50;
     ExtensibilityModule,
     InboxModule,
     ServiceDeliveryModule,
+    ResellerModule,
     DocumentTemplateModule,
   ],
 })
