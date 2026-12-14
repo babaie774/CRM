@@ -1,5 +1,6 @@
 import { RoleType } from '@modules/base/auth/domain/enum';
 import { Roles } from '@modules/base/auth/presentation/decorator';
+import { ok, One } from '@modules/base/response/use-case/factory';
 import { ApiEndpoint } from '@modules/base/swagger/presentation/decorator';
 
 import {
@@ -29,8 +30,6 @@ import {
   SaveObjectTypeRequestDto,
 } from '../../use-case/dto';
 import { LayoutService, ObjectTypeService } from '../../use-case/service';
-
-import { ok, One } from './ext-response.util';
 
 @ApiTags('Extensibility')
 @Controller('extensibility/types')

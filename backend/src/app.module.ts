@@ -27,6 +27,7 @@ import { EducationModule } from '@modules/education';
 import { ExtensibilityModule } from '@modules/extensibility';
 import { FinanceModule } from '@modules/finance';
 import { IdentityModule } from '@modules/identity';
+import { InboxModule } from '@modules/inbox';
 import { IntegrationModule } from '@modules/integration';
 import { InvoiceModule } from '@modules/invoice';
 import { LeadModule } from '@modules/lead';
@@ -113,6 +114,7 @@ const EVENT_MAX_LISTENERS = 50;
     SubscriptionModule,
     FinanceModule,
     ExtensibilityModule,
+    InboxModule,
   ],
 })
 export class AppModule {}

@@ -1,6 +1,7 @@
 import { RoleType } from '@modules/base/auth/domain/enum';
 import { Roles } from '@modules/base/auth/presentation/decorator';
 import { IdParam } from '@modules/base/core/presentation/decorator';
+import { ok, One } from '@modules/base/response/use-case/factory';
 import { ApiEndpoint } from '@modules/base/swagger/presentation/decorator';
 
 import { Body, Controller, Get, Post, Put, Query } from '@nestjs/common';
@@ -22,8 +23,6 @@ import {
   SaveResourceRequestDto,
 } from '../../use-case/dto';
 import { BookingService } from '../../use-case/service';
-
-import { ok, One } from './ext-response.util';
 
 @ApiTags('Extensibility')
 @Controller('extensibility')

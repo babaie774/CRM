@@ -1,6 +1,3 @@
-import { TenantOwnedEntity } from '@modules/base/repository/domain/entity';
-import { Page, PageRequest } from '@modules/base/repository/domain/interface';
-import { TenantScopedRepository } from '@modules/base/repository/infra/repository';
 import { RequestContextService } from '@modules/base/request-context/use-case/service';
 
 import { Injectable } from '@nestjs/common';
@@ -13,9 +10,17 @@ import {
   FindOptionsWhere,
 } from 'typeorm';
 
-import { ExtStore, ExtStorePort } from '../../domain/interface';
+import { TenantOwnedEntity } from '../../domain/entity';
+import {
+  Page,
+  PageRequest,
+  TenantStore,
+  TenantStorePort,
+} from '../../domain/interface';
 
-class ScopedStore<T extends TenantOwnedEntity> implements ExtStore<T> {
+import { TenantScopedRepository } from './tenant-scoped.repository';
+
+class ScopedStore<T extends TenantOwnedEntity> implements TenantStore<T> {
   constructor(private readonly scoped: TenantScopedRepository<T>) {}
 
   findById(id: string): Promise<T | null> {
@@ -61,10 +66,10 @@ class ScopedStore<T extends TenantOwnedEntity> implements ExtStore<T> {
 
 /** One tenant-scoped store per table, made on first use. */
 @Injectable()
-export class ExtStoreRepository implements ExtStorePort {
+export class TenantStoreRepository implements TenantStorePort {
   private readonly stores = new Map<
     EntityTarget<TenantOwnedEntity>,
-    ExtStore<TenantOwnedEntity>
+    TenantStore<TenantOwnedEntity>
   >();
 
   constructor(
@@ -72,9 +77,9 @@ export class ExtStoreRepository implements ExtStorePort {
     private readonly context: RequestContextService
   ) {}
 
-  of<T extends TenantOwnedEntity>(entity: EntityTarget<T>): ExtStore<T> {
+  of<T extends TenantOwnedEntity>(entity: EntityTarget<T>): TenantStore<T> {
     const known = this.stores.get(entity as EntityTarget<TenantOwnedEntity>);
-    if (known) return known as ExtStore<T>;
+    if (known) return known as TenantStore<T>;
     const store = new ScopedStore<T>(
       new TenantScopedRepository<T>(
         this.dataSource.getRepository(entity),
@@ -83,7 +88,7 @@ export class ExtStoreRepository implements ExtStorePort {
     );
     this.stores.set(
       entity as EntityTarget<TenantOwnedEntity>,
-      store as unknown as ExtStore<TenantOwnedEntity>
+      store as unknown as TenantStore<TenantOwnedEntity>
     );
     return store;
   }

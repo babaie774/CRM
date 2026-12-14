@@ -82,6 +82,9 @@ export const readEnvironment = (): Environment => ({
   ai: {
     allowPrivateEndpoint: process.env.AI_ALLOW_PRIVATE_ENDPOINT === 'true',
   },
+  messenger: {
+    apiBaseOverride: process.env.MESSENGER_API_BASE_OVERRIDE ?? '',
+  },
   payment: readPayment(),
 });
 

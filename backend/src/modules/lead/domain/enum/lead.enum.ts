@@ -39,6 +39,8 @@ export enum LeadChannel {
   API = 'api',
   /** An unknown caller turned into a lead by the operator (02.05). */
   CALL = 'call',
+  /** A chat on the website or a messenger, after the chatbot (02.06, 25.03). */
+  CHAT = 'chat',
 }
 
 export enum LeadHistoryKind {

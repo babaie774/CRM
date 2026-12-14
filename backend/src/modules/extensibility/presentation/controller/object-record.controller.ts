@@ -1,4 +1,5 @@
 import { IdParam } from '@modules/base/core/presentation/decorator';
+import { Many, ok, okPage, One } from '@modules/base/response/use-case/factory';
 import { ApiEndpoint } from '@modules/base/swagger/presentation/decorator';
 
 import {
@@ -29,8 +30,6 @@ import {
   SaveRecordRequestDto,
 } from '../../use-case/dto';
 import { ObjectRecordService } from '../../use-case/service';
-
-import { Many, ok, okPage, One } from './ext-response.util';
 
 @ApiTags('Extensibility')
 @Controller('extensibility/types/:key/records')

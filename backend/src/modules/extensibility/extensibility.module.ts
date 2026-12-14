@@ -1,3 +1,4 @@
+import { TenantStoreRepository } from '@modules/base/repository/infra/repository';
 import { ContactModule } from '@modules/contact';
 import { PortalModule } from '@modules/portal';
 
@@ -19,7 +20,7 @@ import {
   SharedResource,
 } from './domain/entity';
 import { EXT_QUERY_PORT, EXT_STORE_PORT } from './domain/interface';
-import { ExtQueryRepository, ExtStoreRepository } from './infra/repository';
+import { ExtQueryRepository } from './infra/repository';
 import {
   ApprovalController,
   BookingController,
@@ -78,9 +79,9 @@ import {
     PortalPageController,
   ],
   providers: [
-    ExtStoreRepository,
+    TenantStoreRepository,
     ExtQueryRepository,
-    { provide: EXT_STORE_PORT, useExisting: ExtStoreRepository },
+    { provide: EXT_STORE_PORT, useExisting: TenantStoreRepository },
     { provide: EXT_QUERY_PORT, useExisting: ExtQueryRepository },
     ConfigVersionService,
     ObjectTypeService,

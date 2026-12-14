@@ -1,6 +1,7 @@
 import { RoleType } from '@modules/base/auth/domain/enum';
 import { Roles } from '@modules/base/auth/presentation/decorator';
 import { IdParam } from '@modules/base/core/presentation/decorator';
+import { ok, One } from '@modules/base/response/use-case/factory';
 import { ApiEndpoint } from '@modules/base/swagger/presentation/decorator';
 
 import { Body, Controller, Get, Param, Post, Put, Query } from '@nestjs/common';
@@ -28,8 +29,6 @@ import {
   PortalPageService,
   RestoreService,
 } from '../../use-case/service';
-
-import { ok, One } from './ext-response.util';
 
 /** Versions, packages and portal pages: the managers' configuration screens. */
 @ApiTags('Extensibility')

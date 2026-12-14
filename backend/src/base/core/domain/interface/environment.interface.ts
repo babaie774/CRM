@@ -53,6 +53,12 @@ export interface AiEnvironment {
   allowPrivateEndpoint: boolean;
 }
 
+/** Messenger channels of the inbox (06.17, 25.02). */
+export interface MessengerEnvironment {
+  /** Dev only: one base URL that replaces every messenger API host. */
+  apiBaseOverride: string;
+}
+
 /** Online payment of subscription invoices (29.03), Zarinpal API v4. */
 export interface PaymentEnvironment {
   /** Empty = online payment is off; staff record payments by hand. */
@@ -70,5 +76,6 @@ export interface Environment {
   storage: StorageEnvironment;
   telephony: TelephonyEnvironment;
   ai: AiEnvironment;
+  messenger: MessengerEnvironment;
   payment: PaymentEnvironment;
 }

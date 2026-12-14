@@ -1,6 +1,7 @@
 import { RoleType } from '@modules/base/auth/domain/enum';
 import { Roles } from '@modules/base/auth/presentation/decorator';
 import { IdParam } from '@modules/base/core/presentation/decorator';
+import { Many, ok, okPage, One } from '@modules/base/response/use-case/factory';
 import { ApiEndpoint } from '@modules/base/swagger/presentation/decorator';
 
 import { Body, Controller, Get, Post, Put, Query } from '@nestjs/common';
@@ -27,8 +28,6 @@ import {
   ApprovalFlowService,
   ApprovalRequestService,
 } from '../../use-case/service';
-
-import { Many, ok, okPage, One } from './ext-response.util';
 
 type Request = One<ApprovalRequestResponseDto>;
 

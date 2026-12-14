@@ -1,32 +1,8 @@
-import { TenantOwnedEntity } from '@modules/base/repository/domain/entity';
-import { Page, PageRequest } from '@modules/base/repository/domain/interface';
-import {
-  EntityRef,
-  PartialOf,
-  WhereOf,
-} from '@modules/base/repository/domain/type/repository-orm-bridge.types';
+import { TenantStorePort } from '@modules/base/repository/domain/interface';
 
 import { ResourceBooking, SharedResource } from '../entity';
 
-/** The tenant-scoped reads and writes every table of this module needs. */
-export interface ExtStore<T> {
-  findById(id: string): Promise<T | null>;
-  findOne(where: WhereOf<T>): Promise<T | null>;
-  findAll(
-    where: WhereOf<T>,
-    order?: Partial<Record<keyof T, 'ASC' | 'DESC'>>,
-    take?: number
-  ): Promise<T[]>;
-  findPage(where: WhereOf<T>, page: PageRequest): Promise<Page<T>>;
-  count(where: WhereOf<T>): Promise<number>;
-  create(values: PartialOf<T>): Promise<T>;
-  save(entity: T): Promise<T>;
-  softDelete(id: string): Promise<void>;
-}
-
-export interface ExtStorePort {
-  of<T extends TenantOwnedEntity>(entity: EntityRef<T>): ExtStore<T>;
-}
+export type ExtStorePort = TenantStorePort;
 
 export interface BookingWindow {
   from: Date;
