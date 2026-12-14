@@ -9,3 +9,4 @@ export * from './portal-study.service';
 export * from './service-case.service';
 export * from './student-record.service';
 export * from './study-plan.service';
+export * from './study-plan-thread.registrar';

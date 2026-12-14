@@ -1,6 +1,7 @@
 import { ContactModule } from '@modules/contact';
 import { IdentityModule } from '@modules/identity';
 import { PortalModule } from '@modules/portal';
+import { ServiceDeliveryModule } from '@modules/service-delivery';
 import { TaskModule } from '@modules/task';
 import { TenantModule } from '@modules/tenant';
 
@@ -59,6 +60,7 @@ import {
   ServiceCaseService,
   StudentRecordService,
   StudyPlanService,
+  StudyPlanThreadRegistrar,
 } from './use-case/service';
 
 /**
@@ -82,6 +84,7 @@ import {
       DailyReport,
       EducationSettings,
     ]),
+    ServiceDeliveryModule,
     ContactModule,
     IdentityModule,
     PortalModule,
@@ -98,6 +101,7 @@ import {
     PortalEducationController,
   ],
   providers: [
+    StudyPlanThreadRegistrar,
     CaseAccessService,
     CaseUsageService,
     DailyReportService,

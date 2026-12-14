@@ -46,3 +46,5 @@ export const USAGE_HISTORY_MONTHS = 12;
 export const PORTAL_PLAN_LIMIT = 8;
 export const PORTAL_REPORT_DAYS = 30;
 export const ALERT_BATCH = 200;
+/** Record type of the weekly plan in record threads (25.25). */
+export const EDUCATION_THREAD_STUDY_PLAN = 'study_plan';
