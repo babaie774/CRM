@@ -27,6 +27,8 @@ export const PORTAL_TEXT = {
   EDUCATION: 'برنامه و گزارش تحصیلی',
   EDUCATION_HINT: 'برنامه هفتگی، گزارش روزانه و پیشرفت تحصیلی',
   SERVICES: 'خدمت‌ها و مدارک من',
+  RESELLER: 'پنل نمایندگی',
+  RESELLER_HINT: 'مشتریان، فروش و پورسانت شما',
   SERVICES_HINT: 'تأیید خدمت، فرستادن مدارک، جلسه‌های گروهی و سهمیه',
   NAME: 'نام',
   NO_FIELDS: 'اطلاعات دیگری برای نمایش نیست',
@@ -59,6 +61,7 @@ export const PORTAL_PATHS = {
   EDUCATION: '/portal/education',
   PAGE: (key: string) => `/portal/pages/${key}`,
   SERVICES: '/portal/services',
+  RESELLER: '/portal/reseller',
 } as const;
 
 export const PASSWORD_MIN_LENGTH = 8;

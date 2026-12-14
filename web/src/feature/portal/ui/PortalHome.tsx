@@ -75,6 +75,17 @@ export function PortalHome() {
           </span>
         </Link>
       ) : null}
+      {home.isReseller ? (
+        <Link
+          href={PORTAL_PATHS.RESELLER}
+          className="flex flex-col gap-1 rounded-lg border border-line bg-surface p-4 hover:bg-page focus-visible:outline-2 focus-visible:outline-accent"
+        >
+          <span className="font-bold text-info">{PORTAL_TEXT.RESELLER}</span>
+          <span className="text-sm text-muted">
+            {PORTAL_TEXT.RESELLER_HINT}
+          </span>
+        </Link>
+      ) : null}
       <Link
         href={PORTAL_PATHS.SERVICES}
         className="flex flex-col gap-1 rounded-lg border border-line bg-surface p-4 hover:bg-page focus-visible:outline-2 focus-visible:outline-accent"

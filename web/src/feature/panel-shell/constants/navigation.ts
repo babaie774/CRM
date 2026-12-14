@@ -45,6 +45,12 @@ export const NAVIGATION: NavigationItem[] = [
   { href: '/deals', label: 'فهرست معاملات', packageKey: 'marketing' },
   { href: '/campaigns', label: 'کمپین‌ها', packageKey: 'marketing' },
   {
+    href: '/resellers',
+    label: 'نمایندگان فروش',
+    packageKey: 'marketing',
+    access: 'managers',
+  },
+  {
     href: '/segments',
     label: 'گروه‌های هوشمند',
     packageKey: 'marketing',

@@ -24,6 +24,7 @@ export * from './portal/portal-accounts.api';
 export * from './portal/portal.api';
 export * from './leads/leads.api';
 export * from './campaigns/campaigns.api';
+export * from './reseller/reseller.api';
 export * from './sales-insights/sales-insights.api';
 export * from './marketing-automation/marketing-automation.api';
 export * from './sales-growth/sales-growth.api';
