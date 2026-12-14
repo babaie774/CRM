@@ -1,0 +1,57 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+
+import { apiGet, apiSend } from '../http/request';
+
+export type RoleType = 'ADMIN' | 'SUPPORT' | 'OWNER' | 'MANAGER' | 'AGENT';
+export type PackageKey = 'core' | 'marketing' | 'education' | 'clinic';
+
+export interface Profile {
+  userId: string;
+  fullName: string;
+  phone: string;
+  role: RoleType;
+  tenantId: string | null;
+  tenantName: string | null;
+  packages: PackageKey[];
+  isPlatformStaff: boolean;
+}
+
+export interface LoginInput {
+  tenantSlug?: string;
+  phone: string;
+  password: string;
+}
+
+export const PROFILE_QUERY_KEY = ['auth', 'me'] as const;
+
+export const useProfileQuery = () =>
+  useQuery({
+    queryKey: PROFILE_QUERY_KEY,
+    queryFn: () => apiGet<Profile>('/auth/me'),
+    retry: false,
+    staleTime: Infinity,
+  });
+
+/** A new session starts with an empty cache: nothing of another user is reused. */
+export const useLoginMutation = () => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (input: LoginInput) =>
+      apiSend<Profile>('POST', '/auth/login', input),
+    onSuccess: () => client.clear(),
+  });
+};
+
+export const useLogoutMutation = () => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () => apiSend<null>('POST', '/auth/logout'),
+    onSettled: () => client.clear(),
+  });
+};
+
+/** Silent resume on the login page: the refresh cookie is sent only to /api/auth. */
+export const useResumeSessionMutation = () =>
+  useMutation({
+    mutationFn: () => apiSend<null>('POST', '/auth/refresh'),
+  });

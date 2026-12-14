@@ -1,5 +1,6 @@
 const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? '';
-const apiOrigin = apiUrl ? new URL(apiUrl).origin : '';
+// A same-origin path such as /api is already covered by 'self'.
+const apiOrigin = /^https?:\/\//.test(apiUrl) ? new URL(apiUrl).origin : '';
 const isDevelopment = process.env.NODE_ENV !== 'production';
 
 // A new script, font, image, frame or API origin is a security change:

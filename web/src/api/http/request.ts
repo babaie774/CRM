@@ -9,26 +9,98 @@ interface ApiEnvelope<T> {
   message: string;
   data?: T;
   errorCode?: string;
+  total?: number;
+  page?: number;
+  limit?: number;
+}
+
+export interface PageResult<T> {
+  items: T[];
+  total: number;
+  page: number;
+  limit: number;
+}
+
+export type QueryParams = Record<
+  string,
+  string | number | boolean | null | undefined
+>;
+
+type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+
+interface RequestOptions {
+  method?: HttpMethod;
+  body?: unknown;
+  query?: QueryParams;
 }
 
 const NETWORK_ERROR_MESSAGE = 'ارتباط با سرور برقرار نشد';
 const NETWORK_ERROR_CODE = 'NETWORK_ERROR';
+const UNAUTHORIZED = 401;
+const REFRESH_PATH = '/auth/refresh';
+const AUTH_PATH_PREFIX = '/auth/';
 
-/** The one HTTP entry point of the panel. Features never call fetch directly. */
-export async function apiGet<T>(path: string): Promise<T> {
+const buildUrl = (path: string, query?: QueryParams): string => {
+  const params = new URLSearchParams();
+  Object.entries(query ?? {}).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== '')
+      params.set(key, String(value));
+  });
+  const search = params.toString();
+  return `${API_URL}${path}${search ? `?${search}` : ''}`;
+};
+
+async function send<T>(
+  path: string,
+  options: RequestOptions
+): Promise<{ response: Response; body: ApiEnvelope<T> | null }> {
+  const hasBody = options.body !== undefined;
   let response: Response;
   try {
-    response = await fetch(`${API_URL}${path}`, {
-      headers: { Accept: 'application/json' },
+    response = await fetch(buildUrl(path, options.query), {
+      method: options.method ?? 'GET',
+      headers: {
+        Accept: 'application/json',
+        ...(hasBody ? { 'Content-Type': 'application/json' } : {}),
+      },
+      body: hasBody ? JSON.stringify(options.body) : undefined,
+      credentials: 'include',
       cache: 'no-store',
     });
   } catch {
     throw new ApiError(NETWORK_ERROR_MESSAGE, 0, NETWORK_ERROR_CODE);
   }
-
   const body = (await response
     .json()
     .catch(() => null)) as ApiEnvelope<T> | null;
+  return { response, body };
+}
+
+let refreshing: Promise<boolean> | null = null;
+
+/** One refresh at a time; parallel 401s wait for the same attempt. */
+const refreshSession = (): Promise<boolean> => {
+  refreshing ??= send<unknown>(REFRESH_PATH, { method: 'POST' })
+    .then(({ response }) => response.ok)
+    .catch(() => false)
+    .finally(() => {
+      refreshing = null;
+    });
+  return refreshing;
+};
+
+async function request<T>(
+  path: string,
+  options: RequestOptions
+): Promise<ApiEnvelope<T>> {
+  let result = await send<T>(path, options);
+  const canRefresh =
+    result.response.status === UNAUTHORIZED &&
+    !path.startsWith(AUTH_PATH_PREFIX);
+  if (canRefresh && (await refreshSession())) {
+    result = await send<T>(path, options);
+  }
+  const { response, body } = result;
   if (!response.ok || !body?.success) {
     throw new ApiError(
       body?.message ?? NETWORK_ERROR_MESSAGE,
@@ -36,5 +108,33 @@ export async function apiGet<T>(path: string): Promise<T> {
       body?.errorCode ?? NETWORK_ERROR_CODE
     );
   }
+  return body;
+}
+
+/** The one HTTP entry point of the panel. Features never call fetch directly. */
+export async function apiGet<T>(path: string, query?: QueryParams): Promise<T> {
+  const body = await request<T>(path, { query });
   return body.data as T;
+}
+
+export async function apiPage<T>(
+  path: string,
+  query?: QueryParams
+): Promise<PageResult<T>> {
+  const body = await request<T[]>(path, { query });
+  return {
+    items: body.data ?? [],
+    total: body.total ?? 0,
+    page: body.page ?? 1,
+    limit: body.limit ?? 0,
+  };
+}
+
+export async function apiSend<T>(
+  method: Exclude<HttpMethod, 'GET'>,
+  path: string,
+  body?: unknown
+): Promise<T> {
+  const envelope = await request<T>(path, { method, body });
+  return envelope.data as T;
 }
