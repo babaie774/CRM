@@ -1,7 +1,12 @@
-import { PackageKey, RoleType } from '@modules/base/auth/domain/enum';
+import {
+  PackageKey,
+  RoleType,
+  AccessSection,
+} from '@modules/base/auth/domain/enum';
 import {
   RequirePackage,
   Roles,
+  AccessArea,
 } from '@modules/base/auth/presentation/decorator';
 import { IdParam } from '@modules/base/core/presentation/decorator';
 import {
@@ -63,6 +68,7 @@ type DealResponse = Promise<UnifiedGetResponse<DealResponseDto>>;
 
 @ApiTags('Deals')
 @Controller('deals')
+@AccessArea(AccessSection.DEALS)
 @RequirePackage(PackageKey.MARKETING)
 @Roles(RoleType.OWNER, RoleType.MANAGER, RoleType.AGENT)
 export class DealController {

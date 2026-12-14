@@ -1,5 +1,5 @@
-import { RoleType } from '@modules/base/auth/domain/enum';
-import { Roles } from '@modules/base/auth/presentation/decorator';
+import { RoleType, AccessSection } from '@modules/base/auth/domain/enum';
+import { Roles, AccessArea } from '@modules/base/auth/presentation/decorator';
 import {
   UnifiedGetResponse,
   UnifiedPaginatedResponse,
@@ -59,6 +59,7 @@ type InvoiceResponse = Promise<UnifiedGetResponse<InvoiceResponseDto>>;
 
 @ApiTags('Invoices')
 @Controller('invoices')
+@AccessArea(AccessSection.INVOICES)
 @Roles(RoleType.OWNER, RoleType.MANAGER, RoleType.AGENT)
 export class InvoiceController {
   constructor(

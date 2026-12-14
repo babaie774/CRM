@@ -1,11 +1,18 @@
 import { SetMetadata } from '@nestjs/common';
 
 import {
+  ACCESS_ACTION_KEY,
+  ACCESS_SECTION_KEY,
   IS_PUBLIC_ROUTE_KEY,
   ROUTE_PACKAGE_KEY,
   ROUTE_ROLES_KEY,
 } from '../../domain/constant';
-import { PackageKey, RoleType } from '../../domain/enum';
+import {
+  AccessAction,
+  AccessSection,
+  PackageKey,
+  RoleType,
+} from '../../domain/enum';
 
 /** The route needs no login (login, refresh, health). */
 export const Public = (): MethodDecorator & ClassDecorator =>
@@ -20,3 +27,16 @@ export const RequirePackage = (
   packageKey: PackageKey
 ): MethodDecorator & ClassDecorator =>
   SetMetadata(ROUTE_PACKAGE_KEY, packageKey);
+
+/**
+ * The matrix section a controller belongs to (12.13). A user with a custom
+ * role needs the right for the route's action in this section.
+ */
+export const AccessArea = (
+  section: AccessSection
+): MethodDecorator & ClassDecorator => SetMetadata(ACCESS_SECTION_KEY, section);
+
+/** Names the action when the HTTP method alone does not (export, or a POST that only reads). */
+export const AccessDoes = (
+  action: AccessAction
+): MethodDecorator & ClassDecorator => SetMetadata(ACCESS_ACTION_KEY, action);

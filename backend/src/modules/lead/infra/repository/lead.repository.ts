@@ -1,3 +1,4 @@
+import { AccessSection } from '@modules/base/auth/domain/enum';
 import { Page, PageRequest } from '@modules/base/repository/domain/interface';
 import { TenantScopedRepository } from '@modules/base/repository/infra/repository';
 import { RequestContextService } from '@modules/base/request-context/use-case/service';
@@ -39,6 +40,7 @@ export class LeadRepository implements LeadRepositoryPort {
   ) {
     this.scoped = new TenantScopedRepository(orm, context, {
       ownerField: 'ownerUserId',
+      section: AccessSection.LEADS,
     });
   }
 

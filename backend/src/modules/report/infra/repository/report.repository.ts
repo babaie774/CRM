@@ -12,11 +12,16 @@ import {
   CallsByUser,
   CallTotals,
   DealFigures,
+  OwnerFilter,
   ReportRepositoryPort,
   SalesFigures,
 } from '../../domain/interface';
 
 type Row = Record<string, string | null>;
+
+/** Owner filter on the fourth parameter; a null array keeps every owner. */
+const OWNER_CLAUSE =
+  'AND ($4::uuid[] IS NULL OR owner_user_id = ANY($4::uuid[]))';
 
 const toNumber = (value: string | null | undefined): number =>
   Number(value ?? 0);
@@ -48,36 +53,39 @@ export class ReportRepository implements ReportRepositoryPort {
     private readonly context: RequestContextService
   ) {}
 
-  async salesFigures(period: Period): Promise<SalesFigures> {
-    const params = [this.context.getTenantId(), period.from, period.to];
+  async salesFigures(
+    period: Period,
+    owners: OwnerFilter
+  ): Promise<SalesFigures> {
+    const params = [this.context.getTenantId(), period.from, period.to, owners];
     const [contacts, orders, invoices, payments] = await Promise.all([
       this.one(
         `SELECT COUNT(*) AS created,
                 COUNT(*) FILTER (WHERE lifecycle_stage IN ('prospect', 'customer')) AS qualified
          FROM contact
          WHERE tenant_id = $1 AND deleted_at IS NULL AND merged_into_id IS NULL
-           AND created_at >= $2 AND created_at < $3`,
+           AND created_at >= $2 AND created_at < $3 ${OWNER_CLAUSE}`,
         params
       ),
       this.one(
         `SELECT COUNT(*) AS count, COALESCE(SUM(total), 0) AS amount
          FROM sales_order
          WHERE tenant_id = $1 AND deleted_at IS NULL AND status <> 'cancelled'
-           AND confirmed_at >= $2 AND confirmed_at < $3`,
+           AND confirmed_at >= $2 AND confirmed_at < $3 ${OWNER_CLAUSE}`,
         params
       ),
       this.one(
         `SELECT COUNT(*) AS count, COALESCE(SUM(total), 0) AS amount
          FROM invoice
          WHERE tenant_id = $1 AND deleted_at IS NULL AND kind = 'invoice'
-           AND status <> 'cancelled' AND issued_at >= $2 AND issued_at < $3`,
+           AND status <> 'cancelled' AND issued_at >= $2 AND issued_at < $3 ${OWNER_CLAUSE}`,
         params
       ),
       this.one(
         `SELECT COALESCE(SUM(CASE WHEN direction = 'refund' THEN -amount ELSE amount END), 0) AS amount
          FROM payment
          WHERE tenant_id = $1 AND deleted_at IS NULL
-           AND paid_at >= $2 AND paid_at < $3`,
+           AND paid_at >= $2 AND paid_at < $3 ${OWNER_CLAUSE}`,
         params
       ),
     ]);
@@ -92,14 +100,14 @@ export class ReportRepository implements ReportRepositoryPort {
     };
   }
 
-  async dealFigures(period: Period): Promise<DealFigures> {
+  async dealFigures(period: Period, owners: OwnerFilter): Promise<DealFigures> {
     const row = await this.one(
       `SELECT COUNT(*) FILTER (WHERE created_at >= $2 AND created_at < $3) AS opened,
               COUNT(*) FILTER (WHERE status = 'won' AND closed_at >= $2 AND closed_at < $3) AS won,
               COALESCE(SUM(value) FILTER (WHERE status = 'won' AND closed_at >= $2 AND closed_at < $3), 0) AS won_amount
        FROM deal
-       WHERE tenant_id = $1 AND deleted_at IS NULL`,
-      [this.context.getTenantId(), period.from, period.to]
+       WHERE tenant_id = $1 AND deleted_at IS NULL ${OWNER_CLAUSE}`,
+      [this.context.getTenantId(), period.from, period.to, owners]
     );
     return {
       dealsOpened: toNumber(row.opened),
@@ -157,11 +165,13 @@ export class ReportRepository implements ReportRepositoryPort {
       period.from,
       period.to,
       UNREACHED_CALL_OUTCOMES,
+      filter.owners,
     ];
-    let ownerClause = '';
+    let ownerClause =
+      'AND ($5::uuid[] IS NULL OR owner_user_id = ANY($5::uuid[]))';
     if (filter.ownerUserId) {
       params.push(filter.ownerUserId);
-      ownerClause = `AND owner_user_id = $${params.length}`;
+      ownerClause += ` AND owner_user_id = $${params.length}`;
     }
     return this.data.query(
       `SELECT ${columns}

@@ -63,6 +63,14 @@ export class UserRepository implements UserRepositoryPort {
     return users.map(user => user.id);
   }
 
+  async findIdsByTeam(teamId: string): Promise<string[]> {
+    const users = await this.orm.find({
+      select: { id: true },
+      where: this.scoped.scopedWhere({ teamId }),
+    });
+    return users.map(user => user.id);
+  }
+
   create(values: Partial<User>): Promise<User> {
     return this.scoped.create(values);
   }

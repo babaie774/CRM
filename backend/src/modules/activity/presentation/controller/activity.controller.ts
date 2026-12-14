@@ -1,5 +1,5 @@
-import { RoleType } from '@modules/base/auth/domain/enum';
-import { Roles } from '@modules/base/auth/presentation/decorator';
+import { RoleType, AccessSection } from '@modules/base/auth/domain/enum';
+import { Roles, AccessArea } from '@modules/base/auth/presentation/decorator';
 import {
   UnifiedGetResponse,
   UnifiedPaginatedResponse,
@@ -40,6 +40,7 @@ import { ActivityService } from '../../use-case/service';
 
 @ApiTags('Activities')
 @Controller('activities')
+@AccessArea(AccessSection.ACTIVITIES)
 @Roles(RoleType.OWNER, RoleType.MANAGER, RoleType.AGENT)
 export class ActivityController {
   constructor(private readonly activities: ActivityService) {}

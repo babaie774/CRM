@@ -1,5 +1,5 @@
-import { RoleType } from '@modules/base/auth/domain/enum';
-import { Roles } from '@modules/base/auth/presentation/decorator';
+import { RoleType, AccessSection } from '@modules/base/auth/domain/enum';
+import { Roles, AccessArea } from '@modules/base/auth/presentation/decorator';
 import { IdParam } from '@modules/base/core/presentation/decorator';
 import {
   UnifiedGetResponse,
@@ -55,6 +55,7 @@ type LeadResponse = Promise<UnifiedGetResponse<LeadResponseDto>>;
 
 @ApiTags('Leads')
 @Controller('leads')
+@AccessArea(AccessSection.LEADS)
 @Roles(RoleType.OWNER, RoleType.MANAGER, RoleType.AGENT)
 export class LeadController {
   constructor(

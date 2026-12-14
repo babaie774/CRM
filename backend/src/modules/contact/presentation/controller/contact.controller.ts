@@ -2,7 +2,12 @@ import {
   TENANT_ROLES,
   TENANT_WIDE_ROLES,
 } from '@modules/base/auth/domain/constant';
-import { Roles } from '@modules/base/auth/presentation/decorator';
+import { AccessAction, AccessSection } from '@modules/base/auth/domain/enum';
+import {
+  Roles,
+  AccessArea,
+  AccessDoes,
+} from '@modules/base/auth/presentation/decorator';
 import { PageQueryRequestDto } from '@modules/base/repository/use-case/dto';
 import {
   UnifiedGetResponse,
@@ -75,6 +80,7 @@ const TENANT_MANAGERS = TENANT_WIDE_ROLES;
 
 @ApiTags('Contacts')
 @Controller('contacts')
+@AccessArea(AccessSection.CONTACTS)
 @Roles(...TENANT_STAFF)
 export class ContactController {
   constructor(
@@ -131,6 +137,7 @@ export class ContactController {
   }
 
   @Get('export')
+  @AccessDoes(AccessAction.EXPORT)
   @Roles(...TENANT_MANAGERS)
   @Header('Content-Type', 'text/csv; charset=utf-8')
   @Header('Content-Disposition', 'attachment; filename="contacts.csv"')

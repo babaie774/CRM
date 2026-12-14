@@ -1,5 +1,5 @@
-import { RoleType } from '@modules/base/auth/domain/enum';
-import { Roles } from '@modules/base/auth/presentation/decorator';
+import { RoleType, AccessSection } from '@modules/base/auth/domain/enum';
+import { Roles, AccessArea } from '@modules/base/auth/presentation/decorator';
 import {
   UnifiedGetResponse,
   UnifiedPaginatedResponse,
@@ -51,6 +51,7 @@ import { TaskService } from '../../use-case/service';
 
 @ApiTags('Tasks')
 @Controller('tasks')
+@AccessArea(AccessSection.TASKS)
 @Roles(RoleType.OWNER, RoleType.MANAGER, RoleType.AGENT)
 export class TaskController {
   constructor(private readonly tasks: TaskService) {}

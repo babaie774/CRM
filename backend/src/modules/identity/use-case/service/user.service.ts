@@ -177,6 +177,17 @@ export class UserService implements UserDirectoryPort, TenantOwnerSetupPort {
     return this.users.findActiveIdsByRoles([...TENANT_WIDE_ROLES]);
   }
 
+  async findTeamMateIds(userId: string): Promise<string[]> {
+    const user = await this.users.findById(userId);
+    if (!user?.teamId) return [userId];
+    const mates = await this.users.findIdsByTeam(user.teamId);
+    return Array.from(new Set([userId, ...mates]));
+  }
+
+  async findRole(userId: string): Promise<RoleType | null> {
+    return (await this.users.findById(userId))?.role ?? null;
+  }
+
   private checkOwnerGrant(role: RoleType): void {
     if (
       role === RoleType.OWNER &&

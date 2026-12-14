@@ -1,6 +1,6 @@
 import { TENANT_WIDE_ROLES } from '@modules/base/auth/domain/constant';
-import { RoleType } from '@modules/base/auth/domain/enum';
-import { Roles } from '@modules/base/auth/presentation/decorator';
+import { RoleType, AccessSection } from '@modules/base/auth/domain/enum';
+import { Roles, AccessArea } from '@modules/base/auth/presentation/decorator';
 import {
   UnifiedGetResponse,
   UnifiedPaginatedResponse,
@@ -43,6 +43,7 @@ const MANAGERS = TENANT_WIDE_ROLES;
 
 @ApiTags('Products')
 @Controller('products')
+@AccessArea(AccessSection.PRODUCTS)
 @Roles(RoleType.OWNER, RoleType.MANAGER, RoleType.AGENT)
 export class ProductController {
   constructor(private readonly products: ProductService) {}

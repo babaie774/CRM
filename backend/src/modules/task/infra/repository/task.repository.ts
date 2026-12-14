@@ -1,3 +1,4 @@
+import { AccessSection } from '@modules/base/auth/domain/enum';
 import { Page, PageRequest } from '@modules/base/repository/domain/interface';
 import { TenantScopedRepository } from '@modules/base/repository/infra/repository';
 import { RequestContextService } from '@modules/base/request-context/use-case/service';
@@ -35,6 +36,7 @@ export class TaskRepository implements TaskRepositoryPort {
   ) {
     this.scoped = new TenantScopedRepository(orm, context, {
       ownerField: 'assigneeUserId',
+      section: AccessSection.TASKS,
     });
   }
 

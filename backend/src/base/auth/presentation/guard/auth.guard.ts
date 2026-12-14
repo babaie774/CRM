@@ -6,7 +6,10 @@ import { Reflector } from '@nestjs/core';
 import { FastifyRequest } from 'fastify';
 
 import {
+  ACCESS_ACTION_KEY,
+  ACCESS_SECTION_KEY,
   ACCESS_TOKEN_COOKIE,
+  ACTION_BY_METHOD,
   API_KEY_HEADER,
   API_KEY_READ_METHODS,
   AUTH_MESSAGES,
@@ -15,9 +18,15 @@ import {
   ROUTE_PACKAGE_KEY,
   ROUTE_ROLES_KEY,
 } from '../../domain/constant';
-import { PackageKey, RoleType } from '../../domain/enum';
+import {
+  AccessAction,
+  AccessSection,
+  PackageKey,
+  RoleType,
+} from '../../domain/enum';
 import {
   AccessTokenService,
+  ActorAccessRegistry,
   ApiKeyVerifierRegistry,
 } from '../../use-case/service';
 
@@ -33,6 +42,7 @@ export class AuthGuard implements CanActivate {
     private readonly reflector: Reflector,
     private readonly tokens: AccessTokenService,
     private readonly apiKeys: ApiKeyVerifierRegistry,
+    private readonly access: ActorAccessRegistry,
     private readonly context: RequestContextService
   ) {}
 
@@ -60,10 +70,51 @@ export class AuthGuard implements CanActivate {
       role: payload.role,
       packages: payload.packages,
       sessionId: payload.sessionId,
+      access: await this.findAccess(
+        payload.tenantId,
+        payload.sub,
+        payload.role
+      ),
     });
     this.checkRole(payload.role, targets);
     this.checkPackage(payload.packages, targets);
+    this.checkSection(request.method, targets);
     return true;
+  }
+
+  /** The owner is never limited by a custom role; others may be (12.13). */
+  private async findAccess(
+    tenantId: string | null,
+    userId: string,
+    role: RoleType
+  ) {
+    if (!tenantId || role === RoleType.OWNER) return undefined;
+    return (await this.access.resolve(tenantId, userId)) ?? undefined;
+  }
+
+  /** A custom role needs the action's right in the controller's section. */
+  private checkSection(method: string, targets: object[]): void {
+    const access = this.context.getActor().access;
+    const section = this.reflector.getAllAndOverride<AccessSection | undefined>(
+      ACCESS_SECTION_KEY,
+      targets as never
+    );
+    if (!access || !section) return;
+    const action =
+      this.reflector.getAllAndOverride<AccessAction | undefined>(
+        ACCESS_ACTION_KEY,
+        targets as never
+      ) ?? ACTION_BY_METHOD[method];
+    if (!action || !access.sections[section]?.actions.includes(action)) {
+      throw AppException.forbidden(AUTH_MESSAGES.ACTION_NOT_ALLOWED);
+    }
+    // A file export cannot drop hidden fields, so a role that hides any gets none (12.05, 12.07).
+    if (
+      action === AccessAction.EXPORT &&
+      access.hiddenFields[section]?.length
+    ) {
+      throw AppException.forbidden(AUTH_MESSAGES.ACTION_NOT_ALLOWED);
+    }
   }
 
   /** External systems (16.04): a write needs a key with write access. */
@@ -85,9 +136,15 @@ export class AuthGuard implements CanActivate {
       role: identity.role,
       packages: identity.packages,
       sessionId: `api-key:${identity.keyId}`,
+      access: await this.findAccess(
+        identity.tenantId,
+        identity.userId,
+        identity.role
+      ),
     });
     this.checkRole(identity.role, targets);
     this.checkPackage(identity.packages, targets);
+    this.checkSection(method, targets);
   }
 
   private readToken(request: FastifyRequest): string | undefined {

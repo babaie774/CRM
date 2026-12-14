@@ -1,3 +1,4 @@
+import { AccessModule } from '@modules/access';
 import { AccountingModule } from '@modules/accounting';
 import { ActivityModule } from '@modules/activity';
 import { AiAssistModule } from '@modules/ai-assist';
@@ -81,6 +82,7 @@ const EVENT_MAX_LISTENERS = 50;
     // core
     TenantModule,
     IdentityModule,
+    AccessModule,
     ContactModule,
     ActivityModule,
     NotificationModule,

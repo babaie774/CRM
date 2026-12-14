@@ -433,6 +433,19 @@
         ],
         "type": "object"
       },
+      "AssignRoleRequestDto": {
+        "properties": {
+          "roleId": {
+            "description": "Null = back to the built-in role.",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "roleId"
+        ],
+        "type": "object"
+      },
       "AssignTicketRequestDto": {
         "properties": {
           "assigneeUserId": {
@@ -4318,6 +4331,56 @@
         ],
         "type": "object"
       },
+      "SaveCustomRoleRequestDto": {
+        "properties": {
+          "baseRole": {
+            "description": "The built-in role users sign in with: it decides the settings screens; the sections decide the records.",
+            "enum": [
+              "MANAGER",
+              "AGENT"
+            ],
+            "type": "string"
+          },
+          "description": {
+            "nullable": true,
+            "type": "string"
+          },
+          "hiddenFields": {
+            "description": "Per section: fields this role may not see (12.05).",
+            "example": {
+              "contacts": [
+                "phones",
+                "primaryPhone"
+              ]
+            },
+            "type": "object"
+          },
+          "name": {
+            "example": "Branch supervisor",
+            "type": "string"
+          },
+          "sections": {
+            "description": "Per section: allowed actions and data scope. A section left out is closed.",
+            "example": {
+              "contacts": {
+                "actions": [
+                  "view",
+                  "create",
+                  "edit"
+                ],
+                "scope": "team"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "name",
+          "baseRole",
+          "sections"
+        ],
+        "type": "object"
+      },
       "SaveDailyReportRequestDto": {
         "properties": {
           "delayReason": {
@@ -4999,6 +5062,30 @@
         "required": [
           "contactId",
           "items"
+        ],
+        "type": "object"
+      },
+      "SaveOrgUnitRequestDto": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "branch",
+              "unit"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "example": "Tehran branch",
+            "type": "string"
+          },
+          "parentId": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "kind"
         ],
         "type": "object"
       },
@@ -6047,6 +6134,20 @@
         ],
         "type": "object"
       },
+      "SetUnitMembersRequestDto": {
+        "properties": {
+          "userIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "userIds"
+        ],
+        "type": "object"
+      },
       "StaffDailyReportRequestDto": {
         "properties": {
           "contactId": {
@@ -6672,6 +6773,207 @@
   },
   "openapi": "3.0.0",
   "paths": {
+    "/api/access/assignments": {
+      "get": {
+        "description": "OWNER and MANAGER. Users not listed work with their built-in role.",
+        "operationId": "CustomRoleController_assignments",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The assignments."
+          }
+        },
+        "summary": "Who has which custom role",
+        "tags": [
+          "Access"
+        ]
+      }
+    },
+    "/api/access/options": {
+      "get": {
+        "description": "OWNER and MANAGER. Sections, actions, data scopes, fields each section can hide, and the four starting roles of 12.01.",
+        "operationId": "CustomRoleController_options",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The options."
+          }
+        },
+        "summary": "Access matrix options",
+        "tags": [
+          "Access"
+        ]
+      }
+    },
+    "/api/access/roles": {
+      "get": {
+        "description": "OWNER and MANAGER. With how many users each has.",
+        "operationId": "CustomRoleController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The roles."
+          }
+        },
+        "summary": "Custom roles",
+        "tags": [
+          "Access"
+        ]
+      },
+      "post": {
+        "description": "OWNER, or a MANAGER without a custom role, so a limited role can never widen itself. Per section: allowed actions (view, create, edit, delete, export) and data scope (own, team, branch, org); a section left out is closed. Hidden fields are cut from every answer of that section.",
+        "operationId": "CustomRoleController_create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveCustomRoleRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Saved."
+          },
+          "201": {
+            "description": "Created."
+          },
+          "400": {
+            "description": "Unknown section, action, scope or field; base role not MANAGER or AGENT; 30 roles."
+          },
+          "403": {
+            "description": "Not the owner or a full manager."
+          },
+          "409": {
+            "description": "The name is taken."
+          }
+        },
+        "summary": "Save a custom role",
+        "tags": [
+          "Access"
+        ]
+      }
+    },
+    "/api/access/roles/{id}": {
+      "delete": {
+        "description": "OWNER, or a MANAGER without a custom role, so a limited role can never widen itself.",
+        "operationId": "CustomRoleController_remove",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deleted."
+          },
+          "404": {
+            "description": "No such role."
+          },
+          "409": {
+            "description": "Users still work with it."
+          }
+        },
+        "summary": "Delete a custom role",
+        "tags": [
+          "Access"
+        ]
+      },
+      "put": {
+        "description": "OWNER, or a MANAGER without a custom role, so a limited role can never widen itself. Per section: allowed actions (view, create, edit, delete, export) and data scope (own, team, branch, org); a section left out is closed. Hidden fields are cut from every answer of that section.",
+        "operationId": "CustomRoleController_update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveCustomRoleRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Saved."
+          },
+          "201": {
+            "description": "Created."
+          },
+          "400": {
+            "description": "Unknown section, action, scope or field; base role not MANAGER or AGENT; 30 roles."
+          },
+          "403": {
+            "description": "Not the owner or a full manager."
+          },
+          "409": {
+            "description": "The name is taken."
+          }
+        },
+        "summary": "Save a custom role",
+        "tags": [
+          "Access"
+        ]
+      }
+    },
+    "/api/access/users/{id}/role": {
+      "put": {
+        "description": "OWNER, or a MANAGER without a custom role, so a limited role can never widen itself. Null takes it back. The owner keeps full rights.",
+        "operationId": "CustomRoleController_assign",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssignRoleRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Saved; applies within 30 seconds."
+          },
+          "400": {
+            "description": "Not an active member, or the owner."
+          },
+          "404": {
+            "description": "No such role."
+          }
+        },
+        "summary": "Set a user's custom role",
+        "tags": [
+          "Access"
+        ]
+      }
+    },
     "/api/accounting/connection": {
       "get": {
         "description": "OWNER and MANAGER. null when none is set up. The API token is never returned.",
@@ -20598,6 +20900,169 @@
         ]
       }
     },
+    "/api/org-units": {
+      "get": {
+        "description": "Any staff member. A flat list with parentId and member ids; the panel draws the tree.",
+        "operationId": "OrgUnitController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The units."
+          }
+        },
+        "summary": "Branches and units",
+        "tags": [
+          "Branches"
+        ]
+      },
+      "post": {
+        "description": "OWNER, or a MANAGER without a custom role, so a limited role can never widen itself. At most 5 levels and 200 units.",
+        "operationId": "OrgUnitController_create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveOrgUnitRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Saved."
+          },
+          "201": {
+            "description": "Created."
+          },
+          "400": {
+            "description": "The parent makes a loop or the tree too deep."
+          },
+          "404": {
+            "description": "No such unit or parent."
+          }
+        },
+        "summary": "Save a branch or unit",
+        "tags": [
+          "Branches"
+        ]
+      }
+    },
+    "/api/org-units/{id}": {
+      "delete": {
+        "description": "OWNER, or a MANAGER without a custom role, so a limited role can never widen itself.",
+        "operationId": "OrgUnitController_remove",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deleted."
+          },
+          "404": {
+            "description": "No such unit."
+          },
+          "409": {
+            "description": "It still has units under it."
+          }
+        },
+        "summary": "Delete a branch or unit",
+        "tags": [
+          "Branches"
+        ]
+      },
+      "put": {
+        "description": "OWNER, or a MANAGER without a custom role, so a limited role can never widen itself. At most 5 levels and 200 units.",
+        "operationId": "OrgUnitController_update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveOrgUnitRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Saved."
+          },
+          "201": {
+            "description": "Created."
+          },
+          "400": {
+            "description": "The parent makes a loop or the tree too deep."
+          },
+          "404": {
+            "description": "No such unit or parent."
+          }
+        },
+        "summary": "Save a branch or unit",
+        "tags": [
+          "Branches"
+        ]
+      }
+    },
+    "/api/org-units/{id}/members": {
+      "put": {
+        "description": "OWNER, or a MANAGER without a custom role, so a limited role can never widen itself. Replaces the list. A user may be in several units; branch scope covers the units below theirs.",
+        "operationId": "OrgUnitController_setMembers",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetUnitMembersRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Saved."
+          },
+          "400": {
+            "description": "A user is not an active member."
+          },
+          "404": {
+            "description": "No such unit."
+          }
+        },
+        "summary": "Set who works in a unit",
+        "tags": [
+          "Branches"
+        ]
+      }
+    },
     "/api/payments": {
       "get": {
         "description": "Tenant users; AGENT sees own records. Filter by contact.",
@@ -22913,6 +23378,15 @@
             }
           },
           {
+            "description": "Branch or unit id: only its users and the units under it (16.03). Empty means the whole organization.",
+            "in": "query",
+            "name": "unitId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "description": "OWNER / MANAGER only; AGENT always sees own calls.",
             "in": "query",
             "name": "ownerUserId",
@@ -22958,6 +23432,15 @@
             "required": true,
             "schema": {
               "example": "2026-12-14",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Branch or unit id: only its users and the units under it (16.03). Empty means the whole organization.",
+            "in": "query",
+            "name": "unitId",
+            "required": false,
+            "schema": {
               "type": "string"
             }
           }

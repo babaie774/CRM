@@ -9,6 +9,14 @@ export class ReportRangeQueryRequestDto {
   @ApiProperty({ example: '2026-12-14', description: 'Last day, inclusive.' })
   @IsDateString()
   to!: string;
+
+  @ApiPropertyOptional({
+    description:
+      'Branch or unit id: only its users and the units under it (16.03). Empty means the whole organization.',
+  })
+  @IsOptional()
+  @IsUUID()
+  unitId?: string;
 }
 
 export class CallReportQueryRequestDto extends ReportRangeQueryRequestDto {

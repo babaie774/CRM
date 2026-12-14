@@ -1,7 +1,12 @@
-import { PackageKey, RoleType } from '@modules/base/auth/domain/enum';
+import {
+  PackageKey,
+  RoleType,
+  AccessSection,
+} from '@modules/base/auth/domain/enum';
 import {
   RequirePackage,
   Roles,
+  AccessArea,
 } from '@modules/base/auth/presentation/decorator';
 import { IdParam } from '@modules/base/core/presentation/decorator';
 import {
@@ -56,6 +61,7 @@ type Done = Promise<UnifiedGetResponse<null>>;
 
 @ApiTags('Campaigns')
 @Controller('campaigns')
+@AccessArea(AccessSection.CAMPAIGNS)
 @RequirePackage(PackageKey.MARKETING)
 @Roles(RoleType.OWNER, RoleType.MANAGER)
 export class CampaignController {

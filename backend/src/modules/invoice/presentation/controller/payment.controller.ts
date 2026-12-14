@@ -1,5 +1,5 @@
-import { RoleType } from '@modules/base/auth/domain/enum';
-import { Roles } from '@modules/base/auth/presentation/decorator';
+import { RoleType, AccessSection } from '@modules/base/auth/domain/enum';
+import { Roles, AccessArea } from '@modules/base/auth/presentation/decorator';
 import {
   UnifiedGetResponse,
   UnifiedPaginatedResponse,
@@ -41,6 +41,7 @@ import { PaymentService } from '../../use-case/service';
 
 @ApiTags('Payments')
 @Controller('payments')
+@AccessArea(AccessSection.INVOICES)
 @Roles(RoleType.OWNER, RoleType.MANAGER, RoleType.AGENT)
 export class PaymentController {
   constructor(private readonly payments: PaymentService) {}

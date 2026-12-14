@@ -17,8 +17,12 @@ export interface DealFigures {
   dealsWonAmount: number;
 }
 
+/** Owners whose rows count; null means every owner in the tenant. */
+export type OwnerFilter = string[] | null;
+
 export interface CallFilter {
   ownerUserId?: string;
+  owners: OwnerFilter;
 }
 
 export interface CallTotals {
@@ -43,9 +47,9 @@ export interface CallsByOutcome {
  * query filters by the request tenant; nothing here writes.
  */
 export interface ReportRepositoryPort {
-  salesFigures(period: Period): Promise<SalesFigures>;
+  salesFigures(period: Period, owners: OwnerFilter): Promise<SalesFigures>;
   /** Marketing add-on tables; call only when the tenant has the package. */
-  dealFigures(period: Period): Promise<DealFigures>;
+  dealFigures(period: Period, owners: OwnerFilter): Promise<DealFigures>;
   callTotals(period: Period, filter: CallFilter): Promise<CallTotals>;
   callsByUser(period: Period, filter: CallFilter): Promise<CallsByUser[]>;
   callsByOutcome(period: Period, filter: CallFilter): Promise<CallsByOutcome[]>;

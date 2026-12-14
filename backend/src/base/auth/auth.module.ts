@@ -1,9 +1,14 @@
 import { Global, Module } from '@nestjs/common';
-import { APP_GUARD } from '@nestjs/core';
+import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
 
 import { AuthGuard } from './presentation/guard';
-import { AccessTokenService, ApiKeyVerifierRegistry } from './use-case/service';
+import { HiddenFieldsInterceptor } from './presentation/interceptor';
+import {
+  AccessTokenService,
+  ActorAccessRegistry,
+  ApiKeyVerifierRegistry,
+} from './use-case/service';
 
 @Global()
 @Module({
@@ -11,8 +16,10 @@ import { AccessTokenService, ApiKeyVerifierRegistry } from './use-case/service';
   providers: [
     AccessTokenService,
     ApiKeyVerifierRegistry,
+    ActorAccessRegistry,
     { provide: APP_GUARD, useClass: AuthGuard },
+    { provide: APP_INTERCEPTOR, useClass: HiddenFieldsInterceptor },
   ],
-  exports: [AccessTokenService, ApiKeyVerifierRegistry],
+  exports: [AccessTokenService, ApiKeyVerifierRegistry, ActorAccessRegistry],
 })
 export class AuthModule {}

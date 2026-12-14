@@ -1,5 +1,5 @@
-import { RoleType } from '@modules/base/auth/domain/enum';
-import { Roles } from '@modules/base/auth/presentation/decorator';
+import { RoleType, AccessSection } from '@modules/base/auth/domain/enum';
+import { Roles, AccessArea } from '@modules/base/auth/presentation/decorator';
 import { UnifiedGetResponse } from '@modules/base/response/domain/interface';
 import { GetResponseFactory } from '@modules/base/response/use-case/factory';
 import { ApiEndpoint } from '@modules/base/swagger/presentation/decorator';
@@ -19,6 +19,7 @@ import { ReportService } from '../../use-case/service';
 
 @ApiTags('Reports')
 @Controller('reports')
+@AccessArea(AccessSection.REPORTS)
 @Roles(RoleType.OWNER, RoleType.MANAGER)
 export class ReportController {
   constructor(private readonly reports: ReportService) {}

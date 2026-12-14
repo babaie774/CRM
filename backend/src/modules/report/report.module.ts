@@ -1,3 +1,4 @@
+import { AccessModule } from '@modules/access';
 import { IdentityModule } from '@modules/identity';
 
 import { Module } from '@nestjs/common';
@@ -12,7 +13,7 @@ import { ReportService } from './use-case/service';
  * kept in one repository; it owns no table and writes nothing.
  */
 @Module({
-  imports: [IdentityModule],
+  imports: [IdentityModule, AccessModule],
   controllers: [ReportController],
   providers: [
     ReportService,

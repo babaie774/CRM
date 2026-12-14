@@ -1,5 +1,5 @@
-import { RoleType } from '@modules/base/auth/domain/enum';
-import { Roles } from '@modules/base/auth/presentation/decorator';
+import { RoleType, AccessSection } from '@modules/base/auth/domain/enum';
+import { Roles, AccessArea } from '@modules/base/auth/presentation/decorator';
 import { IdParam } from '@modules/base/core/presentation/decorator';
 import {
   UnifiedGetResponse,
@@ -47,6 +47,7 @@ type DetailResponse = Promise<UnifiedGetResponse<OrderDetailResponseDto>>;
 
 @ApiTags('Orders')
 @Controller('orders')
+@AccessArea(AccessSection.ORDERS)
 @Roles(RoleType.OWNER, RoleType.MANAGER, RoleType.AGENT)
 export class OrderController {
   constructor(private readonly orders: OrderService) {}

@@ -1,5 +1,5 @@
-import { RoleType } from '@modules/base/auth/domain/enum';
-import { Roles } from '@modules/base/auth/presentation/decorator';
+import { RoleType, AccessSection } from '@modules/base/auth/domain/enum';
+import { Roles, AccessArea } from '@modules/base/auth/presentation/decorator';
 import { IdParam } from '@modules/base/core/presentation/decorator';
 import {
   UnifiedGetResponse,
@@ -40,6 +40,7 @@ import { CallResultService, CallService } from '../../use-case/service';
 import { CallStaff } from '../decorator';
 
 @Controller('calls')
+@AccessArea(AccessSection.CALLS)
 @CallStaff()
 export class CallController {
   constructor(

@@ -1,4 +1,11 @@
-import { PackageKey, RoleType } from '@modules/base/auth/domain/enum';
+import { OrgUnitDirectoryPort } from '@modules/access/use-case/port';
+import {
+  AccessSection,
+  DataScope,
+  PackageKey,
+  RoleType,
+} from '@modules/base/auth/domain/enum';
+import { ActorAccess } from '@modules/base/request-context/domain/interface';
 import { RequestContextService } from '@modules/base/request-context/use-case/service';
 import { UserDirectoryPort } from '@modules/identity/use-case/port';
 
@@ -10,7 +17,11 @@ import { ReportService } from './report.service';
 
 const AGENT_ID = 'agent-1';
 
-function setup(role: RoleType, packages: PackageKey[] = [PackageKey.CORE]) {
+function setup(
+  role: RoleType,
+  packages: PackageKey[] = [PackageKey.CORE],
+  access?: ActorAccess
+) {
   const reports = {
     salesFigures: jest
       .fn()
@@ -26,12 +37,16 @@ function setup(role: RoleType, packages: PackageKey[] = [PackageKey.CORE]) {
     callsByOutcome: jest.fn().mockResolvedValue([]),
   };
   const users = { findNames: jest.fn().mockResolvedValue(new Map()) };
+  const units = {
+    userIdsUnder: jest.fn().mockResolvedValue(['agent-1', 'agent-3']),
+  };
   const context = {
-    getActor: () => ({ userId: AGENT_ID, role, packages }),
+    getActor: () => ({ userId: AGENT_ID, role, packages, access }),
   };
   const service = new ReportService(
     reports as unknown as ReportRepositoryPort,
     users as unknown as UserDirectoryPort,
+    units as unknown as OrgUnitDirectoryPort,
     context as unknown as RequestContextService
   );
   return { service, reports };
@@ -76,6 +91,36 @@ describe('ReportService', () => {
     );
     expect(t.reports.callsByUser).toHaveBeenCalledWith(expect.anything(), {
       ownerUserId: AGENT_ID,
+      owners: null,
     });
+  });
+
+  it('counts only the users of the chosen branch', async () => {
+    const t = setup(RoleType.OWNER);
+    await t.service.sales(
+      Object.assign(range('2026-12-01', '2026-12-10'), { unitId: 'unit-1' })
+    );
+    expect(t.reports.salesFigures).toHaveBeenCalledWith(expect.anything(), [
+      'agent-1',
+      'agent-3',
+    ]);
+  });
+
+  it('keeps a branch-scoped role inside its own branch', async () => {
+    const t = setup(RoleType.MANAGER, [PackageKey.CORE], {
+      roleId: 'role-1',
+      sections: {
+        [AccessSection.REPORTS]: { actions: [], scope: DataScope.BRANCH },
+      },
+      hiddenFields: {},
+      teamUserIds: [AGENT_ID],
+      branchUserIds: [AGENT_ID, 'agent-2'],
+    });
+    await t.service.sales(
+      Object.assign(range('2026-12-01', '2026-12-10'), { unitId: 'unit-1' })
+    );
+    expect(t.reports.salesFigures).toHaveBeenCalledWith(expect.anything(), [
+      AGENT_ID,
+    ]);
   });
 });

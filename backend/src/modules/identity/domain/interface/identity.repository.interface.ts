@@ -24,6 +24,7 @@ export interface UserRepositoryPort {
   findByIds(ids: string[]): Promise<User[]>;
   findByPhone(phone: string): Promise<User | null>;
   findActiveIdsByRoles(roles: RoleType[]): Promise<string[]>;
+  findIdsByTeam(teamId: string): Promise<string[]>;
   create(values: Partial<User>): Promise<User>;
   save(user: User): Promise<User>;
   findPasswordHash(id: string): Promise<string | null>;

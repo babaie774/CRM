@@ -1,4 +1,5 @@
 import { TENANT_WIDE_ROLES } from '@modules/base/auth/domain/constant';
+import { AccessSection, DataScope } from '@modules/base/auth/domain/enum';
 import { AppException } from '@modules/base/error-monitoring/domain/exception';
 import { RequestContextService } from '@modules/base/request-context/use-case/service';
 
@@ -17,9 +18,14 @@ import {
 import { TenantOwnedEntity } from '../../domain/entity';
 import { Page, PageRequest } from '../../domain/interface';
 
+/** Matches no row: an owner filter outside the actor's scope finds nothing. */
+const NO_OWNER_ID = '00000000-0000-0000-0000-000000000000';
+
 export interface TenantScopeOptions {
   /** Column that names the record's owner; AGENT users see only their own rows (12.03). */
   ownerField?: string;
+  /** Matrix section of the table; a custom role's data scope for it applies (12.13). */
+  section?: AccessSection;
 }
 
 /**
@@ -39,16 +45,45 @@ export class TenantScopedRepository<T extends TenantOwnedEntity> {
     return this.context.getTenantId();
   }
 
-  /** Tenant filter, plus the owner filter for users who see only their own rows. */
+  /**
+   * Owners whose rows the actor may see, or null for all of the tenant.
+   * A custom role's scope for the table's section wins (12.13, 16.03);
+   * otherwise AGENT sees only its own rows (12.03).
+   */
+  visibleOwnerIds(): string[] | null {
+    if (!this.options.ownerField) return null;
+    const actor = this.context.getActor();
+    const section = this.options.section;
+    const scope = section ? actor.access?.sections[section]?.scope : undefined;
+    if (!scope) {
+      return TENANT_WIDE_ROLES.includes(actor.role) ? null : [actor.userId];
+    }
+    if (scope === DataScope.ORG) return null;
+    if (scope === DataScope.TEAM)
+      return actor.access?.teamUserIds ?? [actor.userId];
+    if (scope === DataScope.BRANCH)
+      return actor.access?.branchUserIds ?? [actor.userId];
+    return [actor.userId];
+  }
+
+  /** Tenant filter, plus the owner filter for users who see only some rows. */
   scopedWhere(where: FindOptionsWhere<T> = {}): FindOptionsWhere<T> {
     const scoped: Record<string, unknown> = {
       ...where,
       tenantId: this.tenantId(),
     };
     const ownerField = this.options.ownerField;
-    const actor = this.context.getActor();
-    if (ownerField && !TENANT_WIDE_ROLES.includes(actor.role)) {
-      scoped[ownerField] = actor.userId;
+    const ownerIds = this.visibleOwnerIds();
+    if (ownerField && ownerIds) {
+      const asked = scoped[ownerField];
+      scoped[ownerField] =
+        typeof asked === 'string'
+          ? ownerIds.includes(asked)
+            ? asked
+            : NO_OWNER_ID
+          : ownerIds.length === 1
+            ? ownerIds[0]
+            : In(ownerIds);
     }
     return scoped as FindOptionsWhere<T>;
   }
@@ -58,12 +93,14 @@ export class TenantScopedRepository<T extends TenantOwnedEntity> {
     const query = this.orm
       .createQueryBuilder(alias)
       .where(`${alias}.tenantId = :tenantId`, { tenantId: this.tenantId() });
-    const ownerField = this.options.ownerField;
-    const actor = this.context.getActor();
-    if (ownerField && !TENANT_WIDE_ROLES.includes(actor.role)) {
-      query.andWhere(`${alias}.${ownerField} = :scopeOwnerId`, {
-        scopeOwnerId: actor.userId,
-      });
+    const ownerIds = this.visibleOwnerIds();
+    if (this.options.ownerField && ownerIds) {
+      query.andWhere(
+        `${alias}.${this.options.ownerField} IN (:...scopeOwnerIds)`,
+        {
+          scopeOwnerIds: ownerIds,
+        }
+      );
     }
     return query;
   }
