@@ -25,7 +25,7 @@ import {
   type LeadFormValues,
 } from '../utils/lead-form-editor.utils';
 
-import { CopyField } from './CopyField';
+import { CopyField } from '@/shared/components/base/CopyField';
 import { LeadFormEditor } from './LeadFormEditor';
 
 type Confirm = { kind: 'rotate' | 'delete'; form: LeadForm } | null;

@@ -85,8 +85,6 @@ export const INBOX_TEXT = localized({
   WEBHOOK: 'نشانی وب‌هوک (در تنظیمات ربات وارد کنید)',
   EMBED: 'کد گفت‌وگوی سایت',
   CHAT_LINK: 'نشانی صفحه گفت‌وگو',
-  COPY: 'کپی',
-  COPIED: 'کپی شد',
 } as const);
 
 export const KIND_LABELS = localized({

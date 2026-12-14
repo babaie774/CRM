@@ -39,6 +39,7 @@ export * from './ai/ai.api';
 export * from './subscription/subscription.api';
 export * from './finance/finance.api';
 export * from './cheques/cheques.api';
+export * from './lead-sources/lead-sources.api';
 export * from './extensibility/extensibility.api';
 export * from './inbox/inbox.api';
 export * from './service-delivery/service-delivery.api';

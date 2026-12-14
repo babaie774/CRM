@@ -4,11 +4,11 @@ import { useState } from 'react';
 
 import { Button } from '@/shared/components/base/Button';
 
-import { LEAD_FORMS_TEXT } from '../constants/lead-forms-text';
+import { COMMON_TEXT } from '@/shared/constants/common-text';
 
 const COPIED_RESET_MS = 2000;
 
-/** A read-only value with a copy button (public link, embed code). */
+/** A read-only value with a copy button (link, webhook address, embed code). */
 export function CopyField({ label, value }: { label: string; value: string }) {
   const [isCopied, setIsCopied] = useState(false);
 
@@ -30,11 +30,11 @@ export function CopyField({ label, value }: { label: string; value: string }) {
         </code>
         <Button
           variant="secondary"
-          aria-label={`${LEAD_FORMS_TEXT.COPY} ${label}`}
+          aria-label={`${COMMON_TEXT.COPY} ${label}`}
           onClick={() => void copy()}
         >
           <span aria-live="polite">
-            {isCopied ? LEAD_FORMS_TEXT.COPIED : LEAD_FORMS_TEXT.COPY}
+            {isCopied ? COMMON_TEXT.COPIED_SHORT : COMMON_TEXT.COPY}
           </span>
         </Button>
       </div>

@@ -209,6 +209,12 @@ export const NAVIGATION: NavigationItem[] = localized([
     access: 'managers',
   },
   {
+    href: '/settings/lead-sources',
+    label: 'منابع خودکار لید',
+    packageKey: 'marketing',
+    access: 'managers',
+  },
+  {
     href: '/settings/lead-routing',
     label: 'تقسیم و امتیاز لیدها',
     packageKey: 'marketing',

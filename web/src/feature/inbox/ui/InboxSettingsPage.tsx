@@ -4,6 +4,7 @@ import { useState } from 'react';
 
 import { Button } from '@/shared/components/base/Button';
 import { Chip } from '@/shared/components/base/Chip';
+import { CopyField } from '@/shared/components/base/CopyField';
 import { PageHeader } from '@/shared/components/base/PageHeader';
 import {
   EmptyState,
@@ -16,7 +17,7 @@ import type { InboxChannelInfo } from '../hooks/types';
 import { useInboxSettings } from '../hooks/useInboxSettings';
 
 import { ChannelEditor } from './ChannelEditor';
-import { CopyField, Hint } from './inbox-ui';
+import { Hint } from './inbox-ui';
 
 /** Channels of the inbox: website chat and messenger bots (06, 06.17). */
 export function InboxSettingsPage() {

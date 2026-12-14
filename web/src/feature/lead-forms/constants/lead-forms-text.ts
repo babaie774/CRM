@@ -29,8 +29,6 @@ export const LEAD_FORMS_TEXT = localized({
   EMBED: 'کد جاسازی در سایت',
   EMBED_HINT:
     'برای وصل شدن لیدها به کمپین، به انتهای لینک ?utm_campaign=شناسه را اضافه کنید',
-  COPY: 'کپی',
-  COPIED: 'کپی شد',
   ROTATE: 'لینک تازه',
   ROTATE_TITLE: 'ساختن لینک تازه',
   ROTATE_MESSAGE:

@@ -10,6 +10,8 @@ export const COMMON_TEXT = localized({
   LOADING: 'در حال دریافت…',
   CHANGE: 'تغییر',
   COPIED: 'کپی کردم',
+  COPY: 'کپی',
+  COPIED_SHORT: 'کپی شد',
   PAGES: 'صفحه‌ها',
   PREVIOUS_PAGE: 'صفحه قبل',
   NEXT_PAGE: 'صفحه بعد',
