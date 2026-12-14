@@ -1,9 +1,10 @@
+import { RoleType } from '@modules/base/auth/domain/enum';
 import { AppException } from '@modules/base/error-monitoring/domain/exception';
 
 import { Injectable } from '@nestjs/common';
 import { ClsService } from 'nestjs-cls';
 
-import { REQUEST_ACTOR_KEY } from '../../domain/constant';
+import { REQUEST_ACTOR_KEY, SYSTEM_ACTOR_ID } from '../../domain/constant';
 import { RequestActor } from '../../domain/interface';
 
 /**
@@ -51,5 +52,13 @@ export class RequestContextService {
       this.setActor(actor);
       return work();
     });
+  }
+
+  /** Background work for one tenant, as the system user with full tenant access. */
+  runAsTenantSystem<T>(tenantId: string, work: () => Promise<T>): Promise<T> {
+    return this.runAs(
+      { userId: SYSTEM_ACTOR_ID, tenantId, role: RoleType.OWNER, packages: [] },
+      work
+    );
   }
 }

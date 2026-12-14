@@ -11,3 +11,11 @@ export const EXAMPLE_PIPELINE_NAME = 'فروش دوره';
 export const EXAMPLE_DEAL_TITLE = 'برنامه‌ریزی کنکور';
 export const EXAMPLE_LOST_REASON = 'قیمت بالاتر از رقیب';
 export const EXAMPLE_REOPEN_REASON = 'مشتری دوباره تماس گرفت';
+export const EXAMPLE_TICKET_SUBJECT = 'کلاس جبرانی ثبت نشده است';
+export const EXAMPLE_TICKET_CATEGORY = 'پیگیری کلاس';
+export const EXAMPLE_TICKET_MESSAGE = 'لطفاً زمان کلاس جبرانی را اعلام کنید';
+export const EXAMPLE_TEMPLATE_NAME = 'یادآوری نوبت';
+export const EXAMPLE_TEMPLATE_BODY =
+  '{{name}} عزیز، نوبت شما {{date}} ساعت {{time}} است.';
+export const EXAMPLE_TEMPLATE_VARIABLES = { date: '۲۴ آذر', time: '۱۰:۰۰' };
+export const EXAMPLE_APPOINTMENT_TITLE = 'جلسه مشاوره انتخاب رشته';

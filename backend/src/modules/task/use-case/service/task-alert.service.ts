@@ -1,5 +1,3 @@
-import { RoleType } from '@modules/base/auth/domain/enum';
-import { SYSTEM_ACTOR_ID } from '@modules/base/request-context/domain/constant';
 import { RequestContextService } from '@modules/base/request-context/use-case/service';
 import {
   USER_DIRECTORY_PORT,
@@ -105,21 +103,13 @@ export class TaskAlertService {
     tenantId: string,
     work: () => Promise<void>
   ): Promise<void> {
-    try {
-      await this.context.runAs(
-        {
-          userId: SYSTEM_ACTOR_ID,
-          tenantId,
-          role: RoleType.OWNER,
-          packages: [],
-        },
-        work
+    await this.context
+      .runAsTenantSystem(tenantId, work)
+      .catch((error: unknown) =>
+        this.logger.error(
+          `Task alerts failed for tenant ${tenantId}`,
+          error instanceof Error ? error.stack : String(error)
+        )
       );
-    } catch (error) {
-      this.logger.error(
-        `Task alerts failed for tenant ${tenantId}`,
-        error instanceof Error ? error.stack : String(error)
-      );
-    }
   }
 }
