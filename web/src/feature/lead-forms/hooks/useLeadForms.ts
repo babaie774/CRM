@@ -8,6 +8,7 @@ import {
   useLeadFormsQuery,
   useRotateLeadFormMutation,
   useSaveLeadFormMutation,
+  useUserOptionsQuery,
   type SaveLeadFormInput,
 } from '@/api';
 
@@ -28,6 +29,7 @@ export function useLeadForms() {
   const rotate = useRotateLeadFormMutation();
   const remove = useDeleteLeadFormMutation();
   const origin = useOrigin();
+  const users = useUserOptionsQuery();
 
   return {
     forms: forms.data ?? [],
@@ -37,6 +39,7 @@ export function useLeadForms() {
       value: campaign.id,
       label: campaign.name,
     })),
+    users: users.data ?? [],
     publicUrl: (token: string) => `${origin}/f/${token}`,
     isSaving: save.isPending,
     saveError: save.error?.message,

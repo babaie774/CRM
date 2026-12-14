@@ -1,13 +1,34 @@
-import type { LeadForm, SaveLeadFormInput } from '../hooks/types';
+import type {
+  LeadForm,
+  LeadFormBooking,
+  SaveLeadFormInput,
+} from '../hooks/types';
 
 export interface LeadFormValues extends Required<
-  Omit<SaveLeadFormInput, 'description' | 'campaignId' | 'successMessage'>
+  Omit<
+    SaveLeadFormInput,
+    'description' | 'campaignId' | 'successMessage' | 'booking'
+  >
 > {
   id?: string;
   description: string;
   campaignId: string;
   successMessage: string;
+  hasBooking: boolean;
+  booking: LeadFormBooking;
 }
+
+const SATURDAY_TO_WEDNESDAY = [6, 0, 1, 2, 3];
+
+export const EMPTY_BOOKING: LeadFormBooking = {
+  userIds: [],
+  title: '',
+  minutes: 30,
+  daysAhead: 7,
+  dayStart: '09:00',
+  dayEnd: '17:00',
+  weekdays: SATURDAY_TO_WEDNESDAY,
+};
 
 export const EMPTY_LEAD_FORM: LeadFormValues = {
   name: '',
@@ -18,6 +39,9 @@ export const EMPTY_LEAD_FORM: LeadFormValues = {
   source: '',
   successMessage: '',
   isActive: true,
+  isMultiStep: false,
+  hasBooking: false,
+  booking: EMPTY_BOOKING,
 };
 
 export const toFormValues = (form: LeadForm): LeadFormValues => ({
@@ -30,6 +54,9 @@ export const toFormValues = (form: LeadForm): LeadFormValues => ({
   source: form.source,
   successMessage: form.successMessage ?? '',
   isActive: form.isActive,
+  isMultiStep: form.isMultiStep,
+  hasBooking: Boolean(form.booking),
+  booking: form.booking ?? EMPTY_BOOKING,
 });
 
 export const fromFormValues = (
@@ -44,6 +71,10 @@ export const fromFormValues = (
   source: values.source.trim() || undefined,
   successMessage: values.successMessage.trim() || null,
   isActive: values.isActive,
+  isMultiStep: values.isMultiStep,
+  booking: values.hasBooking
+    ? { ...values.booking, title: values.booking.title.trim() }
+    : null,
 });
 
 /** iframe snippet for the tenant's website. */

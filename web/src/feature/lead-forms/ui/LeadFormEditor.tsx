@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from 'react';
 
-import type { FormFieldMode, LeadFormFields } from '../hooks/types';
+import type { FormFieldMode, LeadFormFields, UserOption } from '../hooks/types';
 import { Button } from '@/shared/components/base/Button';
 import {
   CheckboxField,
@@ -19,9 +19,12 @@ import {
 } from '../constants/lead-forms-text';
 import type { LeadFormValues } from '../utils/lead-form-editor.utils';
 
+import { BookingSettings } from './BookingSettings';
+
 interface LeadFormEditorProps {
   initial: LeadFormValues;
   campaignOptions: SelectOption[];
+  users: UserOption[];
   isSaving: boolean;
   error?: string;
   onSubmit: (values: LeadFormValues) => void;
@@ -106,6 +109,23 @@ export function LeadFormEditor(props: LeadFormEditorProps) {
         value={values.successMessage}
         onChange={event => set({ successMessage: event.target.value })}
       />
+      <CheckboxField
+        label={LEAD_FORMS_TEXT.MULTI_STEP}
+        checked={values.isMultiStep}
+        onChange={isMultiStep => set({ isMultiStep })}
+      />
+      <CheckboxField
+        label={LEAD_FORMS_TEXT.BOOKING}
+        checked={values.hasBooking}
+        onChange={hasBooking => set({ hasBooking })}
+      />
+      {values.hasBooking ? (
+        <BookingSettings
+          booking={values.booking}
+          users={props.users}
+          onChange={booking => set({ booking })}
+        />
+      ) : null}
       <CheckboxField
         label={LEAD_FORMS_TEXT.IS_ACTIVE}
         checked={values.isActive}

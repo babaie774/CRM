@@ -62,6 +62,12 @@ export function LeadFormsPage() {
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-base font-bold">{form.name}</h2>
+                {form.isMultiStep ? (
+                  <Chip label={LEAD_FORMS_TEXT.STEPS_BADGE} tone="neutral" />
+                ) : null}
+                {form.booking ? (
+                  <Chip label={LEAD_FORMS_TEXT.BOOKING_BADGE} tone="neutral" />
+                ) : null}
                 <Chip
                   label={
                     form.isActive
@@ -113,6 +119,7 @@ export function LeadFormsPage() {
           <LeadFormEditor
             initial={editing}
             campaignOptions={page.campaignOptions}
+            users={page.users}
             isSaving={page.isSaving}
             error={page.saveError}
             onSubmit={values =>

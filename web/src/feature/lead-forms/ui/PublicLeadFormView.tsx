@@ -13,6 +13,8 @@ import {
   type PublicFormValues,
 } from '../hooks/usePublicLeadForm';
 
+import { BookingStep } from './BookingStep';
+
 const EMPTY: PublicFormValues = {
   name: '',
   phone: '',
@@ -32,7 +34,8 @@ export function PublicLeadFormView({ token }: { token: string }) {
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    page.send(values);
+    if (page.stage === 'details') page.sendDetails(values);
+    else page.send(values);
   };
 
   if (page.isLoading)
@@ -41,6 +44,12 @@ export function PublicLeadFormView({ token }: { token: string }) {
     return <ErrorNote text={PUBLIC_FORM_TEXT.NOT_FOUND} />;
 
   const { fields } = page.form;
+  const stage = page.stage;
+  const showContact = stage === 'contact';
+  const showDetails = page.isStepped ? stage === 'details' : true;
+  const total =
+    1 + (page.hasDetails ? 1 : 0) + (page.form.bookingMinutes ? 1 : 0);
+  const current = stage === 'contact' ? 1 : stage === 'details' ? 2 : total;
 
   return (
     <div className="flex flex-col gap-4">
@@ -52,43 +61,67 @@ export function PublicLeadFormView({ token }: { token: string }) {
           </p>
         ) : null}
       </header>
-      {page.isSent ? (
+      {page.isStepped && stage !== 'done' && total > 1 ? (
+        <p className="text-sm text-muted">
+          {PUBLIC_FORM_TEXT.STEP_OF(current, total)}
+        </p>
+      ) : null}
+      {stage === 'done' ? (
         <p
           role="status"
           className="rounded-md border border-good bg-good-soft p-3 text-sm text-good"
         >
-          {page.sentMessage || PUBLIC_FORM_TEXT.DEFAULT_SUCCESS}
+          {page.doneMessage || PUBLIC_FORM_TEXT.DEFAULT_SUCCESS}
         </p>
+      ) : stage === 'booking' ? (
+        <BookingStep
+          minutes={page.form.bookingMinutes ?? 0}
+          slots={page.slots}
+          isLoading={page.isLoadingSlots}
+          loadError={page.slotsError}
+          isBooking={page.isBooking}
+          error={page.bookError}
+          onBook={page.book}
+        />
       ) : (
         <form onSubmit={submit} className="flex flex-col gap-3">
-          <TextField
-            label={PUBLIC_FORM_TEXT.NAME}
-            autoComplete="name"
-            required
-            value={values.name}
-            onChange={event => set({ name: event.target.value })}
-          />
-          <TextField
-            label={PUBLIC_FORM_TEXT.PHONE}
-            autoComplete="tel"
-            inputMode="tel"
-            dir="ltr"
-            required
-            value={values.phone}
-            onChange={event => set({ phone: event.target.value })}
-          />
-          {isShown(fields.email) ? (
-            <TextField
-              label={PUBLIC_FORM_TEXT.EMAIL}
-              type="email"
-              autoComplete="email"
-              dir="ltr"
-              required={fields.email === 'required'}
-              value={values.email}
-              onChange={event => set({ email: event.target.value })}
-            />
+          {stage === 'details' ? (
+            <h2 className="text-base font-bold">
+              {PUBLIC_FORM_TEXT.DETAILS_TITLE}
+            </h2>
           ) : null}
-          {isShown(fields.city) ? (
+          {showContact ? (
+            <>
+              <TextField
+                label={PUBLIC_FORM_TEXT.NAME}
+                autoComplete="name"
+                required
+                value={values.name}
+                onChange={event => set({ name: event.target.value })}
+              />
+              <TextField
+                label={PUBLIC_FORM_TEXT.PHONE}
+                autoComplete="tel"
+                inputMode="tel"
+                dir="ltr"
+                required
+                value={values.phone}
+                onChange={event => set({ phone: event.target.value })}
+              />
+              {isShown(fields.email) ? (
+                <TextField
+                  label={PUBLIC_FORM_TEXT.EMAIL}
+                  type="email"
+                  autoComplete="email"
+                  dir="ltr"
+                  required={fields.email === 'required'}
+                  value={values.email}
+                  onChange={event => set({ email: event.target.value })}
+                />
+              ) : null}
+            </>
+          ) : null}
+          {showDetails && isShown(fields.city) ? (
             <TextField
               label={PUBLIC_FORM_TEXT.CITY}
               autoComplete="address-level2"
@@ -97,7 +130,7 @@ export function PublicLeadFormView({ token }: { token: string }) {
               onChange={event => set({ city: event.target.value })}
             />
           ) : null}
-          {isShown(fields.need) ? (
+          {showDetails && isShown(fields.need) ? (
             <TextAreaField
               label={PUBLIC_FORM_TEXT.NEED}
               required={fields.need === 'required'}
@@ -119,7 +152,9 @@ export function PublicLeadFormView({ token }: { token: string }) {
           </div>
           {page.sendError ? <ErrorNote text={page.sendError} /> : null}
           <Button type="submit" isBusy={page.isSending}>
-            {PUBLIC_FORM_TEXT.SUBMIT}
+            {page.isStepped && current < total
+              ? PUBLIC_FORM_TEXT.NEXT
+              : PUBLIC_FORM_TEXT.SUBMIT}
           </Button>
         </form>
       )}

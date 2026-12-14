@@ -75,6 +75,25 @@ export interface PublicLeadForm {
   title: string;
   description: string | null;
   fields: LeadFormFields;
+  isMultiStep: boolean;
+  /** Length of a bookable sales meeting, when the form ends with one. */
+  bookingMinutes: number | null;
+}
+
+export interface LeadFormBooking {
+  userIds: string[];
+  title: string;
+  minutes: number;
+  daysAhead: number;
+  dayStart: string;
+  dayEnd: string;
+  /** 0 is Sunday, 6 is Saturday. */
+  weekdays: number[];
+}
+
+export interface LeadFormSlot {
+  startsAt: string;
+  endsAt: string;
 }
 
 export interface LeadForm extends PublicLeadForm {
@@ -87,6 +106,7 @@ export interface LeadForm extends PublicLeadForm {
   isActive: boolean;
   accepted: number;
   rejected: number;
+  booking: LeadFormBooking | null;
   createdAt: string;
 }
 
@@ -99,6 +119,8 @@ export interface SaveLeadFormInput {
   source?: string;
   successMessage?: string | null;
   isActive?: boolean;
+  isMultiStep?: boolean;
+  booking?: LeadFormBooking | null;
 }
 
 export interface SubmitLeadFormInput {
@@ -361,4 +383,50 @@ export const useSubmitLeadFormMutation = (token: string) =>
   useMutation({
     mutationFn: (input: SubmitLeadFormInput) =>
       apiSend<{ message: string }>('POST', `/public/forms/${token}`, input),
+  });
+
+/* multi-step forms and meeting booking (25.04, 25.05) */
+
+export const useStartLeadFormMutation = (token: string) =>
+  useMutation({
+    mutationFn: (input: SubmitLeadFormInput) =>
+      apiSend<{ draftToken: string; message: string }>(
+        'POST',
+        `/public/forms/${token}/drafts`,
+        input
+      ),
+  });
+
+export const useLeadFormStepMutation = (token: string) =>
+  useMutation({
+    mutationFn: (input: {
+      draftToken: string;
+      city?: string;
+      need?: string;
+    }) => {
+      const { draftToken, ...body } = input;
+      return apiSend<{ message: string }>(
+        'PUT',
+        `/public/forms/${token}/drafts/${draftToken}`,
+        body
+      );
+    },
+  });
+
+export const useLeadFormSlotsQuery = (token: string, isEnabled: boolean) =>
+  useQuery({
+    queryKey: [PUBLIC_FORM_KEY, token, 'slots'],
+    queryFn: () => apiGet<LeadFormSlot[]>(`/public/forms/${token}/slots`),
+    enabled: isEnabled,
+    retry: false,
+  });
+
+export const useBookLeadFormSlotMutation = (token: string) =>
+  useMutation({
+    mutationFn: (input: { draftToken: string; startsAt: string }) =>
+      apiSend<{ message: string; startsAt: string; endsAt: string }>(
+        'POST',
+        `/public/forms/${token}/drafts/${input.draftToken}/booking`,
+        { startsAt: input.startsAt }
+      ),
   });
