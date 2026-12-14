@@ -46,3 +46,5 @@ export * from './service-delivery/service-delivery.api';
 export * from './document-template/document-template.api';
 export * from './localization/localization.api';
 export * from './installation/installation.api';
+export * from './clinic-insurance/clinic-insurance.api';
+export * from './clinic-booking-links/clinic-booking-links.api';

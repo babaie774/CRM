@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 
 import { Button } from '@/shared/components/base/Button';
 import { Chip } from '@/shared/components/base/Chip';
@@ -24,7 +24,7 @@ import { money } from './clinic-ui';
 import { MembersPanel } from './MembersPanel';
 import { ServiceForm } from './ServiceForm';
 
-export function ClinicSettingsPage() {
+export function ClinicSettingsPage({ extra }: { extra?: ReactNode }) {
   const page = useClinicSettings();
   const [editing, setEditing] = useState<ClinicServiceItem | 'new' | null>(
     null
@@ -112,6 +112,7 @@ export function ClinicSettingsPage() {
           )}
         </div>
       </Panel>
+      {extra}
       <Modal
         title={service ? service.name : TEXT.NEW_SERVICE}
         isOpen={editing !== null}

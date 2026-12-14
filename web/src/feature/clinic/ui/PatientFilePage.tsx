@@ -2,6 +2,7 @@
 
 import { COMMON_TEXT } from '@/shared/constants/common-text';
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 
 import { Chip } from '@/shared/components/base/Chip';
 import { DataTable } from '@/shared/components/base/DataTable';
@@ -30,7 +31,14 @@ import { ConsentsPanel } from './ConsentsPanel';
 import { WalletPanel } from './WalletPanel';
 
 /** The 360 view: visits, bookings, records, consents, referrals, wallet (28.03). */
-export function PatientFilePage({ contactId }: { contactId: string }) {
+export function PatientFilePage({
+  contactId,
+  aside,
+}: {
+  contactId: string;
+  /** Panels of the clinic's sister add-ons (insurance, prescriptions). */
+  aside?: ReactNode;
+}) {
   const page = usePatientFile(contactId);
   const { file, staff } = page;
   if (page.isLoading) return <LoadingRows />;
@@ -181,6 +189,7 @@ export function PatientFilePage({ contactId }: { contactId: string }) {
             services={staff.services}
             add={page.addConsent}
           />
+          {aside}
         </div>
       </div>
     </div>

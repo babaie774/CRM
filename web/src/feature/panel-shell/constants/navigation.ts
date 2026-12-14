@@ -179,6 +179,12 @@ export const NAVIGATION: NavigationItem[] = localized([
     access: 'managers',
   },
   {
+    href: '/settings/clinic-booking-links',
+    label: 'نوبت‌دهی آنلاین',
+    packageKey: 'clinic',
+    access: 'managers',
+  },
+  {
     href: '/settings/service-checklists',
     label: 'چک‌لیست‌های خدمت',
     packageKey: 'core',

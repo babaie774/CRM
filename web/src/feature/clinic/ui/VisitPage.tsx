@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 
 import { Button } from '@/shared/components/base/Button';
 import { Chip } from '@/shared/components/base/Chip';
@@ -26,7 +27,16 @@ import { ReferralForm } from './ReferralForm';
 
 const WRITABLE: Visit['status'][] = ['in_visit', 'checkout', 'closed'];
 
-export function VisitPage({ id }: { id: string }) {
+export function VisitPage({
+  id,
+  main,
+  aside,
+}: {
+  id: string;
+  /** Panels of the clinic's sister add-ons, under the record. */
+  main?: ReactNode;
+  aside?: ReactNode;
+}) {
   const page = useVisitPage(id);
   const { visit, staff } = page;
   if (page.isLoading) return <LoadingRows />;
@@ -104,37 +114,41 @@ export function VisitPage({ id }: { id: string }) {
               />
             </Panel>
           ) : null}
+          {main}
         </div>
-        <Panel title={TEXT.VISIT_TITLE}>
-          <Facts
-            items={[
-              [
-                TEXT.PATIENT,
-                <Link
-                  key="patient"
-                  href={CLINIC_PATHS.patientOf(visit.contactId)}
-                  className={linkClass}
-                >
-                  {visit.contactName ?? TEXT.NO_VALUE}
-                </Link>,
-              ],
-              [
-                TEXT.STATUS,
-                <Chip
-                  key="status"
-                  label={VISIT_STATUS_LABELS[visit.status]}
-                  tone={VISIT_STATUS_TONES[visit.status]}
-                />,
-              ],
-              [TEXT.SOURCE, VISIT_SOURCE_LABELS[visit.source]],
-              [TEXT.DOCTOR, visit.doctorName ?? TEXT.NO_VALUE],
-              [TEXT.SERVICE, visit.serviceName ?? TEXT.NO_VALUE],
-              [TEXT.CHECKED_IN_AT, formatDateTime(visit.checkedInAt)],
-              [TEXT.AMOUNT_DUE, money(visit.amountDue)],
-              [TEXT.NOTE, visit.frontNote ?? TEXT.NO_VALUE],
-            ]}
-          />
-        </Panel>
+        <div className="flex flex-col gap-4">
+          <Panel title={TEXT.VISIT_TITLE}>
+            <Facts
+              items={[
+                [
+                  TEXT.PATIENT,
+                  <Link
+                    key="patient"
+                    href={CLINIC_PATHS.patientOf(visit.contactId)}
+                    className={linkClass}
+                  >
+                    {visit.contactName ?? TEXT.NO_VALUE}
+                  </Link>,
+                ],
+                [
+                  TEXT.STATUS,
+                  <Chip
+                    key="status"
+                    label={VISIT_STATUS_LABELS[visit.status]}
+                    tone={VISIT_STATUS_TONES[visit.status]}
+                  />,
+                ],
+                [TEXT.SOURCE, VISIT_SOURCE_LABELS[visit.source]],
+                [TEXT.DOCTOR, visit.doctorName ?? TEXT.NO_VALUE],
+                [TEXT.SERVICE, visit.serviceName ?? TEXT.NO_VALUE],
+                [TEXT.CHECKED_IN_AT, formatDateTime(visit.checkedInAt)],
+                [TEXT.AMOUNT_DUE, money(visit.amountDue)],
+                [TEXT.NOTE, visit.frontNote ?? TEXT.NO_VALUE],
+              ]}
+            />
+          </Panel>
+          {aside}
+        </div>
       </div>
     </div>
   );
