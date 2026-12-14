@@ -27,12 +27,17 @@ import {
   AccountingSyncItemRepository,
   AccountingTenantRepository,
 } from './infra/repository';
-import { AccountingController } from './presentation/controller';
+import {
+  AccountingController,
+  AccountingFileController,
+} from './presentation/controller';
 import { AccountingPullJob } from './presentation/job';
 import {
   AccountingConnectionService,
+  AccountingExportService,
   AccountingMappingService,
   AccountingOutboxListener,
+  AccountingPresetService,
   AccountingPullHandler,
   AccountingPushHandler,
   AccountingPushService,
@@ -52,13 +57,15 @@ import {
     ContactModule,
     InvoiceModule,
   ],
-  controllers: [AccountingController],
+  controllers: [AccountingController, AccountingFileController],
   providers: [
     AccountingConnectionService,
     AccountingMappingService,
     AccountingPushService,
     AccountingSettlementService,
     AccountingReportService,
+    AccountingExportService,
+    AccountingPresetService,
     AccountingOutboxListener,
     AccountingPushHandler,
     AccountingPullHandler,

@@ -56,6 +56,7 @@ export class AccountingConnectionService {
       currency: input.currency,
       rounding: input.rounding,
       ownership: { ...input.ownership },
+      ...(input.preset ? { preset: input.preset } : {}),
       ...(input.apiToken === undefined
         ? {}
         : { apiToken: input.apiToken.trim() || null }),

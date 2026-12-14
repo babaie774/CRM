@@ -81,7 +81,7 @@ export const matchSettlementEndpoint = () =>
 export const exportAccountingEndpoint = () =>
   describeEndpoint(
     'Export waiting documents as CSV',
-    `${MANAGERS} File connection: documents waiting for export, one row per line, then marked exported (26.09).`,
+    `${MANAGERS} File connection: documents waiting for export, then marked exported (26.09). layout (or the connection's preset) picks the file: generic English columns, or the ready-made Sepidar or Mahak invoice rows or Hamkaran voucher rows with Persian titles and Jalali dates (26.11).`,
     [okResponse('CSV with a BOM.')]
   );
 
@@ -109,5 +109,15 @@ export const reconcileEndpoint = () =>
     [
       okResponse('The differences.'),
       badRequestResponse('No balances to compare.'),
+    ]
+  );
+
+export const applyAccountingPresetEndpoint = () =>
+  describeEndpoint(
+    'Apply a ready-made accounting setup',
+    `${MANAGERS} Sets the export layout of Sepidar, Hamkaran or Mahak and saves starting codes for the revenue, receivable, tax, discount and bank accounts where none is mapped yet (26.11).`,
+    [
+      okResponse('The preset and how many codes were added.'),
+      badRequestResponse('No accounting connection yet.'),
     ]
   );

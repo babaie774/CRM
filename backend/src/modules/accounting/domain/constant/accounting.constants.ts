@@ -20,3 +20,16 @@ export const ACCOUNTING_DEFAULT_KEY = 'default';
 export const ACCOUNTING_PULL_CRON = '*/15 * * * *';
 /** Put before a settlement reference on the CRM receipt it becomes. */
 export const INVOICE_REFERENCE_PREFIX = 'ACC:';
+/**
+ * Starting account codes a preset saves when none is mapped yet (26.11). They
+ * follow the common Iranian chart of accounts; each business can change them.
+ */
+export const PRESET_ACCOUNT_CODES = {
+  revenue: '4101',
+  receivable: '1104',
+  tax: '2106',
+  discount: '4103',
+  bank: '1102',
+};
+/** Byte order mark, so Excel opens a Persian CSV as UTF-8. */
+export const CSV_BOM = '﻿';

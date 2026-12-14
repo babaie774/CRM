@@ -14,6 +14,7 @@ import {
   AccountingProvider,
   AccountingRounding,
   AccountingSyncStatus,
+  AccountingPreset,
 } from '../../domain/enum';
 
 export class AccountingOwnershipResponseDto {
@@ -32,6 +33,7 @@ export class AccountingConnectionResponseDto {
   hasToken!: boolean;
   @ApiProperty({ enum: AccountingCurrency }) currency!: AccountingCurrency;
   @ApiProperty({ enum: AccountingRounding }) rounding!: AccountingRounding;
+  @ApiProperty({ enum: AccountingPreset }) preset!: AccountingPreset;
   @ApiProperty({ type: AccountingOwnershipResponseDto })
   ownership!: AccountingOwnershipResponseDto;
   @ApiProperty({ nullable: true }) settlementsPulledAt!: string | null;
@@ -50,6 +52,7 @@ export class AccountingConnectionResponseDto {
       hasToken,
       currency: connection.currency,
       rounding: connection.rounding,
+      preset: connection.preset,
       ownership: connection.ownership,
       settlementsPulledAt:
         connection.settlementsPulledAt?.toISOString() ?? null,
@@ -141,4 +144,10 @@ export class ReconcileResponseDto {
   @ApiProperty() matched!: number;
   @ApiProperty({ type: [ReconcileRowResponseDto] })
   mismatches!: ReconcileRowResponseDto[];
+}
+
+export class ApplyAccountingPresetResponseDto {
+  @ApiProperty({ enum: AccountingPreset }) preset!: AccountingPreset;
+  @ApiProperty({ description: 'Starting codes saved; mapped ones were kept.' })
+  addedMappings!: number;
 }

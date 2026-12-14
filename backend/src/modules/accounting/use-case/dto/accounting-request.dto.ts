@@ -30,6 +30,7 @@ import {
   AccountingProvider,
   AccountingRounding,
   AccountingSyncStatus,
+  AccountingPreset,
 } from '../../domain/enum';
 
 export class AccountingOwnershipRequestDto {
@@ -96,6 +97,30 @@ export class SaveAccountingConnectionRequestDto {
   @ValidateNested()
   @Type(() => AccountingOwnershipRequestDto)
   ownership!: AccountingOwnershipRequestDto;
+
+  @ApiPropertyOptional({
+    enum: AccountingPreset,
+    description: 'Export layout (26.11). Leave out to keep the saved one.',
+  })
+  @IsOptional()
+  @IsEnum(AccountingPreset)
+  preset?: AccountingPreset;
+}
+
+export class ApplyAccountingPresetRequestDto {
+  @ApiProperty({ enum: AccountingPreset })
+  @IsEnum(AccountingPreset)
+  preset!: AccountingPreset;
+}
+
+export class AccountingExportQueryRequestDto {
+  @ApiPropertyOptional({
+    enum: AccountingPreset,
+    description: "Leave out to use the connection's preset.",
+  })
+  @IsOptional()
+  @IsEnum(AccountingPreset)
+  layout?: AccountingPreset;
 }
 
 export class AccountingMappingQueryRequestDto {

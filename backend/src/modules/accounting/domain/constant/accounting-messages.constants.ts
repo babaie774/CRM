@@ -7,6 +7,8 @@ export const ACCOUNTING_MESSAGES = {
   MAPPING_SAVED: 'نگاشت ذخیره شد',
   MAPPING_DELETED: 'نگاشت حذف شد',
   MAPPING_NOT_FOUND: 'نگاشت پیدا نشد',
+  PRESET_APPLIED: 'تنظیمات آماده نرم‌افزار حسابداری اعمال شد',
+  PRESET_NEEDS_CONNECTION: 'اول اتصال حسابداری را ذخیره کنید',
   ITEMS_LOADED: 'گزارش همگام‌سازی دریافت شد',
   ITEM_NOT_FOUND: 'مورد همگام‌سازی پیدا نشد',
   ITEM_RETRIED: 'مورد دوباره در صف ارسال قرار گرفت',

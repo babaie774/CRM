@@ -1,6 +1,9 @@
 import { parseCsv } from '@modules/base/core/domain/util';
 
+import { CSV_BOM, IMPORT_HEADER_ALIASES } from '../constant';
 import { ExternalBalance, ExternalSettlement } from '../interface';
+
+import { parseFlexibleDate } from './jalali-date.util';
 
 type Row = Record<string, string>;
 
@@ -8,7 +11,10 @@ type Row = Record<string, string>;
 const readTable = (text: string, needed: string[]): Row[] | null => {
   const [header, ...rows] = parseCsv(text);
   if (!header) return null;
-  const names = header.map(name => name.trim().toLowerCase());
+  const names = header.map(name => {
+    const clean = name.replace(CSV_BOM, '').trim();
+    return IMPORT_HEADER_ALIASES[clean] ?? clean.toLowerCase();
+  });
   if (needed.some(name => !names.includes(name))) return null;
   return rows.map(cells =>
     Object.fromEntries(
@@ -17,9 +23,25 @@ const readTable = (text: string, needed: string[]): Row[] | null => {
   );
 };
 
+const PERSIAN_ZERO = 0x06f0;
+const ARABIC_ZERO = 0x0660;
+const DIGIT_COUNT = 10;
+
+/** Persian and Arabic digits become Latin ones; thousands marks go away. */
+const latinDigits = (value: string): string =>
+  Array.from(value, char => {
+    const code = char.charCodeAt(0);
+    for (const zero of [PERSIAN_ZERO, ARABIC_ZERO]) {
+      if (code >= zero && code < zero + DIGIT_COUNT) {
+        return String(code - zero);
+      }
+    }
+    return char;
+  }).join('');
+
 const toNumber = (value: string | undefined): number | null => {
   if (!value) return null;
-  const parsed = Number(value.replace(/,/g, ''));
+  const parsed = Number(latinDigits(value).replace(/[,\u066c]/g, ''));
   return Number.isFinite(parsed) ? parsed : null;
 };
 
@@ -35,7 +57,10 @@ export interface ParsedCsv<T> {
   invalid: number;
 }
 
-/** reference, amount, paid_at, and invoice_ref or invoice_number (26.09). */
+/**
+ * reference, amount, paid_at, and invoice_ref or invoice_number (26.09). The
+ * Persian titles of the ready-made layouts and Jalali dates work too (26.11).
+ */
 export const parseSettlementsCsv = (
   text: string
 ): ParsedCsv<ExternalSettlement> | null => {
@@ -44,13 +69,13 @@ export const parseSettlementsCsv = (
   const rows: ExternalSettlement[] = [];
   for (const row of table) {
     const amount = toNumber(row.amount);
-    const paidAt = new Date(row.paid_at);
+    const paidAt = parseFlexibleDate(latinDigits(row.paid_at));
     const keys = invoiceKeys(row);
     if (
       row.reference &&
       amount !== null &&
       amount > 0 &&
-      !Number.isNaN(paidAt.getTime()) &&
+      paidAt !== null &&
       (keys.invoiceRef || keys.invoiceNumber !== null)
     ) {
       rows.push({ reference: row.reference, amount, paidAt, ...keys });

@@ -59,8 +59,11 @@ export class AppExceptionFilter implements ExceptionFilter {
       mapped.message,
       request?.headers ? requestLocale(request.headers) : ''
     );
+    // A route that sets its own Content-Type (a CSV download) must still
+    // answer an error as JSON, or Fastify cannot send the envelope.
     void reply
       .status(mapped.status)
+      .header('Content-Type', 'application/json; charset=utf-8')
       .send(ErrorResponseFactory.createErrorResponse(mapped));
   }
 

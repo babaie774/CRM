@@ -5,8 +5,9 @@ import { ArgumentsHost, Logger, NotFoundException } from '@nestjs/common';
 import { AppExceptionFilter } from './app-exception.filter';
 
 const createHost = (headers: Record<string, string> = {}) => {
-  const reply = { status: jest.fn(), send: jest.fn() };
+  const reply = { status: jest.fn(), header: jest.fn(), send: jest.fn() };
   reply.status.mockReturnValue(reply);
+  reply.header.mockReturnValue(reply);
   reply.send.mockReturnValue(Promise.resolve());
   const host = {
     switchToHttp: () => ({

@@ -16,7 +16,6 @@ import {
   Controller,
   Delete,
   Get,
-  Header,
   HttpCode,
   HttpStatus,
   Post,
@@ -29,7 +28,6 @@ import { ACCOUNTING_MESSAGES } from '../../domain/constant';
 import {
   accountingSummaryEndpoint,
   deleteAccountingMappingEndpoint,
-  exportAccountingEndpoint,
   getAccountingConnectionEndpoint,
   importSettlementsEndpoint,
   listAccountingItemsEndpoint,
@@ -177,15 +175,6 @@ export class AccountingController {
       data: await this.settlements.match(id, body.invoiceId),
       message: ACCOUNTING_MESSAGES.ITEM_MATCHED,
     });
-  }
-
-  @Post('export')
-  @HttpCode(HttpStatus.OK)
-  @Header('Content-Type', 'text/csv; charset=utf-8')
-  @Header('Content-Disposition', 'attachment; filename="accounting-export.csv"')
-  @ApiEndpoint(exportAccountingEndpoint())
-  export(): Promise<string> {
-    return this.reports.exportCsv();
   }
 
   @Post('settlements/import')

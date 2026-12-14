@@ -383,6 +383,23 @@
         ],
         "type": "object"
       },
+      "ApplyAccountingPresetRequestDto": {
+        "properties": {
+          "preset": {
+            "enum": [
+              "generic",
+              "sepidar",
+              "hamkaran",
+              "mahak"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "preset"
+        ],
+        "type": "object"
+      },
       "ApplyImportRequestDto": {
         "properties": {
           "confirmSlug": {
@@ -3672,6 +3689,16 @@
           "ownership": {
             "$ref": "#/components/schemas/AccountingOwnershipRequestDto"
           },
+          "preset": {
+            "description": "Export layout (26.11). Leave out to keep the saved one.",
+            "enum": [
+              "generic",
+              "sepidar",
+              "hamkaran",
+              "mahak"
+            ],
+            "type": "string"
+          },
           "provider": {
             "enum": [
               "http_json",
@@ -3710,7 +3737,8 @@
               "product",
               "revenue_account",
               "cost_center",
-              "tax_code"
+              "tax_code",
+              "ledger_account"
             ],
             "type": "string"
           },
@@ -7224,9 +7252,25 @@
     },
     "/api/accounting/export": {
       "post": {
-        "description": "OWNER and MANAGER. File connection: documents waiting for export, one row per line, then marked exported (26.09).",
-        "operationId": "AccountingController_export",
-        "parameters": [],
+        "description": "OWNER and MANAGER. File connection: documents waiting for export, then marked exported (26.09). layout (or the connection's preset) picks the file: generic English columns, or the ready-made Sepidar or Mahak invoice rows or Hamkaran voucher rows with Persian titles and Jalali dates (26.11).",
+        "operationId": "AccountingFileController_export",
+        "parameters": [
+          {
+            "description": "Leave out to use the connection's preset.",
+            "in": "query",
+            "name": "layout",
+            "required": false,
+            "schema": {
+              "enum": [
+                "generic",
+                "sepidar",
+                "hamkaran",
+                "mahak"
+              ],
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "CSV with a BOM."
@@ -7430,7 +7474,8 @@
                 "product",
                 "revenue_account",
                 "cost_center",
-                "tax_code"
+                "tax_code",
+                "ledger_account"
               ],
               "type": "string"
             }
@@ -7494,6 +7539,35 @@
           }
         },
         "summary": "Delete a code mapping",
+        "tags": [
+          "Accounting"
+        ]
+      }
+    },
+    "/api/accounting/presets": {
+      "post": {
+        "description": "OWNER and MANAGER. Sets the export layout of Sepidar, Hamkaran or Mahak and saves starting codes for the revenue, receivable, tax, discount and bank accounts where none is mapped yet (26.11).",
+        "operationId": "AccountingFileController_applyPreset",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplyAccountingPresetRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The preset and how many codes were added."
+          },
+          "400": {
+            "description": "No accounting connection yet."
+          }
+        },
+        "summary": "Apply a ready-made accounting setup",
         "tags": [
           "Accounting"
         ]

@@ -6,6 +6,26 @@ export enum AccountingProvider {
   FILE = 'file',
 }
 
+/**
+ * Ready-made setup for a common Iranian accounting package (26.11): the file
+ * layout of the export and the starting account codes.
+ */
+export enum AccountingPreset {
+  GENERIC = 'generic',
+  SEPIDAR = 'sepidar',
+  HAMKARAN = 'hamkaran',
+  MAHAK = 'mahak',
+}
+
+/** The ledger accounts a voucher layout posts to, besides revenue (26.11). */
+export enum AccountingLedgerKey {
+  RECEIVABLE = 'receivable',
+  TAX = 'tax',
+  DISCOUNT = 'discount',
+  /** Where received money lands, for receipts. */
+  BANK = 'bank',
+}
+
 /** The currency the accounting software keeps books in; the CRM keeps Rials. */
 export enum AccountingCurrency {
   IRR = 'IRR',
@@ -31,6 +51,8 @@ export enum AccountingMappingKind {
   REVENUE_ACCOUNT = 'revenue_account',
   COST_CENTER = 'cost_center',
   TAX_CODE = 'tax_code',
+  /** Receivable, tax and discount accounts, keyed by AccountingLedgerKey. */
+  LEDGER_ACCOUNT = 'ledger_account',
 }
 
 export enum AccountingDocumentType {

@@ -2,7 +2,6 @@ import {
   AUTOMATION_QUEUE_PORT,
   AutomationQueuePort,
 } from '@modules/automation/use-case/port';
-import { toCsv } from '@modules/base/core/domain/util';
 import { AppException } from '@modules/base/error-monitoring/domain/exception';
 import { Page } from '@modules/base/repository/domain/interface';
 import {
@@ -26,7 +25,6 @@ import {
 } from '../../domain/enum';
 import {
   ACCOUNTING_SYNC_ITEM_REPOSITORY_TOKEN,
-  AccountingDocument,
   AccountingSyncItemRepositoryPort,
   ExternalBalance,
 } from '../../domain/interface';
@@ -41,81 +39,9 @@ import {
 
 import { AccountingConnectionService } from './accounting-connection.service';
 
-const EXPORT_HEADER = [
-  'document_type',
-  'idempotency_key',
-  'crm_number',
-  'reference',
-  'issue_date',
-  'due_date',
-  'currency',
-  'counterparty_code',
-  'counterparty_name',
-  'counterparty_phone',
-  'revenue_account',
-  'cost_center',
-  'line_description',
-  'product_code',
-  'unit',
-  'quantity',
-  'unit_price',
-  'discount',
-  'tax_code',
-  'tax_amount',
-  'line_total',
-  'document_total',
-  'rounding_difference',
-  'note',
-];
-
 const CANCELLED = 'cancelled';
-const LINE_COLUMNS = 9;
 
-const exportRows = (
-  document: AccountingDocument
-): (string | number | null)[][] => {
-  const head = [
-    document.type,
-    document.idempotencyKey,
-    document.crmNumber,
-    document.reference,
-    document.issueDate,
-    document.dueDate,
-    document.currency,
-    document.counterparty.code,
-    document.counterparty.name,
-    document.counterparty.phone,
-    document.revenueAccount,
-    document.costCenter,
-  ];
-  const tail = [document.total, document.roundingDifference, document.note];
-  return (document.lines.length ? document.lines : [null]).map(line => [
-    ...head,
-    ...lineCells(line),
-    ...tail,
-  ]);
-};
-
-const EMPTY_LINE = Array<null>(LINE_COLUMNS).fill(null);
-
-const lineCells = (
-  line: AccountingDocument['lines'][number] | null
-): (string | number | null)[] =>
-  line
-    ? [
-        line.description,
-        line.productCode,
-        line.unit,
-        line.quantity,
-        line.unitPrice,
-        line.discount,
-        line.taxCode,
-        line.taxAmount,
-        line.total,
-      ]
-    : EMPTY_LINE;
-
-/** The sync log, retries, the CSV export and the balance check (26.06, 26.08, 26.09). */
+/** The sync log, retries and the balance check (26.06, 26.08). */
 @Injectable()
 export class AccountingReportService {
   constructor(
@@ -164,23 +90,6 @@ export class AccountingReportService {
       payload: { recordType, recordId: item.recordId },
     });
     return AccountingSyncItemResponseDto.fromEntity(item);
-  }
-
-  /** Documents waiting for a file connection, as CSV; they are then marked exported. */
-  async exportCsv(): Promise<string> {
-    await this.connections.getActive();
-    const waiting = await this.items.findByStatus(
-      AccountingSyncStatus.AWAITING_EXPORT,
-      ACCOUNTING_CSV_MAX_ROWS
-    );
-    const rows = waiting.flatMap(item =>
-      exportRows(item.payload as unknown as AccountingDocument)
-    );
-    await this.items.markMany(
-      waiting.map(item => item.id),
-      { status: AccountingSyncStatus.EXPORTED, processedAt: new Date() }
-    );
-    return toCsv(EXPORT_HEADER, rows);
   }
 
   /**

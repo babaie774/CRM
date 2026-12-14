@@ -28,3 +28,20 @@ describe('accounting CSV', () => {
     ]);
   });
 });
+
+describe('Persian settlement uploads (26.11)', () => {
+  it('reads Persian titles, Persian digits and Jalali dates', () => {
+    const parsed = parseSettlementsCsv(
+      '﻿شماره مرجع,مبلغ,تاریخ پرداخت,شماره فاکتور\nR-1,۱۲۰٬۰۰۰,۱۴۰۳/۰۹/۲۴,۱۵\n'
+    );
+    expect(parsed?.invalid).toBe(0);
+    expect(parsed?.rows[0]).toMatchObject({
+      reference: 'R-1',
+      amount: 120000,
+      invoiceNumber: 15,
+    });
+    expect(parsed?.rows[0].paidAt.toISOString().slice(0, 10)).toBe(
+      '2024-12-14'
+    );
+  });
+});

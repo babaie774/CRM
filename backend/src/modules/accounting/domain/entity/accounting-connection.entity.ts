@@ -12,6 +12,7 @@ import {
   AccountingOwner,
   AccountingProvider,
   AccountingRounding,
+  AccountingPreset,
 } from '../enum';
 
 /** Who is the master of each kind of data (26.05). Invoices always start in the CRM. */
@@ -57,6 +58,10 @@ export class AccountingConnection extends TenantOwnedEntity {
 
   @Column({ type: 'varchar', length: 3, default: AccountingCurrency.IRR })
   currency!: AccountingCurrency;
+
+  /** Export layout and starting codes of a known package (26.11). */
+  @Column({ type: 'varchar', length: 20, default: AccountingPreset.GENERIC })
+  preset!: AccountingPreset;
 
   @Column({ type: 'varchar', length: 10, default: AccountingRounding.HALF_UP })
   rounding!: AccountingRounding;
