@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 
+import { RecordThreadToggle } from '@/shared/components/record-thread/RecordThreadToggle';
 import { Button } from '@/shared/components/base/Button';
 import { Chip } from '@/shared/components/base/Chip';
 import {
@@ -285,6 +286,13 @@ export function PlanEditorPage({ id }: { id: string | null }) {
       {plan ? <PlanSteps plan={plan} editor={editor} /> : null}
       {plan?.status === 'in_review' && editor.isManager ? (
         <PlanReviewPanel planId={plan.id} review={editor.review} />
+      ) : null}
+      {plan ? (
+        <RecordThreadToggle
+          side="staff"
+          relatedType="study_plan"
+          relatedId={plan.id}
+        />
       ) : null}
     </div>
   );

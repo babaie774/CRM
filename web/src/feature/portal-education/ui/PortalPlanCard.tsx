@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from 'react';
 
+import { RecordThreadToggle } from '@/shared/components/record-thread/RecordThreadToggle';
 import { Button } from '@/shared/components/base/Button';
 import { DataTable } from '@/shared/components/base/DataTable';
 import { TextAreaField } from '@/shared/components/base/Field';
@@ -65,6 +66,11 @@ export function PortalPlanCard({ plan, ...props }: PortalPlanCardProps) {
         />
       </div>
       {plan.note ? <p className="text-sm">{plan.note}</p> : null}
+      <RecordThreadToggle
+        side="portal"
+        relatedType="study_plan"
+        relatedId={plan.id}
+      />
       <div className="flex flex-wrap items-center gap-2">
         {props.isSelf && !plan.seenAt ? (
           <Button

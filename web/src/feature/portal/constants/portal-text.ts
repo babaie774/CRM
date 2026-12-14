@@ -26,6 +26,8 @@ export const PORTAL_TEXT = {
   PROFILE: 'پرونده من',
   EDUCATION: 'برنامه و گزارش تحصیلی',
   EDUCATION_HINT: 'برنامه هفتگی، گزارش روزانه و پیشرفت تحصیلی',
+  SERVICES: 'خدمت‌ها و مدارک من',
+  SERVICES_HINT: 'تأیید خدمت، فرستادن مدارک، جلسه‌های گروهی و سهمیه',
   NAME: 'نام',
   NO_FIELDS: 'اطلاعات دیگری برای نمایش نیست',
   FILES: 'فایل‌های من',
@@ -56,6 +58,7 @@ export const PORTAL_PATHS = {
   RESET: '/portal/reset',
   EDUCATION: '/portal/education',
   PAGE: (key: string) => `/portal/pages/${key}`,
+  SERVICES: '/portal/services',
 } as const;
 
 export const PASSWORD_MIN_LENGTH = 8;
