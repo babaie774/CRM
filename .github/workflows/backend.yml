@@ -11,11 +11,13 @@ on:
   pull_request:
     paths:
       - 'backend/**'
+      - 'docs/api/openapi.json'
       - '.github/workflows/backend.yml'
   push:
     branches: [main, develop]
     paths:
       - 'backend/**'
+      - 'docs/api/openapi.json'
       - '.github/workflows/backend.yml'
       - 'docker/docker-compose.prod.yml'
       - 'scripts/deploy/**'
@@ -74,6 +76,8 @@ jobs:
       - run: npm run migration:run
       # Two businesses on the migrated database: B must never see A's rows.
       - run: npm run test:integration
+      # docs/api/openapi.json must match the routes; the web checks its calls against it.
+      - run: npm run openapi:check
       - run: npm run build
 
   image:
