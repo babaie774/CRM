@@ -16,7 +16,7 @@ import { EmptyState } from '@/shared/components/base/StateViews';
 import { formatDate } from '@/shared/utils/format';
 
 import { EDU_TEXT as TEXT } from '../constants/education-text';
-import type { MutationState } from '../hooks/mutation-state';
+import type { MutationState } from '@/shared/hooks/mutation-state';
 import type { ProgressReport } from '../hooks/types';
 
 type ProgressInput = Pick<

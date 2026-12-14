@@ -11,7 +11,7 @@ import { EmptyState } from '@/shared/components/base/StateViews';
 import { formatDateTime } from '@/shared/utils/format';
 
 import { EDU_PATHS, EDU_TEXT as TEXT } from '../constants/education-text';
-import type { MutationState } from '../hooks/mutation-state';
+import type { MutationState } from '@/shared/hooks/mutation-state';
 import type { ChangeRequest, ChangeRequestStatus } from '../hooks/types';
 
 import { ErrorLine, linkClass } from './education-ui';

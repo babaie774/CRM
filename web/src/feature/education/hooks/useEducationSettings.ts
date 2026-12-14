@@ -5,7 +5,7 @@ import {
   useSaveEducationSettingsMutation,
 } from '@/api';
 
-import { mutationState } from './mutation-state';
+import { mutationState } from '@/shared/hooks/mutation-state';
 
 export function useEducationSettings() {
   const settings = useEducationSettingsQuery();

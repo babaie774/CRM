@@ -11,7 +11,7 @@ import {
 import { useSession } from '@/shared/hooks/auth/useSession';
 import { useContactOptions } from '@/shared/hooks/useContactOptions';
 
-import { mutationState } from './mutation-state';
+import { mutationState } from '@/shared/hooks/mutation-state';
 
 export function usePlanEditor(id: string | null) {
   const session = useSession();

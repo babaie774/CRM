@@ -21,7 +21,7 @@ import {
   GOAL_STATUS_TONES,
   toOptions,
 } from '../constants/education-text';
-import type { MutationState } from '../hooks/mutation-state';
+import type { MutationState } from '@/shared/hooks/mutation-state';
 import type { CaseGoal, GoalStatus, SaveGoalInput } from '../hooks/types';
 
 type GoalSave = SaveGoalInput & { caseId: string; goalId?: string };

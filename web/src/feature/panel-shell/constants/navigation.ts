@@ -55,6 +55,17 @@ export const NAVIGATION: NavigationItem[] = [
     label: 'گزارش‌های روزانه',
     packageKey: 'education',
   },
+  { href: '/clinic', label: 'پذیرش و صف', packageKey: 'clinic' },
+  {
+    href: '/clinic/bookings',
+    label: 'نوبت‌های کلینیک',
+    packageKey: 'clinic',
+  },
+  {
+    href: '/clinic/front-desk',
+    label: 'صندوق و ارجاع‌ها',
+    packageKey: 'clinic',
+  },
   { href: '/reports', label: 'گزارش‌ها', packageKey: 'core' },
   {
     href: '/reports/sales',
@@ -102,6 +113,12 @@ export const NAVIGATION: NavigationItem[] = [
     href: '/settings/education',
     label: 'تنظیمات آموزش',
     packageKey: 'education',
+    access: 'managers',
+  },
+  {
+    href: '/settings/clinic',
+    label: 'تنظیمات کلینیک',
+    packageKey: 'clinic',
     access: 'managers',
   },
   {

@@ -19,7 +19,7 @@ import {
   SERVICE_STATUS_TONES,
   toOptions,
 } from '../constants/education-text';
-import type { MutationState } from '../hooks/mutation-state';
+import type { MutationState } from '@/shared/hooks/mutation-state';
 import type {
   AddServiceInput,
   CaseServiceEntry,

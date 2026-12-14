@@ -10,7 +10,7 @@ import { useUrlState } from '@/shared/hooks/useUrlState';
 
 import { PLAN_STATUS_LABELS } from '../constants/education-text';
 
-import { mutationState } from './mutation-state';
+import { mutationState } from '@/shared/hooks/mutation-state';
 
 export function usePlans() {
   const url = useUrlState();

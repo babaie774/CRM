@@ -4,7 +4,7 @@ import type { UseMutationResult } from '@tanstack/react-query';
 
 /**
  * The busy flag, error text and a runner with an optional done callback,
- * the same shape for every form of the education screens.
+ * the same shape for every form of the add-on screens.
  */
 export function mutationState<TInput, TResult>(
   mutation: UseMutationResult<TResult, Error, TInput>

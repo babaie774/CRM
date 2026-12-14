@@ -7,7 +7,7 @@ import { FormFooter } from '@/shared/components/base/FormFooter';
 import { Panel } from '@/shared/components/base/Panel';
 
 import { EDU_TEXT as TEXT } from '../constants/education-text';
-import type { MutationState } from '../hooks/mutation-state';
+import type { MutationState } from '@/shared/hooks/mutation-state';
 import type { StudentProfile } from '../hooks/types';
 
 const clean = (value: string) => value.trim() || null;

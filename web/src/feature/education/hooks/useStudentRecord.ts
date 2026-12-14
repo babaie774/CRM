@@ -17,7 +17,7 @@ import {
   useStudentProfileQuery,
 } from '@/api';
 
-import { mutationState } from './mutation-state';
+import { mutationState } from '@/shared/hooks/mutation-state';
 
 export function useStudentRecord(contactId: string) {
   const profile = useStudentProfileQuery(contactId);

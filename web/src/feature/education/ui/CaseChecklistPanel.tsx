@@ -8,7 +8,7 @@ import { Panel } from '@/shared/components/base/Panel';
 import { EmptyState } from '@/shared/components/base/StateViews';
 
 import { EDU_TEXT as TEXT } from '../constants/education-text';
-import type { MutationState } from '../hooks/mutation-state';
+import type { MutationState } from '@/shared/hooks/mutation-state';
 
 type ChecklistSave = {
   id: string;

@@ -7,7 +7,7 @@ import { TextAreaField } from '@/shared/components/base/Field';
 import { Panel } from '@/shared/components/base/Panel';
 
 import { EDU_TEXT as TEXT } from '../constants/education-text';
-import type { MutationState } from '../hooks/mutation-state';
+import type { MutationState } from '@/shared/hooks/mutation-state';
 
 import { ErrorLine } from './education-ui';
 

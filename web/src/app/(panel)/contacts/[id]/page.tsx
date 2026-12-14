@@ -1,4 +1,5 @@
 import { AttachmentsPanel } from '@/feature/attachments/ui/AttachmentsPanel';
+import { ContactClinicLink } from '@/feature/clinic/ui/ContactClinicLink';
 import { ContactProfile } from '@/feature/contacts/ui/ContactProfile';
 import { ContactEducationLink } from '@/feature/education/ui/ContactEducationLink';
 import { CustomFieldsPanel } from '@/feature/custom-fields/ui/CustomFieldsPanel';
@@ -19,6 +20,7 @@ export default async function ContactPage({
           <AttachmentsPanel relatedType="contact" relatedId={id} />
           <ContactPortalPanel contactId={id} />
           <ContactEducationLink contactId={id} />
+          <ContactClinicLink contactId={id} />
         </>
       }
     />

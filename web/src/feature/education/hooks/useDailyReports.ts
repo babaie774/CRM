@@ -3,7 +3,7 @@
 import { useDailyReportsQuery, useReportFeedbackMutation } from '@/api';
 import { useUrlState } from '@/shared/hooks/useUrlState';
 
-import { mutationState } from './mutation-state';
+import { mutationState } from '@/shared/hooks/mutation-state';
 
 export function useDailyReports() {
   const url = useUrlState();

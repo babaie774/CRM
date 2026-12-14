@@ -17,7 +17,7 @@ import {
 } from '@/shared/utils/format';
 
 import { EDU_TEXT as TEXT } from '../constants/education-text';
-import type { MutationState } from '../hooks/mutation-state';
+import type { MutationState } from '@/shared/hooks/mutation-state';
 import type { ExamResult } from '../hooks/types';
 
 type ExamSave = Omit<ExamResult, 'id'> & { contactId: string; examId?: string };

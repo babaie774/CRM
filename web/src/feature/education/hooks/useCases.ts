@@ -16,7 +16,7 @@ import {
   CASE_TYPE_LABELS,
 } from '../constants/education-text';
 
-import { mutationState } from './mutation-state';
+import { mutationState } from '@/shared/hooks/mutation-state';
 
 const pick = <T extends string>(
   value: string,

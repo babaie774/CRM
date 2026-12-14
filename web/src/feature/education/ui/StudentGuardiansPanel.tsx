@@ -13,7 +13,7 @@ import { EmptyState } from '@/shared/components/base/StateViews';
 import { useContactOptions } from '@/shared/hooks/useContactOptions';
 
 import { EDU_TEXT as TEXT } from '../constants/education-text';
-import type { MutationState } from '../hooks/mutation-state';
+import type { MutationState } from '@/shared/hooks/mutation-state';
 import type { GuardianAccess, GuardianLink } from '../hooks/types';
 
 import { ErrorLine } from './education-ui';

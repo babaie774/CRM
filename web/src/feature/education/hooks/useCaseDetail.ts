@@ -16,7 +16,7 @@ import {
 import { useSession } from '@/shared/hooks/auth/useSession';
 import { useUserOptions } from '@/shared/hooks/useUserOptions';
 
-import { mutationState } from './mutation-state';
+import { mutationState } from '@/shared/hooks/mutation-state';
 
 export function useCaseDetail(id: string) {
   const session = useSession();
