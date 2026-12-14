@@ -9,6 +9,7 @@ import { AuthModule } from '@modules/base/auth/auth.module';
 import { CoreModule } from '@modules/base/core/core.module';
 import { ErrorMonitoringModule } from '@modules/base/error-monitoring/error-monitoring.module';
 import { HealthModule } from '@modules/base/health/health.module';
+import { PaymentModule } from '@modules/base/payment/payment.module';
 import { RepositoryModule } from '@modules/base/repository/repository.module';
 import { RequestContextModule } from '@modules/base/request-context/request-context.module';
 import { SearchRegistryModule } from '@modules/base/search/search.module';
@@ -23,6 +24,7 @@ import { ContactModule } from '@modules/contact';
 import { CustomFieldModule } from '@modules/custom-field';
 import { DealModule } from '@modules/deal';
 import { EducationModule } from '@modules/education';
+import { FinanceModule } from '@modules/finance';
 import { IdentityModule } from '@modules/identity';
 import { IntegrationModule } from '@modules/integration';
 import { InvoiceModule } from '@modules/invoice';
@@ -70,6 +72,7 @@ const EVENT_MAX_LISTENERS = 50;
     HealthModule,
     SearchRegistryModule,
     TrashRegistryModule,
+    PaymentModule,
     // core
     TenantModule,
     IdentityModule,
@@ -107,6 +110,7 @@ const EVENT_MAX_LISTENERS = 50;
     MarketingAutomationModule,
     SalesGrowthModule,
     SubscriptionModule,
+    FinanceModule,
   ],
 })
 export class AppModule {}

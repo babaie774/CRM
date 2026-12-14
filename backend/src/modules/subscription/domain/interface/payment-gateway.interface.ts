@@ -1,22 +1,10 @@
-export interface PaymentStartInput {
-  /** Rials. */
-  amount: number;
-  description: string;
-  callbackUrl: string;
-  mobile: string | null;
-}
+import {
+  PaymentStartInput,
+  PaymentStartResult,
+  PaymentVerifyResult,
+} from '@modules/base/payment/domain/interface';
 
-export interface PaymentStartResult {
-  authority: string;
-  redirectUrl: string;
-}
-
-export interface PaymentVerifyResult {
-  isPaid: boolean;
-  refId: string | null;
-}
-
-/** The online payment gateway behind one interface (Zarinpal now). */
+/** The platform's online payment gateway behind one interface (Zarinpal now). */
 export interface PaymentGatewayPort {
   isConfigured(): boolean;
   start(input: PaymentStartInput): Promise<PaymentStartResult>;

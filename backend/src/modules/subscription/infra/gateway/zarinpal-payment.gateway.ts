@@ -1,42 +1,33 @@
 import { ENVIRONMENT_CONFIG_KEY } from '@modules/base/core/domain/constant';
 import { Environment } from '@modules/base/core/domain/interface';
 import { AppException } from '@modules/base/error-monitoring/domain/exception';
-
-import { Injectable, Logger } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-
 import {
-  PAYMENT_HTTP_TIMEOUT_MS,
-  PAYMENT_OK_CODES,
-  SUBSCRIPTION_MESSAGES,
-} from '../../domain/constant';
-import {
-  PaymentGatewayPort,
+  ONLINE_PAYMENT_CLIENT,
+  OnlinePaymentClientPort,
   PaymentStartInput,
   PaymentStartResult,
   PaymentVerifyResult,
-} from '../../domain/interface';
+} from '@modules/base/payment/domain/interface';
 
-interface ZarinpalAnswer {
-  data?: { code?: number; authority?: string; ref_id?: number | string };
-  errors?: unknown;
-}
+import { Inject, Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 
-const REQUEST_PATH = '/pg/v4/payment/request.json';
-const VERIFY_PATH = '/pg/v4/payment/verify.json';
-const START_PAY_PATH = '/pg/StartPay/';
+import { SUBSCRIPTION_MESSAGES } from '../../domain/constant';
+import { PaymentGatewayPort } from '../../domain/interface';
 
-/** Zarinpal payment gateway, API v4. Amounts are rials. */
+/** The platform's own Zarinpal merchant, for subscription invoices. */
 @Injectable()
 export class ZarinpalPaymentGateway implements PaymentGatewayPort {
-  private readonly logger = new Logger(ZarinpalPaymentGateway.name);
   private readonly merchantId: string;
-  private readonly baseUrl: string;
 
-  constructor(config: ConfigService) {
-    const { payment } = config.getOrThrow<Environment>(ENVIRONMENT_CONFIG_KEY);
-    this.merchantId = payment.merchantId;
-    this.baseUrl = payment.gatewayUrl.replace(/\/+$/, '');
+  constructor(
+    config: ConfigService,
+    @Inject(ONLINE_PAYMENT_CLIENT)
+    private readonly client: OnlinePaymentClientPort
+  ) {
+    this.merchantId = config.getOrThrow<Environment>(
+      ENVIRONMENT_CONFIG_KEY
+    ).payment.merchantId;
   }
 
   isConfigured(): boolean {
@@ -44,63 +35,22 @@ export class ZarinpalPaymentGateway implements PaymentGatewayPort {
   }
 
   async start(input: PaymentStartInput): Promise<PaymentStartResult> {
-    const answer = await this.post(REQUEST_PATH, {
-      merchant_id: this.merchantId,
-      amount: input.amount,
-      description: input.description,
-      callback_url: input.callbackUrl,
-      ...(input.mobile ? { metadata: { mobile: input.mobile } } : {}),
-    });
-    const authority = answer?.data?.authority;
-    if (!authority || !PAYMENT_OK_CODES.includes(answer.data?.code ?? 0)) {
+    this.ensureReady();
+    const result = await this.client.start(this.merchantId, input);
+    if (!result) {
       throw AppException.badRequest(SUBSCRIPTION_MESSAGES.PAYMENT_START_FAILED);
     }
-    return {
-      authority,
-      redirectUrl: `${this.baseUrl}${START_PAY_PATH}${authority}`,
-    };
+    return result;
   }
 
-  async verify(
-    authority: string,
-    amount: number
-  ): Promise<PaymentVerifyResult> {
-    const answer = await this.post(VERIFY_PATH, {
-      merchant_id: this.merchantId,
-      authority,
-      amount,
-    });
-    const code = answer?.data?.code ?? 0;
-    const refId = answer?.data?.ref_id;
-    return {
-      isPaid: PAYMENT_OK_CODES.includes(code),
-      refId: refId === undefined ? null : String(refId),
-    };
+  verify(authority: string, amount: number): Promise<PaymentVerifyResult> {
+    this.ensureReady();
+    return this.client.verify(this.merchantId, authority, amount);
   }
 
-  private async post(
-    path: string,
-    body: object
-  ): Promise<ZarinpalAnswer | null> {
+  private ensureReady(): void {
     if (!this.isConfigured()) {
       throw AppException.badRequest(SUBSCRIPTION_MESSAGES.PAYMENT_NOT_READY);
-    }
-    try {
-      const response = await fetch(`${this.baseUrl}${path}`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        body: JSON.stringify(body),
-        signal: AbortSignal.timeout(PAYMENT_HTTP_TIMEOUT_MS),
-      });
-      return (await response.json()) as ZarinpalAnswer;
-    } catch (error) {
-      this.logger.warn(
-        `Payment gateway call failed: ${error instanceof Error ? error.message : String(error)}`
-      );
-      return null;
     }
   }
 }

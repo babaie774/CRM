@@ -42,6 +42,15 @@ export interface LedgerSettlementInput {
   amount: number;
   paidAt: Date;
   reference: string;
+  /** Paid through the business's online gateway (18.16); a transfer otherwise. */
+  isOnline?: boolean;
+}
+
+export interface LedgerInstallment {
+  id: string;
+  dueDate: string;
+  amount: number;
+  paidAmount: number;
 }
 
 /**
@@ -54,6 +63,8 @@ export interface InvoiceLedgerPort {
   findInvoiceByNumber(number: number): Promise<LedgerInvoice | null>;
   findInvoices(ids: string[]): Promise<LedgerInvoice[]>;
   findPayment(id: string): Promise<LedgerPayment | null>;
+  /** The invoice's installments by due date (18.09). */
+  findInstallments(invoiceId: string): Promise<LedgerInstallment[]>;
   /** Records a receipt allocated to the invoice; returns the payment id. */
   recordSettlement(input: LedgerSettlementInput): Promise<string>;
 }

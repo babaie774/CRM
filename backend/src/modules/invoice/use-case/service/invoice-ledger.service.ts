@@ -10,7 +10,9 @@ import {
   PaymentMethod,
 } from '../../domain/enum';
 import {
+  INSTALLMENT_REPOSITORY_TOKEN,
   INVOICE_REPOSITORY_TOKEN,
+  InstallmentRepositoryPort,
   InvoiceRepositoryPort,
   PAYMENT_REPOSITORY_TOKEN,
   PaymentRepositoryPort,
@@ -18,6 +20,7 @@ import {
 import { CreatePaymentRequestDto } from '../dto';
 import {
   InvoiceLedgerPort,
+  LedgerInstallment,
   LedgerInvoice,
   LedgerPayment,
   LedgerSettlementInput,
@@ -61,6 +64,8 @@ export class InvoiceLedgerService implements InvoiceLedgerPort {
     private readonly invoices: InvoiceRepositoryPort,
     @Inject(PAYMENT_REPOSITORY_TOKEN)
     private readonly payments: PaymentRepositoryPort,
+    @Inject(INSTALLMENT_REPOSITORY_TOKEN)
+    private readonly installments: InstallmentRepositoryPort,
     private readonly paymentService: PaymentService
   ) {}
 
@@ -102,13 +107,23 @@ export class InvoiceLedgerService implements InvoiceLedgerPort {
       : null;
   }
 
+  async findInstallments(invoiceId: string): Promise<LedgerInstallment[]> {
+    const rows = await this.installments.findForInvoice(invoiceId);
+    return rows.map(row => ({
+      id: row.id,
+      dueDate: row.dueDate,
+      amount: row.amount,
+      paidAmount: row.paidAmount,
+    }));
+  }
+
   async recordSettlement(input: LedgerSettlementInput): Promise<string> {
     const invoice = await this.findInvoice(input.invoiceId);
     const request = Object.assign(new CreatePaymentRequestDto(), {
       contactId: invoice?.contactId ?? '',
       direction: PaymentDirection.RECEIPT,
       amount: input.amount,
-      method: PaymentMethod.TRANSFER,
+      method: input.isOnline ? PaymentMethod.ONLINE : PaymentMethod.TRANSFER,
       paidAt: input.paidAt.toISOString(),
       reference: input.reference.slice(0, INVOICE_REFERENCE_MAX_LENGTH),
       allocations: [{ invoiceId: input.invoiceId, amount: input.amount }],

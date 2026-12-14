@@ -1,0 +1,55 @@
+export const FINANCE_MESSAGES = {
+  SETTINGS_LOADED: 'تنظیمات مالی دریافت شد',
+  SETTINGS_SAVED: 'تنظیمات مالی ذخیره شد',
+  URL_NOT_ALLOWED: 'نشانی سامانه واسط باید یک نشانی https عمومی باشد',
+  MEMORY_ID_INVALID: 'شناسه یکتای حافظه مالیاتی باید ۶ حرف یا رقم باشد',
+  SERVICE_ID_INVALID: 'شناسه کالا یا خدمت باید ۱۳ رقم باشد',
+  INVOICE_NOT_FOUND: 'فاکتور پیدا نشد',
+  INVOICE_NOT_PAYABLE: 'این فاکتور صادر نشده یا تسویه شده است',
+  INSTALLMENT_NOT_FOUND: 'قسط پیدا نشد',
+  INSTALLMENT_PAID: 'این قسط پرداخت شده است',
+  ONLINE_NOT_READY:
+    'پرداخت آنلاین فعال نیست؛ شناسه پذیرنده درگاه را در تنظیمات مالی وارد کنید',
+  PAY_LINK_CREATED: 'لینک پرداخت ساخته شد',
+  PAY_LINK_SENT: 'لینک پرداخت ساخته و پیامک شد',
+  PAY_LINKS_LOADED: 'لینک‌های پرداخت دریافت شد',
+  PAY_LINK_CANCELLED: 'لینک پرداخت باطل شد',
+  PAY_LINK_NOT_FOUND: 'لینک پرداخت پیدا نشد یا دیگر معتبر نیست',
+  PAY_LINK_NOT_OPEN: 'این لینک پرداخت دیگر باز نیست',
+  PAY_LINK_LOADED: 'اطلاعات پرداخت دریافت شد',
+  PAYMENT_STARTED: 'به درگاه پرداخت منتقل می‌شوید',
+  PAYMENT_START_FAILED: 'اتصال به درگاه پرداخت انجام نشد؛ دوباره تلاش کنید',
+  PAYMENT_DONE: 'پرداخت انجام شد و روی فاکتور ثبت شد',
+  PAYMENT_FAILED: 'پرداخت انجام نشد',
+  NO_PHONE: 'شماره موبایلی برای فرستادن پیامک نیست',
+  PAY_SMS_TEXT: (
+    business: string,
+    number: string,
+    amount: string,
+    link: string
+  ) => `${business}\nپرداخت فاکتور ${number} به مبلغ ${amount} تومان:\n${link}`,
+  CONTRACTS_LOADED: 'قراردادها دریافت شد',
+  CONTRACT_LOADED: 'قرارداد دریافت شد',
+  CONTRACT_SAVED: 'قرارداد ذخیره شد',
+  CONTRACT_NOT_FOUND: 'قرارداد پیدا نشد',
+  CONTRACT_CLOSED: 'این قرارداد لغو یا تمام شده است',
+  CONTRACT_INVOICED: 'فاکتور این دوره صادر شد',
+  CONTRACT_DATES: 'تاریخ پایان باید بعد از تاریخ شروع باشد',
+  CONTRACT_LINES_REQUIRED: 'قرارداد دست‌کم یک ردیف لازم دارد',
+  CONTRACT_NOTE: (title: string, from: string, to: string) =>
+    `قرارداد ${title}، دوره ${from} تا ${to}`,
+  CONTACT_NOT_FOUND: 'مخاطب پیدا نشد',
+  TAX_NOT_READY:
+    'ارسال به سامانه مؤدیان فعال نیست؛ تنظیمات آن را در تنظیمات مالی کامل کنید',
+  TAX_INVOICE_STATUS:
+    'فقط فاکتور صادرشده یا تسویه‌شده به سامانه مؤدیان فرستاده می‌شود',
+  TAX_ALREADY_SENT:
+    'این فاکتور پیش‌تر فرستاده شده و در انتظار پاسخ یا پذیرفته شده است',
+  TAX_CANCEL_NEEDS_ACCEPTED:
+    'ابطال فقط برای فاکتوری فرستاده می‌شود که سامانه آن را پذیرفته و در CRM باطل شده باشد',
+  TAX_QUEUED: 'فاکتور برای سامانه مؤدیان فرستاده شد',
+  TAX_LOADED: 'ارسال‌های سامانه مؤدیان دریافت شد',
+  TAX_CHECKED: 'وضعیت از سامانه مؤدیان پرسیده شد',
+  TAX_NOT_FOUND: 'ارسال پیدا نشد',
+  TAX_SEND_FAILED: 'سامانه واسط پاسخ نداد؛ دوباره تلاش کنید',
+} as const;

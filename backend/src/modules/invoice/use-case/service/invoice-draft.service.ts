@@ -11,7 +11,7 @@ import {
 
 import { InvoiceService } from './invoice.service';
 
-/** Draft invoices requested by other modules; tax comes from the products as usual. */
+/** Invoices requested by other modules; tax comes from the products unless a line sets it. */
 @Injectable()
 export class InvoiceDraftService implements InvoiceDraftPort {
   constructor(private readonly invoices: InvoiceService) {}
@@ -22,15 +22,20 @@ export class InvoiceDraftService implements InvoiceDraftPort {
     const invoice = await this.invoices.create({
       kind: InvoiceKind.INVOICE,
       contactId: input.contactId,
+      serviceContactId: input.serviceContactId ?? undefined,
       issueDate: todayDateOnly(),
+      dueDate: input.dueDate ?? undefined,
       notes: input.notes ?? undefined,
       items: input.lines.map(line => ({
         productId: line.productId ?? undefined,
         description: line.description,
         quantity: line.quantity,
         unitPrice: line.unitPrice,
+        discountAmount: line.discountAmount,
+        taxRate: line.taxRate,
       })),
     });
+    if (input.isIssued) await this.invoices.issue(invoice.id);
     return { id: invoice.id, number: invoice.number };
   }
 }

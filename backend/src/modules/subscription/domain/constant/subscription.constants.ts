@@ -23,9 +23,6 @@ export const MONTHS_IN_PERIOD: Record<BillingPeriod, number> = {
 /** Churn risk (29.05): days without any login. */
 export const CHURN_HIGH_IDLE_DAYS = 14;
 export const CHURN_MEDIUM_IDLE_DAYS = 7;
-export const PAYMENT_HTTP_TIMEOUT_MS = 15_000;
-/** Zarinpal answers 100 for success and 101 for an already verified payment. */
-export const PAYMENT_OK_CODES = [100, 101];
 export const PAYMENT_CALLBACK_OK = 'OK';
 export const SUBSCRIPTION_AUDIT_ENTITY = 'subscription';
 export const BYTES_IN_MEGABYTE = 1_048_576;

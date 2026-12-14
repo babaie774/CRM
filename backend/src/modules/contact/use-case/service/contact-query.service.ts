@@ -22,6 +22,7 @@ import {
   CONTACT_TAG_LIST_LIMIT,
 } from '../../domain/constant';
 import { Contact } from '../../domain/entity';
+import { ContactType } from '../../domain/enum';
 import {
   CONTACT_REPOSITORY_TOKEN,
   ContactListFilter,
@@ -29,6 +30,7 @@ import {
 } from '../../domain/interface';
 import { ContactDuplicateQueryRequestDto, ContactResponseDto } from '../dto';
 import {
+  ContactBillingInfo,
   ContactMessagingInfo,
   ContactPhoneMatch,
   ContactReferencePort,
@@ -133,6 +135,20 @@ export class ContactQueryService implements ContactReferencePort {
       name: contact.name,
       phone: contact.phones[0] ?? null,
       isDoNotContact: contact.isDoNotContact,
+    };
+  }
+
+  async findBillingInfo(id: string): Promise<ContactBillingInfo | null> {
+    const contact = await this.contacts.findById(id);
+    if (!contact) return null;
+    return {
+      id: contact.id,
+      name: contact.name,
+      isOrganization: contact.type === ContactType.ORGANIZATION,
+      nationalId: contact.nationalId,
+      phone: contact.phones[0] ?? null,
+      city: contact.city,
+      address: contact.address,
     };
   }
 
