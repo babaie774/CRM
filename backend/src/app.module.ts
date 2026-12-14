@@ -10,6 +10,7 @@ import { AuthModule } from '@modules/base/auth/auth.module';
 import { CoreModule } from '@modules/base/core/core.module';
 import { ErrorMonitoringModule } from '@modules/base/error-monitoring/error-monitoring.module';
 import { HealthModule } from '@modules/base/health/health.module';
+import { I18nModule } from '@modules/base/i18n';
 import { PaymentModule } from '@modules/base/payment/payment.module';
 import { RepositoryModule } from '@modules/base/repository/repository.module';
 import { RequestContextModule } from '@modules/base/request-context/request-context.module';
@@ -35,6 +36,7 @@ import { InvoiceModule } from '@modules/invoice';
 import { LeadModule } from '@modules/lead';
 import { LeadCaptureModule } from '@modules/lead-capture';
 import { LeadRoutingModule } from '@modules/lead-routing';
+import { LocalizationModule } from '@modules/localization';
 import { MarketingAutomationModule } from '@modules/marketing-automation';
 import { NotificationModule } from '@modules/notification';
 import { OrderModule } from '@modules/order';
@@ -72,6 +74,7 @@ const EVENT_MAX_LISTENERS = 50;
     }),
     RequestContextModule,
     ErrorMonitoringModule,
+    I18nModule,
     RepositoryModule,
     AuthModule,
     AuditModule,
@@ -83,6 +86,7 @@ const EVENT_MAX_LISTENERS = 50;
     TenantModule,
     IdentityModule,
     AccessModule,
+    LocalizationModule,
     ContactModule,
     ActivityModule,
     NotificationModule,

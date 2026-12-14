@@ -4,12 +4,15 @@ import { ArgumentsHost, Logger, NotFoundException } from '@nestjs/common';
 
 import { AppExceptionFilter } from './app-exception.filter';
 
-const createHost = () => {
+const createHost = (headers: Record<string, string> = {}) => {
   const reply = { status: jest.fn(), send: jest.fn() };
   reply.status.mockReturnValue(reply);
   reply.send.mockReturnValue(Promise.resolve());
   const host = {
-    switchToHttp: () => ({ getResponse: () => reply }),
+    switchToHttp: () => ({
+      getResponse: () => reply,
+      getRequest: () => ({ headers }),
+    }),
   } as unknown as ArgumentsHost;
   return { host, reply };
 };
@@ -55,5 +58,14 @@ describe('AppExceptionFilter', () => {
     expect(reply.status).toHaveBeenCalledWith(500);
     const body = reply.send.mock.calls[0][0] as { message: string };
     expect(body.message).not.toContain('password');
+  });
+
+  it('answers in English when the panel asks for it', () => {
+    const { host, reply } = createHost({ 'x-crm-locale': 'en' });
+
+    filter.catch(new NotFoundException(), host);
+
+    const body = reply.send.mock.calls[0][0] as { message: string };
+    expect(body.message).toBe('Nothing was found');
   });
 });

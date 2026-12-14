@@ -30,7 +30,7 @@
     "test:integration": "node -r ts-node/register/transpile-only -r tsconfig-paths/register --test --test-concurrency=1 test/integration/*.int-spec.ts",
     "openapi:export": "node -r ts-node/register/transpile-only -r tsconfig-paths/register scripts/export-openapi.ts",
     "openapi:check": "node -r ts-node/register/transpile-only -r tsconfig-paths/register scripts/export-openapi.ts --check",
-    "architecture:check": "node scripts/architecture-check.mjs && node scripts/check-tenant-sql.mjs",
+    "architecture:check": "node scripts/architecture-check.mjs && node scripts/check-tenant-sql.mjs && node scripts/check-i18n.mjs",
     "migration:run": "ts-node -r tsconfig-paths/register ./node_modules/typeorm/cli.js migration:run -d src/base/repository/infra/config/typeorm.config.ts --transaction each",
     "migration:revert": "ts-node -r tsconfig-paths/register ./node_modules/typeorm/cli.js migration:revert -d src/base/repository/infra/config/typeorm.config.ts",
     "migration:generate": "ts-node -r tsconfig-paths/register ./node_modules/typeorm/cli.js migration:generate -d src/base/repository/infra/config/typeorm.config.ts",

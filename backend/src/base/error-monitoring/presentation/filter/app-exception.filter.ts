@@ -1,4 +1,8 @@
 import { AppException } from '@modules/base/error-monitoring/domain/exception';
+import {
+  requestLocale,
+  translateMessage,
+} from '@modules/base/i18n/domain/util';
 import { ErrorResponseFactory } from '@modules/base/response/use-case/factory';
 
 import {
@@ -9,7 +13,7 @@ import {
   HttpStatus,
   Logger,
 } from '@nestjs/common';
-import { FastifyReply } from 'fastify';
+import { FastifyReply, FastifyRequest } from 'fastify';
 
 import { ERROR_MESSAGES } from '../../domain/constant';
 import { ErrorCode } from '../../domain/enum';
@@ -47,8 +51,14 @@ export class AppExceptionFilter implements ExceptionFilter {
   private readonly logger = new Logger(AppExceptionFilter.name);
 
   catch(exception: unknown, host: ArgumentsHost): void {
-    const reply = host.switchToHttp().getResponse<FastifyReply>();
+    const http = host.switchToHttp();
+    const reply = http.getResponse<FastifyReply>();
+    const request = http.getRequest<FastifyRequest | undefined>();
     const mapped = this.mapError(exception);
+    mapped.message = translateMessage(
+      mapped.message,
+      request?.headers ? requestLocale(request.headers) : ''
+    );
     void reply
       .status(mapped.status)
       .send(ErrorResponseFactory.createErrorResponse(mapped));

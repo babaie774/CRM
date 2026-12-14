@@ -4979,6 +4979,25 @@
         ],
         "type": "object"
       },
+      "SaveMyLocaleRequestDto": {
+        "properties": {
+          "locale": {
+            "description": "Null follows the organization.",
+            "enum": [
+              "fa",
+              "en"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "timeZone": {
+            "description": "Null follows the organization.",
+            "nullable": true,
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
       "SaveObjectTypeRequestDto": {
         "properties": {
           "editRoles": {
@@ -5086,6 +5105,46 @@
         "required": [
           "name",
           "kind"
+        ],
+        "type": "object"
+      },
+      "SaveOrganizationLocaleRequestDto": {
+        "properties": {
+          "calendar": {
+            "enum": [
+              "jalali",
+              "gregorian"
+            ],
+            "type": "string"
+          },
+          "currency": {
+            "enum": [
+              "IRT",
+              "IRR",
+              "USD",
+              "EUR",
+              "AED",
+              "TRY"
+            ],
+            "type": "string"
+          },
+          "locale": {
+            "enum": [
+              "fa",
+              "en"
+            ],
+            "type": "string"
+          },
+          "timeZone": {
+            "example": "Asia/Tehran",
+            "type": "string"
+          }
+        },
+        "required": [
+          "locale",
+          "timeZone",
+          "calendar",
+          "currency"
         ],
         "type": "object"
       },
@@ -20066,6 +20125,111 @@
         "summary": "Change lead status",
         "tags": [
           "Leads"
+        ]
+      }
+    },
+    "/api/localization/me": {
+      "get": {
+        "description": "Any signed-in user. The settings in force for this user: their own language and time zone where set, the organization values otherwise.",
+        "operationId": "LocalizationController_mine",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The settings."
+          }
+        },
+        "summary": "My language and time",
+        "tags": [
+          "Localization"
+        ]
+      },
+      "put": {
+        "description": "Any signed-in user. Null on a field goes back to the organization value.",
+        "operationId": "LocalizationController_saveMine",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveMyLocaleRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Saved."
+          },
+          "400": {
+            "description": "Unknown time zone."
+          }
+        },
+        "summary": "Save my language and time",
+        "tags": [
+          "Localization"
+        ]
+      }
+    },
+    "/api/localization/options": {
+      "get": {
+        "description": "Any signed-in user. Interface languages, calendars, currencies and time zones.",
+        "operationId": "LocalizationController_options",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The options."
+          }
+        },
+        "summary": "Language and time options",
+        "tags": [
+          "Localization"
+        ]
+      }
+    },
+    "/api/localization/organization": {
+      "get": {
+        "description": "Any signed-in user. The organization default; Persian, Asia/Tehran, Jalali and toman until a manager saves one.",
+        "operationId": "LocalizationController_organization",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The settings."
+          }
+        },
+        "summary": "Organization language and time",
+        "tags": [
+          "Localization"
+        ]
+      },
+      "put": {
+        "description": "OWNER and MANAGER. Language, time zone, calendar and currency of the whole organization (23.10).",
+        "operationId": "LocalizationController_saveOrganization",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveOrganizationLocaleRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Saved."
+          },
+          "400": {
+            "description": "Unknown time zone."
+          },
+          "403": {
+            "description": "Role or package not allowed."
+          }
+        },
+        "summary": "Save organization language and time",
+        "tags": [
+          "Localization"
         ]
       }
     },
