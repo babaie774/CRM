@@ -1,0 +1,53 @@
+import { RequestContextService } from '@modules/base/request-context/use-case/service';
+
+import { Injectable } from '@nestjs/common';
+import { InjectDataSource } from '@nestjs/typeorm';
+import { DataSource } from 'typeorm';
+
+import {
+  DealFacts,
+  GrowthQueryRepositoryPort,
+  PaymentFacts,
+} from '../../domain/interface';
+
+type Row = Record<string, string | null>;
+
+/** Read-only SQL over deal and payment rows; $1 is always the request tenant. */
+@Injectable()
+export class GrowthQueryRepository implements GrowthQueryRepositoryPort {
+  constructor(
+    @InjectDataSource() private readonly data: DataSource,
+    private readonly context: RequestContextService
+  ) {}
+
+  async findDeal(dealId: string): Promise<DealFacts | null> {
+    const [row]: Row[] = await this.data.query(
+      `SELECT id, title, COALESCE(value, 0) AS value, status, owner_user_id
+       FROM deal WHERE tenant_id = $1 AND id = $2 AND deleted_at IS NULL`,
+      [this.context.getTenantId(), dealId]
+    );
+    if (!row) return null;
+    return {
+      id: String(row.id),
+      title: String(row.title),
+      value: Number(row.value),
+      status: String(row.status),
+      ownerUserId: String(row.owner_user_id),
+    };
+  }
+
+  async findPayment(paymentId: string): Promise<PaymentFacts | null> {
+    const [row]: Row[] = await this.data.query(
+      `SELECT id, contact_id, amount, direction
+       FROM payment WHERE tenant_id = $1 AND id = $2 AND deleted_at IS NULL`,
+      [this.context.getTenantId(), paymentId]
+    );
+    if (!row) return null;
+    return {
+      id: String(row.id),
+      contactId: String(row.contact_id),
+      amount: Number(row.amount),
+      direction: String(row.direction),
+    };
+  }
+}

@@ -1,3 +1,4 @@
+import { Period } from '@modules/base/core/domain/util';
 import { RequestContextService } from '@modules/base/request-context/use-case/service';
 
 import { Injectable } from '@nestjs/common';
@@ -14,7 +15,6 @@ import {
   ReportRepositoryPort,
   SalesFigures,
 } from '../../domain/interface';
-import { Period } from '../../domain/util';
 
 type Row = Record<string, string | null>;
 

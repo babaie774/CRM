@@ -108,6 +108,7 @@ export class AuditService {
         entityType,
         entityId: after.id,
         action: AuditAction.UPDATE,
+        changedFields: rows.map(row => row.fieldName),
       });
     }
   }
@@ -119,6 +120,7 @@ export class AuditService {
     entityType: string;
     entityId: string | null;
     action: AuditAction;
+    changedFields?: string[];
   }): Promise<void> {
     if (!row.tenantId || !row.entityId) return;
     const event: AuditRecordedEvent = {
@@ -128,6 +130,7 @@ export class AuditService {
       action: row.action,
       actorUserId: row.actorUserId,
       occurredAt: new Date(),
+      changedFields: row.changedFields,
     };
     try {
       await this.events.emitAsync(AUDIT_RECORDED_EVENT, event);

@@ -9,4 +9,7 @@ export interface ActivityLoggedEvent {
   relatedType: string | null;
   relatedId: string | null;
   occurredAt: Date;
+  contactId?: string | null;
+  /** inbound means the customer reached out; follow-up sequences stop on it (07.10). */
+  direction?: string | null;
 }

@@ -176,6 +176,8 @@ export class ActivityService {
       relatedType: activity.relatedType,
       relatedId: activity.relatedId,
       occurredAt: activity.occurredAt,
+      contactId: activity.contactId,
+      direction: activity.direction,
     };
     await this.events.emitAsync(ACTIVITY_LOGGED_EVENT, event);
   }

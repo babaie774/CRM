@@ -11,6 +11,7 @@ import {
   LessThan,
   Not,
   Repository,
+  UpdateQueryBuilder,
 } from 'typeorm';
 
 import { TenantOwnedEntity } from '../../domain/entity';
@@ -65,6 +66,17 @@ export class TenantScopedRepository<T extends TenantOwnedEntity> {
       });
     }
     return query;
+  }
+
+  /**
+   * An UPDATE that already filters by tenant. An UPDATE has no table
+   * alias, so scopedQuery(alias).update() cannot be used for this.
+   */
+  scopedUpdate(): UpdateQueryBuilder<T> {
+    return this.orm
+      .createQueryBuilder()
+      .update()
+      .where('tenant_id = :tenantId', { tenantId: this.tenantId() });
   }
 
   findById(id: string): Promise<T | null> {

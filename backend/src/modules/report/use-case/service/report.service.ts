@@ -1,5 +1,12 @@
 import { TENANT_WIDE_ROLES } from '@modules/base/auth/domain/constant';
 import { PackageKey } from '@modules/base/auth/domain/enum';
+import {
+  percentChange,
+  Period,
+  periodDays,
+  previousPeriod,
+  toPeriod,
+} from '@modules/base/core/domain/util';
 import { AppException } from '@modules/base/error-monitoring/domain/exception';
 import { RequestContextService } from '@modules/base/request-context/use-case/service';
 import {
@@ -17,13 +24,6 @@ import {
   ReportRepositoryPort,
   SalesFigures,
 } from '../../domain/interface';
-import {
-  percentChange,
-  Period,
-  periodDays,
-  previousPeriod,
-  toPeriod,
-} from '../../domain/util';
 import {
   CallReportQueryRequestDto,
   CallReportResponseDto,

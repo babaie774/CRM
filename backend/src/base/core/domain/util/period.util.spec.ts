@@ -3,7 +3,7 @@ import {
   periodDays,
   previousPeriod,
   toPeriod,
-} from './report-period.util';
+} from './period.util';
 
 describe('report period', () => {
   it('covers whole days, the last one included', () => {

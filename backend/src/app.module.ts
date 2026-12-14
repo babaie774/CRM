@@ -24,10 +24,13 @@ import { InvoiceModule } from '@modules/invoice';
 import { LeadModule } from '@modules/lead';
 import { LeadCaptureModule } from '@modules/lead-capture';
 import { LeadRoutingModule } from '@modules/lead-routing';
+import { MarketingAutomationModule } from '@modules/marketing-automation';
 import { NotificationModule } from '@modules/notification';
 import { OrderModule } from '@modules/order';
 import { PortalModule } from '@modules/portal';
 import { ReportModule } from '@modules/report';
+import { SalesGrowthModule } from '@modules/sales-growth';
+import { SalesInsightModule } from '@modules/sales-insight';
 import { SearchModule } from '@modules/search';
 import { TaskModule } from '@modules/task';
 import { TenantModule } from '@modules/tenant';
@@ -89,6 +92,9 @@ const EVENT_MAX_LISTENERS = 50;
     CampaignModule,
     LeadCaptureModule,
     LeadRoutingModule,
+    SalesInsightModule,
+    MarketingAutomationModule,
+    SalesGrowthModule,
   ],
 })
 export class AppModule {}

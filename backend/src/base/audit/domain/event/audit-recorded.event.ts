@@ -10,4 +10,6 @@ export interface AuditRecordedEvent {
   action: AuditAction;
   actorUserId: string | null;
   occurredAt: Date;
+  /** Fields that changed, for updates; workflows can wait for one (10.01). */
+  changedFields?: string[];
 }

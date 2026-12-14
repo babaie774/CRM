@@ -14,7 +14,12 @@ import { TaskTrashProvider } from './infra/provider';
 import { TaskJobRepository, TaskRepository } from './infra/repository';
 import { TaskController } from './presentation/controller';
 import { TaskAlertJob } from './presentation/job';
-import { TaskAlertService, TaskService } from './use-case/service';
+import { TASK_CREATION_PORT } from './use-case/port';
+import {
+  TaskAlertService,
+  TaskCreationService,
+  TaskService,
+} from './use-case/service';
 
 @Module({
   imports: [
@@ -29,10 +34,13 @@ import { TaskAlertService, TaskService } from './use-case/service';
     TaskService,
     TaskAlertService,
     TaskAlertJob,
+    TaskCreationService,
     TaskRepository,
     TaskJobRepository,
     { provide: TASK_REPOSITORY_TOKEN, useExisting: TaskRepository },
     { provide: TASK_JOB_REPOSITORY_TOKEN, useExisting: TaskJobRepository },
+    { provide: TASK_CREATION_PORT, useExisting: TaskCreationService },
   ],
+  exports: [TASK_CREATION_PORT],
 })
 export class TaskModule {}

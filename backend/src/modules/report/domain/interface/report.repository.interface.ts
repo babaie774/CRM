@@ -1,4 +1,4 @@
-import { Period } from '../util';
+import { Period } from '@modules/base/core/domain/util';
 
 export interface SalesFigures {
   newContacts: number;
