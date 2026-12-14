@@ -47,3 +47,22 @@ export const todayInputDate = (): string => {
   const local = new Date(now.getTime() - now.getTimezoneOffset() * 60_000);
   return local.toISOString().slice(0, 10);
 };
+
+const weekdayFormat = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
+  weekday: 'long',
+  month: 'long',
+  day: 'numeric',
+});
+const timeFormat = new Intl.DateTimeFormat('fa-IR', {
+  hour: '2-digit',
+  minute: '2-digit',
+  hour12: false,
+});
+
+/** «شنبه ۲۲ آذر», for day headings. */
+export const formatWeekday = (value: Date): string =>
+  weekdayFormat.format(value);
+
+/** «۱۰:۳۰», 24-hour. */
+export const formatTime = (value: string): string =>
+  timeFormat.format(new Date(value));

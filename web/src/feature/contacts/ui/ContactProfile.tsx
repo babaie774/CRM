@@ -29,11 +29,13 @@ import { useContactProfile } from '../hooks/useContactProfile';
 
 import { ActivityTimeline } from './ActivityTimeline';
 import { ContactForm } from './ContactForm';
+import { SendSmsForm } from './SendSmsForm';
 
 export function ContactProfile({ id }: { id: string }) {
   const profile = useContactProfile(id);
   const [isEditing, setIsEditing] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [isTexting, setIsTexting] = useState(false);
   const contact = profile.contact;
 
   if (profile.isLoading) return <LoadingRows />;
@@ -55,6 +57,11 @@ export function ContactProfile({ id }: { id: string }) {
         title={contact.name}
         actions={
           <>
+            {contact.phones.length ? (
+              <Button variant="secondary" onClick={() => setIsTexting(true)}>
+                {CONTACTS_TEXT.SMS}
+              </Button>
+            ) : null}
             <Button variant="secondary" onClick={() => setIsEditing(true)}>
               {CONTACTS_TEXT.EDIT}
             </Button>
@@ -115,7 +122,7 @@ export function ContactProfile({ id }: { id: string }) {
                   >
                     <Link
                       href={`/invoices/${invoice.id}`}
-                      className="font-bold hover:underline"
+                      className="inline-flex min-h-6 items-center font-bold hover:underline"
                     >
                       {invoice.kind === 'quote' ? 'پیش‌فاکتور' : 'فاکتور'}{' '}
                       {formatNumber(invoice.number)}
@@ -155,6 +162,13 @@ export function ContactProfile({ id }: { id: string }) {
         onConfirm={profile.deleteContact}
         onClose={() => setIsDeleting(false)}
       />
+      <Modal
+        title={CONTACTS_TEXT.SMS}
+        isOpen={isTexting}
+        onClose={() => setIsTexting(false)}
+      >
+        {isTexting ? <SendSmsForm contactId={contact.id} /> : null}
+      </Modal>
     </div>
   );
 }

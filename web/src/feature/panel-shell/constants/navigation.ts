@@ -11,7 +11,10 @@ export const NAVIGATION: NavigationItem[] = [
   { href: '/', label: 'پیشخوان', packageKey: 'core' },
   { href: '/contacts', label: 'مخاطبان', packageKey: 'core' },
   { href: '/tasks', label: 'وظایف', packageKey: 'core' },
+  { href: '/appointments', label: 'نوبت‌ها', packageKey: 'core' },
+  { href: '/tickets', label: 'تیکت‌ها', packageKey: 'core' },
   { href: '/invoices', label: 'فاکتورها', packageKey: 'core' },
+  { href: '/messages', label: 'پیام‌ها', packageKey: 'core' },
   { href: '/pipeline', label: 'قیف فروش', packageKey: 'marketing' },
 ];
 

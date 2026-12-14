@@ -7,3 +7,7 @@ export * from './http/api-error';
 export type { PageResult } from './http/request';
 export * from './invoices/invoices.api';
 export * from './tasks/tasks.api';
+export * from './appointments/appointments.api';
+export * from './messages/messages.api';
+export * from './tickets/tickets.api';
+export * from './users/users.api';

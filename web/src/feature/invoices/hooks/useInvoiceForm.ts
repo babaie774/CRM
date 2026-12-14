@@ -16,7 +16,7 @@ import {
   type ItemRow,
 } from '../utils/invoice-form';
 
-import { useContactOptions } from './useContactOptions';
+import { useContactOptions } from '@/shared/hooks/useContactOptions';
 
 export function useInvoiceForm(onSaved: (invoice: Invoice) => void) {
   const contacts = useContactOptions();

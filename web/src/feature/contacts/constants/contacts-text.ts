@@ -1,7 +1,13 @@
-import type { ActivityType, LifecycleStage } from '@/api';
+import type { ActivityType, LifecycleStage, MessageStatus } from '@/api';
 import type { ChipTone } from '@/shared/components/base/Chip';
 
 export const CONTACTS_TEXT = {
+  SMS: 'ارسال پیامک',
+  SMS_TEMPLATE: 'قالب',
+  SMS_FREE_TEXT: 'متن آزاد',
+  SMS_TEXT: 'متن پیامک',
+  SMS_SEND: 'ارسال',
+  SMS_AGAIN: 'پیامک دیگر',
   TITLE: 'مخاطبان',
   NEW: 'مخاطب تازه',
   SEARCH: 'جستجو در نام، تلفن یا ایمیل',
@@ -65,4 +71,10 @@ export const ACTIVITY_LABELS: Record<ActivityType, string> = {
   meeting: 'جلسه',
   sms: 'پیامک',
   email: 'ایمیل',
+};
+
+export const SMS_RESULT_TEXT: Record<MessageStatus, string> = {
+  sent: 'پیامک ارسال شد',
+  failed: 'ارسال پیامک ناموفق بود؛ در سابقه پیام‌ها ثبت شد',
+  skipped: 'سرویس پیامک هنوز تنظیم نشده؛ پیام فقط در سابقه ثبت شد',
 };
