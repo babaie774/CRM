@@ -23,6 +23,7 @@ import { CommunicationModule } from '@modules/communication';
 import { ContactModule } from '@modules/contact';
 import { CustomFieldModule } from '@modules/custom-field';
 import { DealModule } from '@modules/deal';
+import { DocumentTemplateModule } from '@modules/document-template';
 import { EducationModule } from '@modules/education';
 import { ExtensibilityModule } from '@modules/extensibility';
 import { FinanceModule } from '@modules/finance';
@@ -117,6 +118,7 @@ const EVENT_MAX_LISTENERS = 50;
     ExtensibilityModule,
     InboxModule,
     ServiceDeliveryModule,
+    DocumentTemplateModule,
   ],
 })
 export class AppModule {}
