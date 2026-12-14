@@ -1,3 +1,4 @@
+import { Public } from '@modules/base/auth/presentation/decorator';
 import { COMMON_MESSAGES } from '@modules/base/core/domain/constant';
 import {
   HEALTH_CONTROLLER_PATH,
@@ -24,6 +25,7 @@ interface HealthResponseData {
 }
 
 @ApiTags('Health')
+@Public()
 @Controller(HEALTH_CONTROLLER_PATH)
 export class HealthController {
   constructor(

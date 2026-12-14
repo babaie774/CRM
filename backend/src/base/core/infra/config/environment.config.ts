@@ -1,32 +1,18 @@
 import { registerAs } from '@nestjs/config';
 
-import { DEFAULT_API_HOST, DEFAULT_API_PORT } from '../../domain/constant';
+import {
+  DEFAULT_API_HOST,
+  DEFAULT_API_PORT,
+  ENVIRONMENT_CONFIG_KEY,
+} from '../../domain/constant';
+import { Environment } from '../../domain/interface';
 
-export const ENVIRONMENT_CONFIG_KEY = 'environment';
-
-export interface AppEnvironment {
-  nodeEnv: string;
-  host: string;
-  port: number;
-  isSwaggerEnabled: boolean;
-  corsOrigins: string[];
-}
-
-export interface DatabaseEnvironment {
-  host: string;
-  port: number;
-  name: string;
-  user: string;
-  password: string;
-  isSslEnabled: boolean;
-}
-
-export interface Environment {
-  app: AppEnvironment;
-  database: DatabaseEnvironment;
-}
+export { ENVIRONMENT_CONFIG_KEY } from '../../domain/constant';
+export * from '../../domain/interface';
 
 const DEFAULT_DATABASE_PORT = 5432;
+const DEFAULT_ACCESS_TTL_SECONDS = 900;
+const DEFAULT_REFRESH_TTL_SECONDS = 2_592_000;
 
 const readList = (value: string | undefined): string[] =>
   (value ?? '')
@@ -53,6 +39,27 @@ export const readEnvironment = (): Environment => ({
     user: process.env.DB_USER ?? '',
     password: process.env.DB_PASSWORD ?? '',
     isSslEnabled: process.env.DB_SSL === 'true',
+  },
+  auth: {
+    accessSecret: process.env.JWT_ACCESS_SECRET ?? '',
+    refreshSecret: process.env.JWT_REFRESH_SECRET ?? '',
+    accessTtlSeconds: readNumber(
+      process.env.JWT_ACCESS_TTL_SECONDS,
+      DEFAULT_ACCESS_TTL_SECONDS
+    ),
+    refreshTtlSeconds: readNumber(
+      process.env.JWT_REFRESH_TTL_SECONDS,
+      DEFAULT_REFRESH_TTL_SECONDS
+    ),
+    isCookieSecure: process.env.COOKIE_SECURE === 'true',
+  },
+  platformAdmin: {
+    phone: process.env.PLATFORM_ADMIN_PHONE ?? '',
+    password: process.env.PLATFORM_ADMIN_PASSWORD ?? '',
+  },
+  sms: {
+    apiKey: process.env.SMS_API_KEY ?? '',
+    sender: process.env.SMS_SENDER ?? '',
   },
 });
 

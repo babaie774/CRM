@@ -8,6 +8,7 @@ import {
 } from '@modules/base/core/infra/config';
 import { setupSwagger } from '@modules/base/swagger/infra/config';
 
+import cookie from '@fastify/cookie';
 import helmet from '@fastify/helmet';
 import { Logger, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -27,6 +28,7 @@ async function bootstrap(): Promise<void> {
     .getOrThrow<Environment>(ENVIRONMENT_CONFIG_KEY);
 
   await app.register(helmet);
+  await app.register(cookie);
   app.setGlobalPrefix(API_GLOBAL_PREFIX);
   app.useGlobalPipes(
     new ValidationPipe({

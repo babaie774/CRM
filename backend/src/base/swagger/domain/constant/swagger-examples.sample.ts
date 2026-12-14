@@ -1,0 +1,13 @@
+/** Persian sample values for Swagger examples (data, not UI text). */
+export const EXAMPLE_PRODUCT_NAME = 'دوره مکالمه سطح ۱';
+export const EXAMPLE_UNIT = 'جلسه';
+export const EXAMPLE_PERSON_NAME = 'مریم احمدی';
+export const EXAMPLE_TEAM_NAME = 'فروش تهران';
+export const EXAMPLE_TENANT_NAME = 'آموزشگاه نوید';
+export const EXAMPLE_TASK_TITLE = 'تماس پیگیری پیش‌فاکتور';
+export const EXAMPLE_CONTACT_NAME = 'علی رضایی';
+export const EXAMPLE_STAGE_NAME = 'نیازسنجی';
+export const EXAMPLE_PIPELINE_NAME = 'فروش دوره';
+export const EXAMPLE_DEAL_TITLE = 'برنامه‌ریزی کنکور';
+export const EXAMPLE_LOST_REASON = 'قیمت بالاتر از رقیب';
+export const EXAMPLE_REOPEN_REASON = 'مشتری دوباره تماس گرفت';

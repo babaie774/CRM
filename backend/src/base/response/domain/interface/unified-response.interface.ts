@@ -18,3 +18,12 @@ export interface UnifiedErrorResponse extends UnifiedResponse<never> {
   errorCode: string;
   errors?: string[];
 }
+
+/** A list: `data` is the array of flat rows, paging fields sit on the envelope. */
+export interface UnifiedPaginatedResponse<T> extends UnifiedResponse<T[]> {
+  success: true;
+  data: T[];
+  total: number;
+  page: number;
+  limit: number;
+}
