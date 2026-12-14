@@ -39,6 +39,22 @@ export const NAVIGATION: NavigationItem[] = [
   { href: '/discount-codes', label: 'کدهای تخفیف', packageKey: 'marketing' },
   { href: '/commissions', label: 'پورسانت‌ها', packageKey: 'marketing' },
   { href: '/loyalty', label: 'باشگاه مشتریان', packageKey: 'marketing' },
+  { href: '/education', label: 'داشبورد آموزش', packageKey: 'education' },
+  {
+    href: '/education/cases',
+    label: 'پرونده‌های خدمت',
+    packageKey: 'education',
+  },
+  {
+    href: '/education/plans',
+    label: 'برنامه‌های مطالعه',
+    packageKey: 'education',
+  },
+  {
+    href: '/education/reports',
+    label: 'گزارش‌های روزانه',
+    packageKey: 'education',
+  },
   { href: '/reports', label: 'گزارش‌ها', packageKey: 'core' },
   {
     href: '/reports/sales',
@@ -80,6 +96,12 @@ export const NAVIGATION: NavigationItem[] = [
     href: '/settings/sales-growth',
     label: 'تخفیف، پورسانت، باشگاه',
     packageKey: 'marketing',
+    access: 'managers',
+  },
+  {
+    href: '/settings/education',
+    label: 'تنظیمات آموزش',
+    packageKey: 'education',
     access: 'managers',
   },
   {

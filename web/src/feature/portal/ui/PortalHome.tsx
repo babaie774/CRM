@@ -1,5 +1,7 @@
 'use client';
 
+import Link from 'next/link';
+
 import type { PortalField } from '../hooks/types';
 import { Button } from '@/shared/components/base/Button';
 import { Panel } from '@/shared/components/base/Panel';
@@ -14,7 +16,11 @@ import {
   formatNumber,
 } from '@/shared/utils/format';
 
-import { BYTES_PER_KILOBYTE, PORTAL_TEXT } from '../constants/portal-text';
+import {
+  BYTES_PER_KILOBYTE,
+  PORTAL_PATHS,
+  PORTAL_TEXT,
+} from '../constants/portal-text';
 import { usePortalHome } from '../hooks/usePortalHome';
 
 import { PortalPasswordForm } from './PortalPasswordForm';
@@ -58,6 +64,17 @@ export function PortalHome() {
           {PORTAL_TEXT.LOGOUT}
         </Button>
       </div>
+      {home.hasEducation ? (
+        <Link
+          href={PORTAL_PATHS.EDUCATION}
+          className="flex flex-col gap-1 rounded-lg border border-line bg-surface p-4 hover:bg-page focus-visible:outline-2 focus-visible:outline-accent"
+        >
+          <span className="font-bold text-info">{PORTAL_TEXT.EDUCATION}</span>
+          <span className="text-sm text-muted">
+            {PORTAL_TEXT.EDUCATION_HINT}
+          </span>
+        </Link>
+      ) : null}
       <Panel title={PORTAL_TEXT.PROFILE}>
         <dl className="grid grid-cols-1 gap-x-4 gap-y-2 text-sm sm:grid-cols-[auto_1fr]">
           <dt className="text-muted">{PORTAL_TEXT.PHONE}</dt>

@@ -13,14 +13,14 @@ import { useProfileQuery } from '../auth/auth.api';
 export const useTenantQuery = <T>(
   key: QueryKey,
   fetcher: () => Promise<T>,
-  options: { refetchInterval?: number } = {}
+  options: { refetchInterval?: number; isEnabled?: boolean } = {}
 ) => {
   const profile = useProfileQuery();
   const tenantId = profile.data?.tenantId ?? null;
   return useQuery({
     queryKey: ['tenant', tenantId, ...key],
     queryFn: fetcher,
-    enabled: Boolean(tenantId),
+    enabled: Boolean(tenantId) && options.isEnabled !== false,
     refetchInterval: options.refetchInterval,
   });
 };

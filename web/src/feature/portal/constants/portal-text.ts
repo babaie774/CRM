@@ -24,6 +24,8 @@ export const PORTAL_TEXT = {
   RESET_SUBMIT: 'ثبت رمز تازه',
   RESET_DONE: 'رمز تازه ثبت شد. اکنون وارد شوید.',
   PROFILE: 'پرونده من',
+  EDUCATION: 'برنامه و گزارش تحصیلی',
+  EDUCATION_HINT: 'برنامه هفتگی، گزارش روزانه و پیشرفت تحصیلی',
   NAME: 'نام',
   NO_FIELDS: 'اطلاعات دیگری برای نمایش نیست',
   FILES: 'فایل‌های من',
@@ -52,6 +54,7 @@ export const PORTAL_PATHS = {
   HOME: '/portal',
   LOGIN: '/portal/login',
   RESET: '/portal/reset',
+  EDUCATION: '/portal/education',
 } as const;
 
 export const PASSWORD_MIN_LENGTH = 8;
