@@ -49,6 +49,7 @@ jobs:
       - run: npm run validate:imports
       # Every call in src/api must match the backend's contract file.
       - run: npm run check:api-contract
+      - run: npm run check:i18n
       - run: npm test
       - run: npm run build
 
