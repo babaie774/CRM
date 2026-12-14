@@ -1,0 +1,18 @@
+export const TASK_MESSAGES = {
+  NOT_FOUND: 'وظیفه پیدا نشد',
+  CREATED: 'وظیفه ثبت شد',
+  UPDATED: 'وظیفه به‌روز شد',
+  COMPLETED: 'وظیفه انجام شد',
+  REOPENED: 'وظیفه دوباره باز شد',
+  CANCELLED: 'وظیفه لغو شد',
+  DELETED: 'وظیفه حذف شد',
+  LIST_LOADED: 'فهرست وظایف دریافت شد',
+  SUMMARY_LOADED: 'خلاصه وظایف دریافت شد',
+  ASSIGNEE_INVALID: 'مسئول انتخاب‌شده عضو فعال سازمان نیست',
+  CONTACT_NOT_FOUND: 'مخاطب پیدا نشد',
+  ALREADY_CLOSED: 'این وظیفه بسته شده است',
+  REMIND_AFTER_DUE: 'زمان یادآوری باید پیش از موعد باشد',
+  REMINDER_TITLE: 'یادآوری وظیفه',
+  ASSIGNED_TITLE: 'وظیفه جدید به شما ارجاع شد',
+  OVERDUE_TITLE: 'وظیفه عقب‌افتاده',
+} as const;
