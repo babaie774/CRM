@@ -15,7 +15,7 @@ const CLINICAL =
 export const getInsuranceLinkEndpoint = () =>
   describeEndpoint(
     'Insurance link',
-    `${MANAGERS} Manual, or a bridge URL that speaks the JSON contract in docs/architecture.md. The token is reported only as set or not.`,
+    `${STAFF} Reception reads it to know whether to type results by hand. Manual, or a bridge URL that speaks the JSON contract in docs/architecture.md. The token is reported only as set or not.`,
     [okResponse('The link.')]
   );
 

@@ -11884,7 +11884,7 @@
     },
     "/api/clinic/insurance/link": {
       "get": {
-        "description": "OWNER and MANAGER, clinic add-on (28.14). Manual, or a bridge URL that speaks the JSON contract in docs/architecture.md. The token is reported only as set or not.",
+        "description": "Clinic staff, clinic add-on (28.14). Reception reads it to know whether to type results by hand. Manual, or a bridge URL that speaks the JSON contract in docs/architecture.md. The token is reported only as set or not.",
         "operationId": "ClinicInsuranceController_getLink",
         "parameters": [],
         "responses": {

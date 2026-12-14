@@ -54,7 +54,6 @@ export class ClinicInsuranceController {
   ) {}
 
   @Get('insurance/link')
-  @ClinicManagers()
   @ApiEndpoint(getInsuranceLinkEndpoint())
   async getLink(): One<InsuranceLinkResponseDto> {
     return ok(await this.link.get(), M.LINK_LOADED);
