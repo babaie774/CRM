@@ -39,6 +39,7 @@ export const CALLS_TEXT = {
   MAKE_LEAD: 'ساخت لید',
   LEAD: 'لید',
   RECORDING: 'فایل ضبط',
+  AI_TOOLS: 'هوش مصنوعی',
   OPEN_CONTACT: 'پرونده',
   DIAL: 'تماس از پنل',
   DIAL_NUMBER: 'شماره مقصد',

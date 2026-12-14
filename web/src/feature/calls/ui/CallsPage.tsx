@@ -88,6 +88,15 @@ export function CallsPage() {
           {TEXT.MAKE_LEAD}
         </Button>
       )}
+      {page.hasAiTools ? (
+        <Link
+          href={`/ai/calls/${call.id}`}
+          aria-label={`${TEXT.AI_TOOLS} ${call.customerNumber}`}
+          className="inline-flex min-h-9 items-center rounded-md border border-line px-3 text-sm font-bold whitespace-nowrap focus-visible:outline-2 focus-visible:outline-accent"
+        >
+          {TEXT.AI_TOOLS}
+        </Link>
+      ) : null}
       {call.hasRecording ? (
         <Button
           variant="secondary"

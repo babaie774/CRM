@@ -40,6 +40,7 @@ export const NAVIGATION: NavigationItem[] = [
   { href: '/commissions', label: 'پورسانت‌ها', packageKey: 'marketing' },
   { href: '/loyalty', label: 'باشگاه مشتریان', packageKey: 'marketing' },
   { href: '/call-bank', label: 'بانک تماس', packageKey: 'marketing' },
+  { href: '/ai', label: 'ابزارهای هوشمند', packageKey: 'marketing' },
   {
     href: '/call-bank/lists',
     label: 'فهرست‌های تماس',
@@ -107,6 +108,12 @@ export const NAVIGATION: NavigationItem[] = [
   {
     href: '/settings/sequences',
     label: 'توالی‌های پیگیری',
+    packageKey: 'marketing',
+    access: 'managers',
+  },
+  {
+    href: '/settings/ai',
+    label: 'تنظیمات هوش مصنوعی',
     packageKey: 'marketing',
     access: 'managers',
   },

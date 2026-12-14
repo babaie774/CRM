@@ -53,6 +53,7 @@ export function useCalls() {
     isLoading: list.isPending,
     hasError: list.isError,
     isManager: session.isManager,
+    hasAiTools: session.hasPackage('marketing'),
     users: useUserOptions(),
     set: (changes: Record<string, string | undefined>) =>
       url.set({ ...changes, page: undefined }),
