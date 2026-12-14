@@ -1,8 +1,13 @@
 import { IdParam } from '@modules/base/core/presentation/decorator';
-import { Page } from '@modules/base/repository/domain/interface';
 import { PageQueryRequestDto } from '@modules/base/repository/use-case/dto';
-import { UnifiedGetResponse } from '@modules/base/response/domain/interface';
-import { GetResponseFactory } from '@modules/base/response/use-case/factory';
+import {
+  UnifiedGetResponse,
+  UnifiedPaginatedResponse,
+} from '@modules/base/response/domain/interface';
+import {
+  GetResponseFactory,
+  PaginatedResponseFactory,
+} from '@modules/base/response/use-case/factory';
 import { ApiEndpoint } from '@modules/base/swagger/presentation/decorator';
 
 import {
@@ -92,9 +97,11 @@ export class FollowUpSequenceController {
   async enrollmentList(
     @IdParam() id: string,
     @Query() query: PageQueryRequestDto
-  ): Promise<UnifiedGetResponse<Page<EnrollmentResponseDto>>> {
-    return GetResponseFactory.createGetResponse({
-      data: await this.enrollments.list(id, query.page),
+  ): Promise<UnifiedPaginatedResponse<EnrollmentResponseDto>> {
+    const page = await this.enrollments.list(id, query.page);
+    return PaginatedResponseFactory.createPaginatedResponse({
+      ...page,
+      data: page.items,
       message: MARKETING_AUTOMATION_MESSAGES.ENROLLMENTS_LOADED,
     });
   }

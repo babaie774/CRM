@@ -4,9 +4,14 @@ import {
   Roles,
 } from '@modules/base/auth/presentation/decorator';
 import { IdParam } from '@modules/base/core/presentation/decorator';
-import { Page } from '@modules/base/repository/domain/interface';
-import { UnifiedGetResponse } from '@modules/base/response/domain/interface';
-import { GetResponseFactory } from '@modules/base/response/use-case/factory';
+import {
+  UnifiedGetResponse,
+  UnifiedPaginatedResponse,
+} from '@modules/base/response/domain/interface';
+import {
+  GetResponseFactory,
+  PaginatedResponseFactory,
+} from '@modules/base/response/use-case/factory';
 import { ApiEndpoint } from '@modules/base/swagger/presentation/decorator';
 
 import {
@@ -54,9 +59,11 @@ export class DiscountCodeController {
   @ApiEndpoint(listCodesEndpoint())
   async list(
     @Query() query: DiscountListQueryRequestDto
-  ): Promise<UnifiedGetResponse<Page<DiscountCodeResponseDto>>> {
-    return GetResponseFactory.createGetResponse({
-      data: await this.codes.list(query),
+  ): Promise<UnifiedPaginatedResponse<DiscountCodeResponseDto>> {
+    const page = await this.codes.list(query);
+    return PaginatedResponseFactory.createPaginatedResponse({
+      ...page,
+      data: page.items,
       message: SALES_GROWTH_MESSAGES.CODES_LOADED,
     });
   }

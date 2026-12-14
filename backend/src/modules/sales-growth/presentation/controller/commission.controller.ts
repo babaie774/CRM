@@ -4,9 +4,14 @@ import {
   Roles,
 } from '@modules/base/auth/presentation/decorator';
 import { IdParam } from '@modules/base/core/presentation/decorator';
-import { Page } from '@modules/base/repository/domain/interface';
-import { UnifiedGetResponse } from '@modules/base/response/domain/interface';
-import { GetResponseFactory } from '@modules/base/response/use-case/factory';
+import {
+  UnifiedGetResponse,
+  UnifiedPaginatedResponse,
+} from '@modules/base/response/domain/interface';
+import {
+  GetResponseFactory,
+  PaginatedResponseFactory,
+} from '@modules/base/response/use-case/factory';
 import { ApiEndpoint } from '@modules/base/swagger/presentation/decorator';
 
 import {
@@ -46,9 +51,11 @@ export class CommissionController {
   @ApiEndpoint(listCommissionsEndpoint())
   async list(
     @Query() query: CommissionListQueryRequestDto
-  ): Promise<UnifiedGetResponse<Page<CommissionResponseDto>>> {
-    return GetResponseFactory.createGetResponse({
-      data: await this.commissions.list(query),
+  ): Promise<UnifiedPaginatedResponse<CommissionResponseDto>> {
+    const page = await this.commissions.list(query);
+    return PaginatedResponseFactory.createPaginatedResponse({
+      ...page,
+      data: page.items,
       message: SALES_GROWTH_MESSAGES.COMMISSIONS_LOADED,
     });
   }

@@ -1,8 +1,13 @@
 import { IdParam } from '@modules/base/core/presentation/decorator';
-import { Page } from '@modules/base/repository/domain/interface';
 import { PageQueryRequestDto } from '@modules/base/repository/use-case/dto';
-import { UnifiedGetResponse } from '@modules/base/response/domain/interface';
-import { GetResponseFactory } from '@modules/base/response/use-case/factory';
+import {
+  UnifiedGetResponse,
+  UnifiedPaginatedResponse,
+} from '@modules/base/response/domain/interface';
+import {
+  GetResponseFactory,
+  PaginatedResponseFactory,
+} from '@modules/base/response/use-case/factory';
 import { ApiEndpoint } from '@modules/base/swagger/presentation/decorator';
 
 import {
@@ -37,9 +42,11 @@ export class CampaignMessageController {
   @ApiEndpoint(listMessagesEndpoint())
   async list(
     @Query() query: PageQueryRequestDto
-  ): Promise<UnifiedGetResponse<Page<CampaignMessageResponseDto>>> {
-    return GetResponseFactory.createGetResponse({
-      data: await this.messages.list(query.page),
+  ): Promise<UnifiedPaginatedResponse<CampaignMessageResponseDto>> {
+    const page = await this.messages.list(query.page);
+    return PaginatedResponseFactory.createPaginatedResponse({
+      ...page,
+      data: page.items,
       message: MARKETING_AUTOMATION_MESSAGES.MESSAGES_LOADED,
     });
   }
