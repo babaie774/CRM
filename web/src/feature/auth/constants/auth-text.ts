@@ -10,3 +10,4 @@ export const AUTH_TEXT = {
 } as const;
 
 export const DEFAULT_AFTER_LOGIN = '/';
+export const VENDOR_HOME = '/vendor';

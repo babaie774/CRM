@@ -3,9 +3,13 @@
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
-import { useLoginMutation, useResumeSessionMutation } from '@/api';
+import {
+  useLoginMutation,
+  useResumeSessionMutation,
+  type Profile,
+} from '@/api';
 
-import { DEFAULT_AFTER_LOGIN } from '../constants/auth-text';
+import { DEFAULT_AFTER_LOGIN, VENDOR_HOME } from '../constants/auth-text';
 
 /** Only same-panel paths are followed after login, never a full URL. */
 const safeNextPath = (value: string | null): string =>
@@ -20,10 +24,14 @@ export function useLoginFlow() {
   const resume = useResumeSessionMutation();
   const [hasTriedResume, setHasTriedResume] = useState(false);
   const { mutate: tryResume } = resume;
+  /** Platform staff have no tenant panel: they land in the vendor panel. */
+  const goOn = (profile: Profile) =>
+    router.replace(profile.isPlatformStaff ? VENDOR_HOME : nextPath);
 
   useEffect(() => {
     tryResume(undefined, {
-      onSuccess: () => router.replace(nextPath),
+      onSuccess: profile =>
+        router.replace(profile.isPlatformStaff ? VENDOR_HOME : nextPath),
       onSettled: () => setHasTriedResume(true),
     });
   }, [tryResume, router, nextPath]);
@@ -35,7 +43,7 @@ export function useLoginFlow() {
   }) =>
     login.mutate(
       { ...input, tenantSlug: input.tenantSlug.trim() || undefined },
-      { onSuccess: () => router.replace(nextPath) }
+      { onSuccess: goOn }
     );
 
   return {

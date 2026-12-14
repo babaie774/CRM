@@ -14,6 +14,8 @@ export interface Profile {
   tenantName: string | null;
   packages: PackageKey[];
   isPlatformStaff: boolean;
+  /** Platform staff inside a tenant with its owner's approval. */
+  isSupportSession: boolean;
 }
 
 export interface LoginInput {
@@ -53,5 +55,5 @@ export const useLogoutMutation = () => {
 /** Silent resume on the login page: the refresh cookie is sent only to /api/auth. */
 export const useResumeSessionMutation = () =>
   useMutation({
-    mutationFn: () => apiSend<null>('POST', '/auth/refresh'),
+    mutationFn: () => apiSend<Profile>('POST', '/auth/refresh'),
   });

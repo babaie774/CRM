@@ -1,6 +1,7 @@
 'use client';
 
 import { usePathname, useRouter } from 'next/navigation';
+import { useEffect } from 'react';
 
 import { useLogoutMutation } from '@/api';
 import { useSession } from '@/shared/hooks/auth/useSession';
@@ -8,6 +9,7 @@ import { useSession } from '@/shared/hooks/auth/useSession';
 import { NAVIGATION, type NavigationAccess } from '../constants/navigation';
 
 const LOGIN_PATH = '/login';
+const VENDOR_PATH = '/vendor';
 
 const isUnder = (pathname: string, href: string): boolean =>
   href === '/'
@@ -25,6 +27,12 @@ export function usePanelShell() {
   const pathname = usePathname();
   const router = useRouter();
   const logout = useLogoutMutation();
+  const isStaff = Boolean(session.profile?.isPlatformStaff);
+
+  /** Platform staff have no tenant here: send them to the vendor panel. */
+  useEffect(() => {
+    if (isStaff) router.replace(VENDOR_PATH);
+  }, [isStaff, router]);
 
   const canOpen: Record<NavigationAccess, boolean> = {
     all: true,
@@ -51,6 +59,7 @@ export function usePanelShell() {
     userName: session.profile?.fullName ?? '',
     tenantName: session.profile?.tenantName ?? '',
     isSigningOut: logout.isPending,
+    isSupportSession: Boolean(session.profile?.isSupportSession),
     signOut,
   };
 }

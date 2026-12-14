@@ -178,6 +178,18 @@ export const NAVIGATION: NavigationItem[] = [
     access: 'managers',
   },
   {
+    href: '/settings/subscription',
+    label: 'اشتراک و صورتحساب',
+    packageKey: 'core',
+    access: 'managers',
+  },
+  {
+    href: '/settings/support-access',
+    label: 'دسترسی پشتیبانی',
+    packageKey: 'core',
+    access: 'managers',
+  },
+  {
     href: '/settings/integrations',
     label: 'اتصال‌ها و وب‌هوک',
     packageKey: 'core',
@@ -188,6 +200,9 @@ export const NAVIGATION: NavigationItem[] = [
 export const PRODUCT_NAME = 'سی‌آر‌ام';
 export const MAIN_NAVIGATION_LABEL = 'منوی اصلی';
 export const LOGOUT_LABEL = 'خروج';
+export const SUPPORT_BANNER =
+  'شما با دسترسی پشتیبانی وارد پنل این کسب‌وکار شده‌اید. همه کارها به نام شما در گزارش امنیتی ثبت می‌شود.';
+export const SUPPORT_EXIT = 'پایان پشتیبانی و خروج';
 export const PACKAGE_LABELS: Record<PackageKey, string> = {
   core: 'استاندارد',
   marketing: 'بازاریابی',

@@ -33,3 +33,4 @@ export * from './clinic/clinic.api';
 export * from './portal/portal-education.api';
 export * from './call-bank/call-bank.api';
 export * from './ai/ai.api';
+export * from './subscription/subscription.api';

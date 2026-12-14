@@ -7,6 +7,8 @@ import {
   LOGOUT_LABEL,
   MAIN_NAVIGATION_LABEL,
   PRODUCT_NAME,
+  SUPPORT_BANNER,
+  SUPPORT_EXIT,
 } from '../constants/navigation';
 import { usePanelShell } from '../hooks/usePanelShell';
 
@@ -59,6 +61,22 @@ export function PanelShell({
           <header className="border-b border-line bg-surface px-4 py-3 md:px-6">
             {search}
           </header>
+        ) : null}
+        {shell.isSupportSession ? (
+          <div
+            role="status"
+            className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-warn-soft px-4 py-2 text-sm md:px-6"
+          >
+            <span>{SUPPORT_BANNER}</span>
+            <button
+              type="button"
+              onClick={shell.signOut}
+              disabled={shell.isSigningOut}
+              className="min-h-9 rounded-md border border-line bg-surface px-3 text-sm hover:bg-page focus-visible:outline-2 focus-visible:outline-accent"
+            >
+              {SUPPORT_EXIT}
+            </button>
+          </div>
         ) : null}
         {alerts}
         <main className="min-w-0 flex-1 p-4 md:p-6">{children}</main>
