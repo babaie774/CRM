@@ -55,6 +55,7 @@ export const PORTAL_PATHS = {
   LOGIN: '/portal/login',
   RESET: '/portal/reset',
   EDUCATION: '/portal/education',
+  PAGE: (key: string) => `/portal/pages/${key}`,
 } as const;
 
 export const PASSWORD_MIN_LENGTH = 8;

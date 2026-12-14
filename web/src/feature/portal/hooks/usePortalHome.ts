@@ -8,6 +8,7 @@ import {
   portalFileUrl,
   useChangePortalPasswordMutation,
   usePortalFilesQuery,
+  usePortalPageListQuery,
   usePortalLogoutMutation,
   usePortalProfileQuery,
   usePortalSessionsQuery,
@@ -24,6 +25,7 @@ export function usePortalHome() {
   const profile = usePortalProfileQuery();
   const files = usePortalFilesQuery(profile.isSuccess);
   const students = usePortalStudentsQuery(profile.isSuccess);
+  const pages = usePortalPageListQuery(profile.isSuccess);
   const logout = usePortalLogoutMutation();
   const isSignedOut =
     profile.error instanceof ApiError && profile.error.status === UNAUTHORIZED;
@@ -39,6 +41,7 @@ export function usePortalHome() {
     files: files.data ?? [],
     filesLoading: files.isPending,
     hasEducation: (students.data?.length ?? 0) > 0,
+    pages: pages.data ?? [],
     fileUrl: portalFileUrl,
     isLoggingOut: logout.isPending,
     logout: () =>

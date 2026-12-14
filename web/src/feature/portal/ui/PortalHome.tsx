@@ -75,6 +75,15 @@ export function PortalHome() {
           </span>
         </Link>
       ) : null}
+      {home.pages.map(page => (
+        <Link
+          key={page.key}
+          href={PORTAL_PATHS.PAGE(page.key)}
+          className="flex min-h-9 items-center rounded-lg border border-line bg-surface p-4 font-bold text-info hover:bg-page focus-visible:outline-2 focus-visible:outline-accent"
+        >
+          {page.title}
+        </Link>
+      ))}
       <Panel title={PORTAL_TEXT.PROFILE}>
         <dl className="grid grid-cols-1 gap-x-4 gap-y-2 text-sm sm:grid-cols-[auto_1fr]">
           <dt className="text-muted">{PORTAL_TEXT.PHONE}</dt>
