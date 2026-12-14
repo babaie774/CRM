@@ -10,11 +10,14 @@ import {
   FILE_STORAGE_TOKEN,
 } from './domain/interface';
 import { LocalFileStorageGateway } from './infra/gateway';
+import { AttachmentTrashProvider } from './infra/provider';
 import { AttachmentRepository } from './infra/repository';
 import { AttachmentController } from './presentation/controller';
+import { ATTACHMENT_PORTAL_PORT } from './use-case/port';
 import {
   AttachmentContactMergeListener,
   AttachmentService,
+  AttachmentPortalService,
 } from './use-case/service';
 
 /** Files on any record, with a visibility limit (15.12). */
@@ -26,6 +29,9 @@ import {
   ],
   controllers: [AttachmentController],
   providers: [
+    AttachmentPortalService,
+    { provide: ATTACHMENT_PORTAL_PORT, useExisting: AttachmentPortalService },
+    AttachmentTrashProvider,
     AttachmentService,
     AttachmentContactMergeListener,
     AttachmentRepository,
@@ -33,5 +39,6 @@ import {
     { provide: ATTACHMENT_REPOSITORY_TOKEN, useExisting: AttachmentRepository },
     { provide: FILE_STORAGE_TOKEN, useExisting: LocalFileStorageGateway },
   ],
+  exports: [ATTACHMENT_PORTAL_PORT],
 })
 export class AttachmentModule {}

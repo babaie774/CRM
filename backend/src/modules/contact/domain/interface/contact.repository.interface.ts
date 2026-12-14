@@ -38,6 +38,8 @@ export interface ContactRepositoryPort {
   softDelete(id: string): Promise<void>;
   softDeleteMany(ids: string[]): Promise<void>;
   restore(id: string): Promise<void>;
+  /** When it went to the bin; null when live or missing. */
+  deletedAt(id: string): Promise<Date | null>;
   touchActivity(id: string, at: Date): Promise<void>;
   movePeople(
     fromOrganizationId: string,

@@ -1,4 +1,6 @@
 export const ATTACHMENT_MESSAGES = {
+  PORTAL_CONTACT_ONLY: 'فقط فایل‌های پرونده مخاطب در پورتال منتشر می‌شوند',
+  PORTAL_UPDATED: 'وضعیت انتشار فایل در پورتال ذخیره شد',
   LIST_LOADED: 'فهرست پیوست‌ها دریافت شد',
   UPLOADED: 'فایل پیوست شد',
   DELETED: 'پیوست حذف شد',

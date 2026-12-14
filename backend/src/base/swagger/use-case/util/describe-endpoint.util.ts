@@ -47,3 +47,10 @@ export const badRequestResponse = (
   status: HttpStatus.BAD_REQUEST,
   description,
 });
+
+export const unauthorizedResponse = (
+  description = 'Not signed in, or the session ended.'
+): ApiEndpointResponse => ({
+  status: HttpStatus.UNAUTHORIZED,
+  description,
+});

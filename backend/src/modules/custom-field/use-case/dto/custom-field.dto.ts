@@ -78,6 +78,14 @@ export class UpdateCustomFieldRequestDto {
   @IsBoolean()
   isRequired?: boolean;
 
+  @ApiPropertyOptional({
+    description:
+      'Shown read-only in the customer portal (21.11). Contact fields only.',
+  })
+  @IsOptional()
+  @IsBoolean()
+  isPortalVisible?: boolean;
+
   @ApiPropertyOptional({ example: EXAMPLE_CUSTOM_FIELD_SECTION })
   @IsOptional()
   @IsString()
@@ -201,6 +209,7 @@ export class CustomFieldResponseDto {
   @ApiProperty({ enum: CustomFieldType }) type!: CustomFieldType;
   @ApiProperty({ type: [String] }) options!: string[];
   @ApiProperty() isRequired!: boolean;
+  @ApiProperty() isPortalVisible!: boolean;
   @ApiProperty({ nullable: true }) section!: string | null;
   @ApiProperty() sortOrder!: number;
   @ApiProperty({ nullable: true }) helpText!: string | null;
@@ -219,6 +228,7 @@ export class CustomFieldResponseDto {
       type: field.type,
       options: field.options,
       isRequired: field.isRequired,
+      isPortalVisible: field.isPortalVisible,
       section: field.section,
       sortOrder: field.sortOrder,
       helpText: field.helpText,

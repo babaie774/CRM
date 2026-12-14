@@ -1,10 +1,11 @@
+import { isPrivateAddress } from '@modules/base/core/domain/util';
+
 import { WEBHOOK_RETRY_MINUTES } from '../constant';
 
 import { createApiKey, hashApiKey } from './api-key.util';
 import {
   isAllowedWebhookUrl,
   isKnownWebhookEvent,
-  isPrivateAddress,
   isSubscribed,
   nextRetryAt,
   signWebhook,

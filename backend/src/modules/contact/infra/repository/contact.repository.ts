@@ -116,6 +116,10 @@ export class ContactRepository implements ContactRepositoryPort {
     return this.scoped.restore(id);
   }
 
+  deletedAt(id: string): Promise<Date | null> {
+    return this.scoped.deletedAt(id);
+  }
+
   async touchActivity(id: string, at: Date): Promise<void> {
     await this.orm.update(
       { id, tenantId: this.scoped.tenantId() },

@@ -7,10 +7,12 @@ import { GetResponseFactory } from '@modules/base/response/use-case/factory';
 import { ApiEndpoint } from '@modules/base/swagger/presentation/decorator';
 
 import {
+  Body,
   Controller,
   Delete,
   Get,
   HttpStatus,
+  Patch,
   Post,
   Query,
   Req,
@@ -25,6 +27,7 @@ import {
 } from '../../domain/constant';
 import {
   deleteAttachmentEndpoint,
+  publishAttachmentEndpoint,
   downloadAttachmentEndpoint,
   listAttachmentsEndpoint,
   uploadAttachmentEndpoint,
@@ -32,6 +35,7 @@ import {
 import {
   AttachmentRecordQueryRequestDto,
   AttachmentResponseDto,
+  PublishAttachmentRequestDto,
   UploadAttachmentQueryRequestDto,
   UploadedFileInput,
 } from '../../use-case/dto';
@@ -75,6 +79,18 @@ export class AttachmentController {
     return new StreamableFile(file.stream, {
       type: file.mimeType,
       disposition: `attachment; filename*=UTF-8''${encodeURIComponent(file.fileName)}`,
+    });
+  }
+
+  @Patch(':id/portal')
+  @ApiEndpoint(publishAttachmentEndpoint())
+  async publish(
+    @IdParam() id: string,
+    @Body() body: PublishAttachmentRequestDto
+  ): Promise<UnifiedGetResponse<AttachmentResponseDto>> {
+    return GetResponseFactory.createGetResponse({
+      data: await this.attachments.setPortalVisible(id, body.isPortalVisible),
+      message: ATTACHMENT_MESSAGES.PORTAL_UPDATED,
     });
   }
 

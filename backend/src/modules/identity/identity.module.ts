@@ -22,7 +22,7 @@ import {
   UserController,
   UserSupportController,
 } from './presentation/controller';
-import { USER_DIRECTORY_PORT } from './use-case/port';
+import { PASSWORD_HASHER_PORT, USER_DIRECTORY_PORT } from './use-case/port';
 import {
   AuthService,
   PasswordService,
@@ -43,6 +43,7 @@ import {
     TeamController,
   ],
   providers: [
+    { provide: PASSWORD_HASHER_PORT, useExisting: PasswordService },
     AuthService,
     PasswordService,
     PlatformStaffSeedService,
@@ -61,6 +62,10 @@ import {
     { provide: SESSION_REPOSITORY_TOKEN, useExisting: SessionRepository },
     { provide: USER_DIRECTORY_PORT, useExisting: UserService },
   ],
-  exports: [USER_DIRECTORY_PORT, PlatformStaffSeedService],
+  exports: [
+    USER_DIRECTORY_PORT,
+    PASSWORD_HASHER_PORT,
+    PlatformStaffSeedService,
+  ],
 })
 export class IdentityModule {}

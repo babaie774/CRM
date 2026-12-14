@@ -18,7 +18,13 @@ import {
 } from '../../domain/constant';
 import { Contact } from '../../domain/entity';
 import { ContactType, LifecycleStage } from '../../domain/enum';
-import { CONTACT_MERGED_EVENT, ContactMergedEvent } from '../../domain/event';
+import {
+  CONTACT_DELETED_EVENT,
+  CONTACT_MERGED_EVENT,
+  CONTACT_RESTORED_EVENT,
+  ContactBinnedEvent,
+  ContactMergedEvent,
+} from '../../domain/event';
 import {
   CONTACT_RELATION_REPOSITORY_TOKEN,
   CONTACT_REPOSITORY_TOKEN,
@@ -74,9 +80,12 @@ export class ContactCommandService {
     return saved;
   }
 
+  /** Bins the contact with its notes, tasks, files and appointments (12.12). */
   async remove(id: string): Promise<void> {
     await this.getById(id);
     await this.contacts.softDelete(id);
+    const deletedAt = await this.contacts.deletedAt(id);
+    if (deletedAt) await this.announce(CONTACT_DELETED_EVENT, id, deletedAt);
     await this.audit.recordEvent({
       entityType: CONTACT_AUDIT_ENTITY,
       entityId: id,
@@ -85,8 +94,10 @@ export class ContactCommandService {
   }
 
   async restore(id: string): Promise<void> {
+    const deletedAt = await this.contacts.deletedAt(id);
+    if (!deletedAt) throw AppException.notFound(CONTACT_MESSAGES.NOT_FOUND);
     await this.contacts.restore(id);
-    await this.getById(id);
+    await this.announce(CONTACT_RESTORED_EVENT, id, deletedAt);
     await this.audit.recordEvent({
       entityType: CONTACT_AUDIT_ENTITY,
       entityId: id,
@@ -225,5 +236,17 @@ export class ContactCommandService {
       hasMarketingConsent: input.hasMarketingConsent ?? false,
       isDoNotContact: input.isDoNotContact ?? false,
     };
+  }
+
+  private async announce(
+    event: string,
+    contactId: string,
+    deletedAt: Date
+  ): Promise<void> {
+    await this.events.emitAsync(event, {
+      tenantId: this.context.getTenantId(),
+      contactId,
+      deletedAt,
+    } satisfies ContactBinnedEvent);
   }
 }

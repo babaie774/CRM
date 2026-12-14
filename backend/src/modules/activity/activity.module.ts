@@ -7,6 +7,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { Activity } from './domain/entity';
 import { ACTIVITY_REPOSITORY_TOKEN } from './domain/interface';
+import { ActivityTrashProvider } from './infra/provider';
 import { ActivityRepository } from './infra/repository';
 import { ActivityController } from './presentation/controller';
 import {
@@ -23,6 +24,7 @@ import {
   ],
   controllers: [ActivityController],
   providers: [
+    ActivityTrashProvider,
     ActivityService,
     ActivityContactMergeListener,
     ActivityRepository,

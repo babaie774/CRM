@@ -1,0 +1,22 @@
+export const ACCOUNTING_MESSAGES = {
+  CONNECTION_LOADED: 'تنظیمات اتصال حسابداری دریافت شد',
+  CONNECTION_SAVED: 'اتصال حسابداری ذخیره شد',
+  CONNECTION_MISSING: 'اتصال حسابداری تعریف نشده است',
+  URL_REQUIRED: 'برای اتصال API نشانی امن (https) لازم است',
+  MAPPINGS_LOADED: 'نگاشت‌ها دریافت شد',
+  MAPPING_SAVED: 'نگاشت ذخیره شد',
+  MAPPING_DELETED: 'نگاشت حذف شد',
+  MAPPING_NOT_FOUND: 'نگاشت پیدا نشد',
+  ITEMS_LOADED: 'گزارش همگام‌سازی دریافت شد',
+  ITEM_NOT_FOUND: 'مورد همگام‌سازی پیدا نشد',
+  ITEM_RETRIED: 'مورد دوباره در صف ارسال قرار گرفت',
+  ITEM_MATCHED: 'تسویه به فاکتور وصل و ثبت شد',
+  WRONG_STATUS: 'این مورد در وضعیتی نیست که این کار روی آن انجام شود',
+  INVOICE_NOT_FOUND: 'فاکتور پیدا نشد',
+  IMPORT_DONE: 'فایل تسویه‌ها بررسی شد',
+  CSV_INVALID: 'فایل CSV خوانا نیست یا ستون‌های لازم را ندارد',
+  RECONCILED: 'مانده‌ها مقایسه شد',
+  PULL_QUEUED: 'دریافت تسویه‌ها در صف قرار گرفت',
+  PULL_NOT_AVAILABLE:
+    'دریافت خودکار فقط برای اتصال API و وقتی مالک پرداخت‌ها نرم‌افزار حسابداری است',
+} as const;

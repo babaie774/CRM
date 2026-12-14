@@ -1,6 +1,11 @@
 import { AuditAction } from '@modules/base/audit/domain/enum';
 import { AuditService } from '@modules/base/audit/use-case/service';
-import { normalizeEmail, normalizePhone } from '@modules/base/core/domain/util';
+import {
+  CSV_BOM,
+  csvCell,
+  normalizeEmail,
+  normalizePhone,
+} from '@modules/base/core/domain/util';
 import { Page, PageRequest } from '@modules/base/repository/domain/interface';
 import {
   USER_DIRECTORY_PORT,
@@ -25,13 +30,7 @@ import {
 import { ContactDuplicateQueryRequestDto, ContactResponseDto } from '../dto';
 import { ContactMessagingInfo, ContactReferencePort } from '../port';
 
-const CSV_BOM = '﻿';
 const LIST_SEPARATOR = ' | ';
-
-const csvCell = (value: string | null | undefined): string => {
-  const text = value ?? '';
-  return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
-};
 
 @Injectable()
 export class ContactQueryService implements ContactReferencePort {

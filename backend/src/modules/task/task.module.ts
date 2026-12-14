@@ -10,6 +10,7 @@ import {
   TASK_JOB_REPOSITORY_TOKEN,
   TASK_REPOSITORY_TOKEN,
 } from './domain/interface';
+import { TaskTrashProvider } from './infra/provider';
 import { TaskJobRepository, TaskRepository } from './infra/repository';
 import { TaskController } from './presentation/controller';
 import { TaskAlertJob } from './presentation/job';
@@ -24,6 +25,7 @@ import { TaskAlertService, TaskService } from './use-case/service';
   ],
   controllers: [TaskController],
   providers: [
+    TaskTrashProvider,
     TaskService,
     TaskAlertService,
     TaskAlertJob,

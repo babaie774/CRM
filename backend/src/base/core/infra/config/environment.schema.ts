@@ -9,6 +9,7 @@ export const environmentSchema = Joi.object({
   API_PORT: Joi.number().port(),
   SWAGGER_ENABLED: Joi.boolean().default(false),
   CORS_ORIGINS: Joi.string().allow(''),
+  WEB_URL: Joi.string().uri().allow(''),
   DB_HOST: Joi.string().required(),
   DB_PORT: Joi.number().port().default(5432),
   DB_NAME: Joi.string().required(),

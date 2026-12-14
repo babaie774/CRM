@@ -5,6 +5,8 @@ export interface AppEnvironment {
   port: number;
   isSwaggerEnabled: boolean;
   corsOrigins: string[];
+  /** Origin of the web app, for links in messages (portal invites). */
+  webUrl: string;
 }
 
 export interface DatabaseEnvironment {

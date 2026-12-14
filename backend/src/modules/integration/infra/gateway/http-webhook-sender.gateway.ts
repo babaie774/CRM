@@ -1,5 +1,7 @@
 import { lookup } from 'node:dns/promises';
 
+import { isPrivateAddress } from '@modules/base/core/domain/util';
+
 import { Injectable } from '@nestjs/common';
 
 import {
@@ -7,7 +9,6 @@ import {
   WEBHOOK_TIMEOUT_MS,
 } from '../../domain/constant';
 import { WebhookSenderPort, WebhookSendResult } from '../../domain/interface';
-import { isPrivateAddress } from '../../domain/util';
 
 const PRIVATE_TARGET_ERROR = 'Target resolves to a private address';
 

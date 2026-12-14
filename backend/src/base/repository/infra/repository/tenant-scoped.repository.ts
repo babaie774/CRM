@@ -6,6 +6,10 @@ import {
   DeepPartial,
   FindOptionsOrder,
   FindOptionsWhere,
+  In,
+  IsNull,
+  LessThan,
+  Not,
   Repository,
 } from 'typeorm';
 
@@ -157,14 +161,88 @@ export class TenantScopedRepository<T extends TenantOwnedEntity> {
   }
 
   /** Recycle bin: deleted rows of this tenant (12.12). */
-  async findDeletedPage(page: PageRequest): Promise<Page<T>> {
+  async findDeletedPage(
+    page: PageRequest,
+    where: FindOptionsWhere<T> = {}
+  ): Promise<Page<T>> {
     const query = this.scopedQuery('row')
       .withDeleted()
       .andWhere('row.deletedAt IS NOT NULL')
+      .andWhere(where)
       .orderBy('row.deletedAt', 'DESC')
       .skip((page.page - 1) * page.limit)
       .take(page.limit);
     const [items, total] = await query.getManyAndCount();
     return { items, total, page: page.page, limit: page.limit };
+  }
+
+  /** When this row went to the recycle bin; null when it is live or missing. */
+  async deletedAt(id: string): Promise<Date | null> {
+    return (await this.findWithDeleted(id))?.deletedAt ?? null;
+  }
+
+  /** The row whether it is live or in the bin. */
+  findWithDeleted(id: string): Promise<T | null> {
+    return this.orm.findOne({
+      where: this.scopedWhere({ id } as FindOptionsWhere<T>),
+      withDeleted: true,
+    });
+  }
+
+  /** Worker only, every tenant: binned rows by id, e.g. to clean up files. */
+  findBinnedByIds(ids: string[]): Promise<T[]> {
+    if (!ids.length) return Promise.resolve([]);
+    return this.orm.find({
+      where: { id: In(ids), deletedAt: Not(IsNull()) } as FindOptionsWhere<T>,
+      withDeleted: true,
+    });
+  }
+
+  /** Bins the live rows that match, stamped with the parent's delete time. */
+  async softDeleteWhere(where: FindOptionsWhere<T>, at: Date): Promise<void> {
+    await this.orm.update(
+      {
+        ...this.scopedWhere(where),
+        deletedAt: IsNull(),
+      } as FindOptionsWhere<T>,
+      { deletedAt: at } as never
+    );
+  }
+
+  /**
+   * Brings back only the rows binned together with the parent. The column
+   * keeps microseconds and a JS date only milliseconds, so compare at that.
+   */
+  async restoreWhere(where: FindOptionsWhere<T>, at: Date): Promise<void> {
+    await this.orm
+      .createQueryBuilder()
+      .update()
+      .set({ deletedAt: null } as never)
+      .where({ ...this.scopedWhere(where) })
+      .andWhere("date_trunc('milliseconds', deleted_at) = :at", { at })
+      .execute();
+  }
+
+  /**
+   * Worker only, every tenant: ids binned before the given time (12.12).
+   * Never call it from a request.
+   */
+  async findPurgeableIds(before: Date, limit: number): Promise<string[]> {
+    const rows = await this.orm.find({
+      select: { id: true } as never,
+      where: { deletedAt: LessThan(before) } as FindOptionsWhere<T>,
+      withDeleted: true,
+      take: limit,
+    });
+    return rows.map(row => row.id);
+  }
+
+  /** Worker only: permanently removes binned rows; live rows are never touched. */
+  async purge(ids: string[]): Promise<void> {
+    if (!ids.length) return;
+    await this.orm.delete({
+      id: In(ids),
+      deletedAt: Not(IsNull()),
+    } as FindOptionsWhere<T>);
   }
 }

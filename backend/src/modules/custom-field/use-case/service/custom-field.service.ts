@@ -138,6 +138,10 @@ export class CustomFieldService {
       label: input.label.trim(),
       options,
       isRequired: !isComputed && !!input.isRequired,
+      isPortalVisible:
+        entityType === CustomFieldEntity.CONTACT &&
+        !REFERENCE_TYPES.includes(type) &&
+        !!input.isPortalVisible,
       section: input.section?.trim() || null,
       helpText: input.helpText?.trim() || null,
       visibleRoles: Array.from(new Set(input.visibleRoles ?? [])),
@@ -146,6 +150,12 @@ export class CustomFieldService {
     };
   }
 }
+
+/** References point at records the customer may not see: never published. */
+const REFERENCE_TYPES = [
+  CustomFieldType.CONTACT_REF,
+  CustomFieldType.PRODUCT_REF,
+];
 
 /** Unique, trimmed options; required for select types, dropped otherwise. */
 const cleanOptions = (

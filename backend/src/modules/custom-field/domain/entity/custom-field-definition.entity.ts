@@ -41,6 +41,10 @@ export class CustomFieldDefinition extends TenantOwnedEntity {
   @Column({ name: 'is_required', type: 'boolean', default: false })
   isRequired!: boolean;
 
+  /** Shown, read-only, in the customer portal (21.11). */
+  @Column({ name: 'is_portal_visible', type: 'boolean', default: false })
+  isPortalVisible!: boolean;
+
   /** Form section the field sits in (11.09). */
   @Column({ type: 'varchar', length: 40, nullable: true })
   section!: string | null;

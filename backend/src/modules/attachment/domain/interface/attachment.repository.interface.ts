@@ -16,6 +16,13 @@ export interface AttachmentRepositoryPort {
     limit: number
   ): Promise<Attachment[]>;
   findById(id: string): Promise<Attachment | null>;
+  /** Files of one record published to the portal, newest first (21.11). */
+  findPublished(
+    relatedType: string,
+    relatedId: string,
+    limit: number
+  ): Promise<Attachment[]>;
+  save(attachment: Attachment): Promise<Attachment>;
   create(values: Partial<Attachment>): Promise<Attachment>;
   softDelete(id: string): Promise<void>;
   moveRecord(relatedType: string, fromId: string, toId: string): Promise<void>;
@@ -29,6 +36,8 @@ export const ATTACHMENT_REPOSITORY_TOKEN = Symbol(
 export interface FileStoragePort {
   write(key: string, content: Buffer): Promise<void>;
   read(key: string): Readable;
+  /** Missing files are ignored. */
+  remove(key: string): Promise<void>;
 }
 
 export const FILE_STORAGE_TOKEN = Symbol('FILE_STORAGE_TOKEN');

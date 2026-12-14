@@ -59,6 +59,25 @@ export class AttachmentRepository implements AttachmentRepositoryPort {
     return this.scoped.findById(id);
   }
 
+  findPublished(
+    relatedType: string,
+    relatedId: string,
+    limit: number
+  ): Promise<Attachment[]> {
+    return this.scoped
+      .scopedQuery(ALIAS)
+      .andWhere(`${ALIAS}.relatedType = :relatedType`, { relatedType })
+      .andWhere(`${ALIAS}.relatedId = :relatedId`, { relatedId })
+      .andWhere(`${ALIAS}.isPortalVisible = true`)
+      .orderBy(`${ALIAS}.createdAt`, 'DESC')
+      .take(limit)
+      .getMany();
+  }
+
+  save(attachment: Attachment): Promise<Attachment> {
+    return this.scoped.save(attachment);
+  }
+
   create(values: Partial<Attachment>): Promise<Attachment> {
     return this.scoped.create(values);
   }

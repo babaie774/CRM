@@ -24,6 +24,10 @@ const readList = (value: string | undefined): string[] =>
 const readNumber = (value: string | undefined, fallback: number): number =>
   value ? Number(value) : fallback;
 
+/** WEB_URL, else the first CORS origin (the web app in the default setup). */
+const readWebUrl = (): string =>
+  process.env.WEB_URL || readList(process.env.CORS_ORIGINS)[0] || '';
+
 /** The only place that reads process.env (.cursorrules 18.6). */
 export const readEnvironment = (): Environment => ({
   app: {
@@ -32,6 +36,7 @@ export const readEnvironment = (): Environment => ({
     port: readNumber(process.env.API_PORT, DEFAULT_API_PORT),
     isSwaggerEnabled: process.env.SWAGGER_ENABLED === 'true',
     corsOrigins: readList(process.env.CORS_ORIGINS),
+    webUrl: readWebUrl(),
   },
   database: {
     host: process.env.DB_HOST ?? 'localhost',

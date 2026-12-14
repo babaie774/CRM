@@ -12,6 +12,7 @@ import {
   TICKET_MESSAGE_REPOSITORY_TOKEN,
   TICKET_REPOSITORY_TOKEN,
 } from './domain/interface';
+import { TicketTrashProvider } from './infra/provider';
 import {
   TicketCategoryRepository,
   TicketJobRepository,
@@ -41,6 +42,7 @@ import {
   ],
   controllers: [TicketController, TicketCategoryController],
   providers: [
+    TicketTrashProvider,
     TicketService,
     TicketCategoryService,
     TicketAlertService,

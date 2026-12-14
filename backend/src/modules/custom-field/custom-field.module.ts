@@ -14,9 +14,11 @@ import {
   CustomFieldValueRepository,
 } from './infra/repository';
 import { CustomFieldController } from './presentation/controller';
+import { CUSTOM_FIELD_PORTAL_PORT } from './use-case/port';
 import {
   CustomFieldService,
   CustomFieldValueService,
+  CustomFieldPortalService,
 } from './use-case/service';
 
 /** Tenant-defined fields on contacts, deals, tickets, invoices and orders (section 11). */
@@ -28,6 +30,11 @@ import {
   ],
   controllers: [CustomFieldController],
   providers: [
+    CustomFieldPortalService,
+    {
+      provide: CUSTOM_FIELD_PORTAL_PORT,
+      useExisting: CustomFieldPortalService,
+    },
     CustomFieldService,
     CustomFieldValueService,
     CustomFieldDefinitionRepository,
@@ -41,5 +48,6 @@ import {
       useExisting: CustomFieldValueRepository,
     },
   ],
+  exports: [CUSTOM_FIELD_PORTAL_PORT],
 })
 export class CustomFieldModule {}

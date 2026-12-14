@@ -3,7 +3,7 @@ import { Readable } from 'node:stream';
 import { RECORD_TYPES } from '@modules/base/core/domain/util';
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsEnum, IsIn, IsOptional, IsUUID } from 'class-validator';
+import { IsBoolean, IsEnum, IsIn, IsOptional, IsUUID } from 'class-validator';
 
 import { Attachment } from '../../domain/entity';
 import { AttachmentVisibility } from '../../domain/enum';
@@ -43,6 +43,8 @@ export class AttachmentResponseDto {
   @ApiProperty() sizeBytes!: number;
   @ApiProperty({ enum: AttachmentVisibility })
   visibility!: AttachmentVisibility;
+  @ApiProperty({ description: 'Shown in the customer portal (21.11).' })
+  isPortalVisible!: boolean;
   @ApiProperty() uploadedByUserId!: string;
   @ApiProperty({ nullable: true }) uploadedByName!: string | null;
   @ApiProperty() createdAt!: string;
@@ -59,11 +61,18 @@ export class AttachmentResponseDto {
       mimeType: attachment.mimeType,
       sizeBytes: attachment.sizeBytes,
       visibility: attachment.visibility,
+      isPortalVisible: attachment.isPortalVisible,
       uploadedByUserId: attachment.uploadedByUserId,
       uploadedByName,
       createdAt: attachment.createdAt.toISOString(),
     };
   }
+}
+
+export class PublishAttachmentRequestDto {
+  @ApiProperty({ description: "true shows the file in the contact's portal." })
+  @IsBoolean()
+  isPortalVisible!: boolean;
 }
 
 export interface AttachmentDownload {

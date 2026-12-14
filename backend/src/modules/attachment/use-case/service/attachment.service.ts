@@ -106,6 +106,12 @@ export class AttachmentService {
       entityId: attachment.id,
       action: AuditAction.CREATE,
     });
+    return this.toResponse(attachment);
+  }
+
+  private async toResponse(
+    attachment: Attachment
+  ): Promise<AttachmentResponseDto> {
     const names = await this.users.findNames([attachment.uploadedByUserId]);
     return AttachmentResponseDto.fromEntity(
       attachment,
@@ -135,6 +141,25 @@ export class AttachmentService {
       entityId: id,
       action: AuditAction.DELETE,
     });
+  }
+
+  /** Publishes a contact's file to its portal, or takes it back (21.11). */
+  async setPortalVisible(
+    id: string,
+    isPortalVisible: boolean
+  ): Promise<AttachmentResponseDto> {
+    const attachment = await this.getVisible(id);
+    if (
+      isPortalVisible &&
+      attachment.relatedType !== ATTACHMENT_CONTACT_RECORD
+    ) {
+      throw AppException.badRequest(ATTACHMENT_MESSAGES.PORTAL_CONTACT_ONLY);
+    }
+    const before = { ...attachment };
+    attachment.isPortalVisible = isPortalVisible;
+    const saved = await this.attachments.save(attachment);
+    await this.audit.recordChanges(ATTACHMENT_AUDIT_ENTITY, before, saved);
+    return this.toResponse(saved);
   }
 
   private async getVisible(id: string): Promise<Attachment> {

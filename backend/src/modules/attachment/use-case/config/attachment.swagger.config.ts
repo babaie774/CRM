@@ -38,3 +38,14 @@ export const deleteAttachmentEndpoint = () =>
     'The uploader, or an OWNER / MANAGER. Goes to the recycle bin.',
     [okResponse('Deleted.'), notFoundResponse()]
   );
+
+export const publishAttachmentEndpoint = () =>
+  describeEndpoint(
+    'Publish a file to the portal',
+    "For a contact's file: true shows it to that contact in the customer portal, false hides it (21.11).",
+    [
+      okResponse('The file.'),
+      badRequestResponse('Not a contact file.'),
+      notFoundResponse(),
+    ]
+  );

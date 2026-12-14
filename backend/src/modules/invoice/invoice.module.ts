@@ -18,6 +18,7 @@ import {
   INVOICE_REPOSITORY_TOKEN,
   PAYMENT_REPOSITORY_TOKEN,
 } from './domain/interface';
+import { InvoiceContactPurgeGuard } from './infra/provider';
 import {
   InstallmentRepository,
   InvoiceRepository,
@@ -28,11 +29,12 @@ import {
   PaymentController,
 } from './presentation/controller';
 import { InstallmentReminderJob } from './presentation/job';
-import { INVOICE_DRAFT_PORT } from './use-case/port';
+import { INVOICE_DRAFT_PORT, INVOICE_LEDGER_PORT } from './use-case/port';
 import {
   InstallmentAlertService,
   InstallmentService,
   InvoiceDraftService,
+  InvoiceLedgerService,
   InvoiceSearchProvider,
   InvoiceService,
   PaymentService,
@@ -54,6 +56,7 @@ import {
   ],
   controllers: [InvoiceController, PaymentController],
   providers: [
+    InvoiceContactPurgeGuard,
     InvoiceService,
     PaymentService,
     InstallmentService,
@@ -62,6 +65,8 @@ import {
     InvoiceSearchProvider,
     InvoiceDraftService,
     { provide: INVOICE_DRAFT_PORT, useExisting: InvoiceDraftService },
+    InvoiceLedgerService,
+    { provide: INVOICE_LEDGER_PORT, useExisting: InvoiceLedgerService },
     InvoiceRepository,
     PaymentRepository,
     InstallmentRepository,
@@ -72,6 +77,6 @@ import {
       useExisting: InstallmentRepository,
     },
   ],
-  exports: [INVOICE_DRAFT_PORT],
+  exports: [INVOICE_DRAFT_PORT, INVOICE_LEDGER_PORT],
 })
 export class InvoiceModule {}

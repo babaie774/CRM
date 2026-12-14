@@ -37,4 +37,8 @@ export class Attachment extends TenantOwnedEntity {
 
   @Column({ name: 'uploaded_by_user_id', type: 'uuid' })
   uploadedByUserId!: string;
+
+  /** Published to the customer portal of the contact it belongs to (21.11). */
+  @Column({ name: 'is_portal_visible', type: 'boolean', default: false })
+  isPortalVisible!: boolean;
 }

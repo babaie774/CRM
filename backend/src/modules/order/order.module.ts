@@ -9,6 +9,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { Order, OrderItem } from './domain/entity';
 import { ORDER_REPOSITORY_TOKEN } from './domain/interface';
+import { OrderContactPurgeGuard } from './infra/provider';
 import { OrderRepository } from './infra/repository';
 import { OrderController } from './presentation/controller';
 import { ORDER_CREATION_PORT } from './use-case/port';
@@ -26,6 +27,7 @@ import { OrderContactMergeListener, OrderService } from './use-case/service';
   ],
   controllers: [OrderController],
   providers: [
+    OrderContactPurgeGuard,
     OrderService,
     OrderContactMergeListener,
     OrderRepository,

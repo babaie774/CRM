@@ -8,6 +8,7 @@ import {
   CONTACT_RELATION_REPOSITORY_TOKEN,
   CONTACT_REPOSITORY_TOKEN,
 } from './domain/interface';
+import { ContactTrashProvider } from './infra/provider';
 import {
   ContactRelationRepository,
   ContactRepository,
@@ -29,6 +30,7 @@ import {
   ],
   controllers: [ContactController],
   providers: [
+    ContactTrashProvider,
     ContactBulkService,
     ContactCommandService,
     ContactQueryService,

@@ -11,6 +11,7 @@ import {
   APPOINTMENT_JOB_REPOSITORY_TOKEN,
   APPOINTMENT_REPOSITORY_TOKEN,
 } from './domain/interface';
+import { AppointmentTrashProvider } from './infra/provider';
 import {
   AppointmentJobRepository,
   AppointmentRepository,
@@ -33,6 +34,7 @@ import {
   ],
   controllers: [AppointmentController],
   providers: [
+    AppointmentTrashProvider,
     AppointmentService,
     AppointmentReminderService,
     AppointmentReminderJob,
