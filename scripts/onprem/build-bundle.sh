@@ -8,6 +8,10 @@
 # Output: dist/crm-onprem-<version>.tar.gz and its .sha256. The bundle holds
 # every image (saved with docker save), the compose files, nginx config and
 # the install/update scripts. The customer's server needs no internet.
+#
+# WITH_AI=1 also packs the local AI images and docker-compose.ai.yml (14.10,
+# 14.01). The models themselves are large and travel separately: see
+# scripts/ai/fetch-models.sh.
 set -euo pipefail
 
 USAGE='usage: build-bundle.sh <version> <registry> <license-public.pem>'
@@ -24,7 +28,9 @@ NAME="crm-onprem-$VERSION"
 STAGE="$WORK/$NAME"
 
 # Third-party images: the same tags as docker-compose.prod.yml.
-THIRD_PARTY=$(grep -E '^\s+image: [a-z]' "$ROOT/docker/docker-compose.prod.yml" | awk '{print $2}' | sort -u)
+COMPOSE_SOURCES=("$ROOT/docker/docker-compose.prod.yml")
+[ "${WITH_AI:-0}" != 1 ] || COMPOSE_SOURCES+=("$ROOT/docker/docker-compose.ai.yml")
+THIRD_PARTY=$(grep -hE '^\s+image: [a-z]' "${COMPOSE_SOURCES[@]}" | awk '{print $2}' | sort -u)
 
 mkdir -p "$STAGE/images" "$STAGE/docker" "$STAGE/config" "$STAGE/scripts" "$OUT"
 
@@ -42,6 +48,11 @@ echo "Saving ${#images[@]} images"
 docker save "${images[@]}" | gzip -6 > "$STAGE/images/images.tar.gz"
 
 cp "$ROOT/docker/docker-compose.prod.yml" "$ROOT/docker/docker-compose.onprem.yml" "$STAGE/docker/"
+if [ "${WITH_AI:-0}" = 1 ]; then
+  cp "$ROOT/docker/docker-compose.ai.yml" "$STAGE/docker/"
+  mkdir -p "$STAGE/scripts/ai"
+  cp "$ROOT/scripts/ai/fetch-models.sh" "$STAGE/scripts/ai/"
+fi
 cp "$ROOT/docker/.env.api.example" "$ROOT/docker/.env.web.example" "$ROOT/docker/.env.prod.example" "$STAGE/docker/"
 cp -r "$ROOT/config/nginx" "$STAGE/config/"
 mkdir -p "$STAGE/scripts/maintenance" "$STAGE/scripts/onprem"

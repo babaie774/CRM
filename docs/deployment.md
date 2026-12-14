@@ -120,6 +120,23 @@ gives `dist/crm-onprem-<version>.tar.gz` and its `.sha256`.
 
 Limit to tell customers honestly: the license signature stops fake licenses and module files, but code on a server someone controls can't be made impossible to copy.
 
+## Local AI model (no foreign provider)
+
+The AI tools can run on a model on the business's own server (14.10), with Persian speech to text (14.01), so they keep working under sanctions or with the internet down. It is optional and runs beside the production stack:
+
+- `ai-chat` (`ollama/ollama`): chat model with an OpenAI-style API.
+- `ai-speech` (`speaches`, Whisper models): `/v1/audio/transcriptions`.
+- `ai-gateway` (nginx, `config/nginx/optional/ai-gateway.conf`): one address for the API, `http://ai-gateway/v1`, on the internal network only.
+
+Steps:
+1. On any machine with internet and Docker: `scripts/ai/fetch-models.sh ./ai-models qwen2.5:7b Systran/faster-whisper-large-v3`. Copy `ai-models/` to the server as `/opt/crm/docker/data/ai/` (it holds `ollama/` and `hf/`).
+2. Start with the extra file: `docker compose -f docker-compose.prod.yml -f docker-compose.ai.yml --env-file .env.prod up -d`. Set `AI_ALLOW_PRIVATE_ENDPOINT=true` in `docker/.env.api` and restart the API and the worker.
+3. In the panel, Settings, AI: press "Use the model installed on our server" (it fills `http://ai-gateway/v1` and the two model names), turn the tools on and save. Any API key works.
+
+On-prem: make the bundle with `WITH_AI=1 scripts/onprem/build-bundle.sh ...` and install with `AI_MODELS_DIR=<folder> ./scripts/onprem/install.sh`; it copies the models, sets `AI_LOCAL=true` in `.env.prod` (so install and update start the AI services too) and `AI_ALLOW_PRIVATE_ENDPOINT=true`.
+
+Sizing, honestly: a 7B model needs about 6 GB of RAM and on a CPU-only server answers in tens of seconds; transcribing a one-minute call takes about as long. Memory and CPU limits are `AI_CHAT_*` and `AI_SPEECH_*` in `.env.prod`. A GPU server (with the GPU images of the same projects) is much faster. Smaller models (e.g. `qwen2.5:3b`, `Systran/faster-whisper-small`) are quicker but weaker in Persian.
+
 ## Day-to-day
 
 - Deploy by hand: `cd /opt/crm && scripts/deploy/deploy.sh api <tag>` (or `web`, `all`).

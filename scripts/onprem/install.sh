@@ -10,7 +10,9 @@
 #   CRM_DOMAIN, ORG_NAME, ORG_SLUG, OWNER_NAME, OWNER_PHONE, OWNER_PASSWORD,
 #   LICENSE_FILE (the signed license from the vendor),
 #   TLS_CERT and TLS_KEY (optional; a self-signed certificate is made if empty),
-#   CRM_HOME (default /opt/crm).
+#   CRM_HOME (default /opt/crm),
+#   AI_MODELS_DIR (optional, bundle made with WITH_AI=1: the folder from
+#   scripts/ai/fetch-models.sh; turns on the local AI model and speech to text).
 set -euo pipefail
 
 BUNDLE=$(cd "$(dirname "$0")/../.." && pwd)
@@ -52,6 +54,10 @@ ask OWNER_PHONE "Owner's mobile number (sign-in user)"
 ask OWNER_PASSWORD "Owner's password (at least 8 characters)" secret
 LICENSE_FILE=${LICENSE_FILE:-}
 [ -z "$LICENSE_FILE" ] || [ -f "$LICENSE_FILE" ] || fail "license file not found: $LICENSE_FILE"
+# Absolute paths: the steps below run from $CRM_HOME/docker.
+[ -z "$LICENSE_FILE" ] || LICENSE_FILE=$(realpath "$LICENSE_FILE")
+AI_MODELS_DIR=${AI_MODELS_DIR:-}
+[ -z "$AI_MODELS_DIR" ] || AI_MODELS_DIR=$(realpath "$AI_MODELS_DIR")
 
 say "Copying files to $CRM_HOME"
 mkdir -p "$CRM_HOME"
@@ -98,6 +104,17 @@ if [ -n "$LICENSE_FILE" ]; then
   set_env .env.api ONPREM_LICENSE_FILE /license/license.crmlic
 fi
 cp .env.web.example .env.web
+
+if [ -n "$AI_MODELS_DIR" ]; then
+  [ -f docker-compose.ai.yml ] || fail "this bundle has no local AI; ask the vendor for one made with WITH_AI=1"
+  [ -d "$AI_MODELS_DIR/ollama" ] && [ -d "$AI_MODELS_DIR/hf" ] || fail "AI_MODELS_DIR must hold ollama/ and hf/ from fetch-models.sh"
+  say "Copying the local AI models"
+  mkdir -p "$DATA/ai"
+  cp -r "$AI_MODELS_DIR/ollama" "$AI_MODELS_DIR/hf" "$DATA/ai/"
+  chown -R 1000:1000 "$DATA/ai/hf"
+  set_env .env.prod AI_LOCAL true
+  set_env .env.api AI_ALLOW_PRIVATE_ENDPOINT true
+fi
 umask 022
 chown -R 1000:1000 "$DATA/license"
 chmod 0500 "$DATA/license"

@@ -16,8 +16,14 @@ need_docker() {
   docker compose version >/dev/null 2>&1 || fail "The docker compose plugin is missing."
 }
 
+# The local AI services (docker-compose.ai.yml) join when .env.prod has
+# AI_LOCAL=true, which install.sh sets for a bundle made with WITH_AI=1.
 compose() {
-  (cd "$CRM_HOME/docker" && docker compose "${COMPOSE_FILES[@]}" --env-file .env.prod "$@")
+  local files=("${COMPOSE_FILES[@]}")
+  if grep -q '^AI_LOCAL=true' "$CRM_HOME/docker/.env.prod" 2>/dev/null; then
+    files+=(-f docker-compose.ai.yml)
+  fi
+  (cd "$CRM_HOME/docker" && docker compose "${files[@]}" --env-file .env.prod "$@")
 }
 
 # The ID the vendor needs to issue a machine-bound license (23.13). Same
