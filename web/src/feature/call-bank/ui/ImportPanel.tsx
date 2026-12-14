@@ -12,7 +12,7 @@ import type { CallList, ImportRowInput } from '../hooks/types';
 import { useCsvImport } from '../hooks/useCsvImport';
 
 import { ErrorLine, Facts, Note } from './call-bank-ui';
-import { parseCsv } from '../utils/csv';
+import { parseCsv } from '@/shared/utils/csv';
 
 const BASE_TARGETS = ['phone', 'name', 'parentPhone', 'city'] as const;
 type BaseTarget = (typeof BASE_TARGETS)[number];

@@ -33,6 +33,7 @@ export function ClinicSettingsForm(props: ClinicSettingsFormProps) {
   const [isConfidential, setIsConfidential] = useState(
     start.isConfidentialDefault
   );
+  const [isEconomy, setIsEconomy] = useState(Boolean(start.isEconomy));
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -44,6 +45,7 @@ export function ClinicSettingsForm(props: ClinicSettingsFormProps) {
       maxReschedules: toNumber(maxMoves),
       offerCount: toNumber(offers, 1),
       isConfidentialDefault: isConfidential,
+      isEconomy,
     });
   };
 
@@ -65,6 +67,12 @@ export function ClinicSettingsForm(props: ClinicSettingsFormProps) {
           checked={isConfidential}
           onChange={setIsConfidential}
         />
+        <CheckboxField
+          label={TEXT.ECONOMY}
+          checked={isEconomy}
+          onChange={setIsEconomy}
+        />
+        <p className="text-xs text-muted">{TEXT.ECONOMY_HINT}</p>
         <div className="grid gap-3 sm:grid-cols-2">
           <TextField
             label={TEXT.CANCEL_HOURS}

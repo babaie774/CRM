@@ -39,9 +39,11 @@ const QUEUE_REFRESH_MS = 30_000;
 const key = (...parts: unknown[]) => [CLINIC_AREA, ...parts];
 const patient = (contactId: string) => `/clinic/patients/${contactId}`;
 
-export const useClinicSettingsQuery = () =>
-  useTenantQuery(key('settings'), () =>
-    apiGet<ClinicSettings>('/clinic/settings')
+export const useClinicSettingsQuery = (isEnabled = true) =>
+  useTenantQuery(
+    key('settings'),
+    () => apiGet<ClinicSettings>('/clinic/settings'),
+    { isEnabled }
   );
 
 export const useClinicMembersQuery = () =>

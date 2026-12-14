@@ -3,10 +3,18 @@
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 
-import { useInstallationQuery, useLogoutMutation } from '@/api';
+import {
+  useClinicSettingsQuery,
+  useInstallationQuery,
+  useLogoutMutation,
+} from '@/api';
 import { useSession } from '@/shared/hooks/auth/useSession';
 
-import { NAVIGATION, type NavigationAccess } from '../constants/navigation';
+import {
+  ECONOMY_CLINIC_HREFS,
+  NAVIGATION,
+  type NavigationAccess,
+} from '../constants/navigation';
 
 const LOGIN_PATH = '/login';
 const VENDOR_PATH = '/vendor';
@@ -41,11 +49,16 @@ export function usePanelShell() {
   };
   // Unknown while loading: items of either kind stay hidden until then.
   const deployment = useInstallationQuery().data?.mode ?? null;
+  const hasClinic = session.hasPackage('clinic');
+  const isEconomy = Boolean(
+    useClinicSettingsQuery(hasClinic).data?.isEconomy && hasClinic
+  );
   const visible = NAVIGATION.filter(
     item =>
       session.hasPackage(item.packageKey) &&
       canOpen[item.access ?? 'all'] &&
-      (!item.deployment || item.deployment === deployment)
+      (!item.deployment || item.deployment === deployment) &&
+      (!isEconomy || ECONOMY_CLINIC_HREFS.has(item.href))
   );
   const current = activeHref(
     pathname,

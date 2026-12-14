@@ -15,6 +15,7 @@ export interface NavigationItem {
 /** Menu of the panel. Add-on items appear only for tenants with that package. */
 export const NAVIGATION: NavigationItem[] = localized([
   { href: '/', label: 'پیشخوان', packageKey: 'core' },
+  { href: '/start', label: 'شروع کار', packageKey: 'core' },
   { href: '/contacts', label: 'مخاطبان', packageKey: 'core' },
   { href: '/leads', label: 'لیدها', packageKey: 'core' },
   { href: '/tasks', label: 'وظایف', packageKey: 'core' },
@@ -116,6 +117,18 @@ export const NAVIGATION: NavigationItem[] = localized([
     href: '/reports/attribution',
     label: 'اثر کانال‌های جذب',
     packageKey: 'marketing',
+    access: 'managers',
+  },
+  {
+    href: '/settings/setup',
+    label: 'راه‌اندازی آماده',
+    packageKey: 'core',
+    access: 'managers',
+  },
+  {
+    href: '/settings/import',
+    label: 'ورود اطلاعات از نرم‌افزار دیگر',
+    packageKey: 'core',
     access: 'managers',
   },
   {
@@ -359,3 +372,18 @@ export const PACKAGE_LABELS: Record<PackageKey, string> = localized({
   education: 'آموزش',
   clinic: 'کلینیک',
 });
+
+/** The only menu items of the economy clinic panel (28.13). */
+export const ECONOMY_CLINIC_HREFS = new Set([
+  '/',
+  '/start',
+  '/clinic',
+  '/clinic/bookings',
+  '/clinic/front-desk',
+  '/contacts',
+  '/invoices',
+  '/settings/clinic',
+  '/settings/users',
+  '/settings/language',
+  '/settings/subscription',
+]);

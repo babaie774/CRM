@@ -4,6 +4,7 @@ export type {
   CreateCustomerInput,
   CustomerDetail,
   CustomerListItem,
+  IndustryKey,
   PackageKey,
   SavePlanInput,
   SubscriptionInvoice,

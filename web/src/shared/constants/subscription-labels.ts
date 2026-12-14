@@ -65,6 +65,7 @@ export const ONBOARDING_LABELS: Record<OnboardingStep, string> = localized({
   task_created: 'اولین وظیفه ساخته شده',
   sms_template: 'قالب پیامک ساخته شده',
   first_invoice: 'اولین فاکتور صادر شده',
+  setup_installed: 'راه‌اندازی آماده نصب شده',
 });
 
 export const SUPPORT_STATUS_LABELS: Record<SupportAccessStatus, string> =

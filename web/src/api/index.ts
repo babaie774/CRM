@@ -48,3 +48,5 @@ export * from './localization/localization.api';
 export * from './installation/installation.api';
 export * from './clinic-insurance/clinic-insurance.api';
 export * from './clinic-booking-links/clinic-booking-links.api';
+export * from './setup/setup.api';
+export * from './imports/imports.api';

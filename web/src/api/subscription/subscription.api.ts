@@ -1,3 +1,4 @@
+import type { IndustryKey } from '../setup/setup.api';
 import {
   useMutation,
   useQuery,
@@ -22,7 +23,8 @@ export type OnboardingStep =
   | 'contacts_added'
   | 'task_created'
   | 'sms_template'
-  | 'first_invoice';
+  | 'first_invoice'
+  | 'setup_installed';
 export type SupportAccessStatus =
   'pending' | 'approved' | 'denied' | 'revoked' | 'expired';
 
@@ -128,6 +130,9 @@ export interface CreateCustomerInput {
   ownerFullName: string;
   ownerPhone: string;
   ownerPassword: string;
+  /** A ready-made setup to install for the new customer (11.13). */
+  industry?: IndustryKey;
+  withSamples?: boolean;
 }
 
 export interface UpdateSubscriptionInput {

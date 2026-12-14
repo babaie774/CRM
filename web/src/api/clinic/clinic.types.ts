@@ -21,6 +21,8 @@ export interface ClinicSettings {
   maxReschedules: number;
   offerCount: number;
   isConfidentialDefault: boolean;
+  /** Simple panel for a small clinic: only the daily screens (28.13). */
+  isEconomy?: boolean;
 }
 
 export interface ClinicMember {

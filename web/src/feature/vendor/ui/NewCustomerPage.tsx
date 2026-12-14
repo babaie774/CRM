@@ -2,13 +2,18 @@
 
 import { useState, type FormEvent } from 'react';
 
-import { SelectField, TextField } from '@/shared/components/base/Field';
+import {
+  CheckboxField,
+  SelectField,
+  TextField,
+} from '@/shared/components/base/Field';
 import { FormFooter } from '@/shared/components/base/FormFooter';
 import { PageHeader } from '@/shared/components/base/PageHeader';
 import { Panel } from '@/shared/components/base/Panel';
 import { LoadingRows } from '@/shared/components/base/StateViews';
 
 import { VENDOR_TEXT as TEXT } from '../constants/vendor-text';
+import type { IndustryKey } from '../hooks/types';
 import { useNewCustomer } from '../hooks/useNewCustomer';
 
 import { Note, toNumber } from './vendor-ui';
@@ -16,6 +21,11 @@ import { Note, toNumber } from './vendor-ui';
 const PHONE_PATTERN = '09[0-9]{9}';
 const SLUG_PATTERN = '[a-z0-9][a-z0-9\\-]{2,39}';
 const PASSWORD_MIN = 8;
+const industryOptions = (): { value: IndustryKey; label: string }[] => [
+  { value: 'clinic', label: TEXT.INDUSTRY_CLINIC },
+  { value: 'school', label: TEXT.INDUSTRY_SCHOOL },
+  { value: 'call_center', label: TEXT.INDUSTRY_CALL_CENTER },
+];
 
 /** New customer setup: business, owner and trial in one step (29.04). */
 export function NewCustomerPage() {
@@ -30,6 +40,8 @@ export function NewCustomerPage() {
     ownerPhone: '',
     ownerPassword: '',
   });
+  const [industry, setIndustry] = useState<IndustryKey | ''>('');
+  const [withSamples, setWithSamples] = useState(true);
   const set = (key: keyof typeof values) => (value: string) =>
     setValues(current => ({ ...current, [key]: value }));
 
@@ -46,6 +58,8 @@ export function NewCustomerPage() {
       ownerFullName: values.ownerFullName.trim(),
       ownerPhone: values.ownerPhone.trim(),
       ownerPassword: values.ownerPassword,
+      industry: industry || undefined,
+      withSamples: industry ? withSamples : undefined,
     });
   };
 
@@ -131,6 +145,27 @@ export function NewCustomerPage() {
               value={values.ownerPassword}
               onChange={event => set('ownerPassword')(event.target.value)}
             />
+          </div>
+        </Panel>
+        <Panel title={TEXT.SETUP}>
+          <div className="flex flex-col gap-3">
+            <SelectField
+              label={TEXT.INDUSTRY}
+              placeholder={TEXT.NO_INDUSTRY}
+              options={industryOptions()}
+              value={industry}
+              onChange={event =>
+                setIndustry(event.target.value as IndustryKey | '')
+              }
+            />
+            <Note>{TEXT.INDUSTRY_HINT}</Note>
+            {industry ? (
+              <CheckboxField
+                label={TEXT.WITH_SAMPLES}
+                checked={withSamples}
+                onChange={setWithSamples}
+              />
+            ) : null}
           </div>
         </Panel>
         <FormFooter
