@@ -19,6 +19,18 @@ export const NAVIGATION: NavigationItem[] = [
   { href: '/tickets', label: 'تیکت‌ها', packageKey: 'core' },
   { href: '/orders', label: 'سفارش‌ها', packageKey: 'core' },
   { href: '/invoices', label: 'فاکتورها', packageKey: 'core' },
+  {
+    href: '/contracts',
+    label: 'قراردادهای دوره‌ای',
+    packageKey: 'core',
+    access: 'managers',
+  },
+  {
+    href: '/finance/tax',
+    label: 'سامانه مودیان',
+    packageKey: 'core',
+    access: 'managers',
+  },
   { href: '/messages', label: 'پیام‌ها', packageKey: 'core' },
   { href: '/calls', label: 'تماس‌ها', packageKey: 'core' },
   { href: '/pipeline', label: 'قیف فروش', packageKey: 'marketing' },
@@ -156,6 +168,12 @@ export const NAVIGATION: NavigationItem[] = [
   {
     href: '/settings/portal',
     label: 'پورتال مشتری',
+    packageKey: 'core',
+    access: 'managers',
+  },
+  {
+    href: '/settings/finance',
+    label: 'تنظیمات مالی',
     packageKey: 'core',
     access: 'managers',
   },

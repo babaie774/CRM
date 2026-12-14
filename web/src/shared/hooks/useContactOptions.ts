@@ -5,9 +5,9 @@ import { useState } from 'react';
 import { useContactListQuery } from '@/api';
 import type { SelectOption } from '@/shared/components/base/Field';
 
-export function useContactOptions() {
+export function useContactOptions(initial: SelectOption | null = null) {
   const [search, setSearch] = useState('');
-  const [selected, setSelected] = useState<SelectOption | null>(null);
+  const [selected, setSelected] = useState<SelectOption | null>(initial);
   const query = useContactListQuery({ search: search || undefined, page: 1 });
   const options = (query.data?.items ?? []).map(contact => ({
     value: contact.id,

@@ -15,6 +15,8 @@ export interface Contact {
   phones: string[];
   emails: string[];
   city: string | null;
+  address: string | null;
+  nationalId: string | null;
   source: string | null;
   lifecycleStage: LifecycleStage;
   tags: string[];
@@ -53,9 +55,11 @@ export const useContactListQuery = (filter: ContactListFilter) =>
     } satisfies QueryParams)
   );
 
-export const useContactQuery = (id: string) =>
-  useTenantQuery([CONTACTS_AREA, 'one', id], () =>
-    apiGet<Contact>(`/contacts/${id}`)
+export const useContactQuery = (id: string, isEnabled = true) =>
+  useTenantQuery(
+    [CONTACTS_AREA, 'one', id],
+    () => apiGet<Contact>(`/contacts/${id}`),
+    { isEnabled: isEnabled && Boolean(id) }
   );
 
 export const useSaveContactMutation = (id?: string) => {

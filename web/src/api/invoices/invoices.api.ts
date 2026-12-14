@@ -40,8 +40,18 @@ export interface InvoiceItem {
   quantity: number;
   unitPrice: number;
   discountAmount: number;
+  taxRate: number;
   taxAmount: number;
   lineTotal: number;
+}
+
+export interface InvoiceInstallment {
+  id: string;
+  dueDate: string;
+  amount: number;
+  paidAmount: number;
+  isPaid: boolean;
+  isOverdue: boolean;
 }
 
 export interface InvoiceSummary {
@@ -101,6 +111,11 @@ export const useInvoiceQuery = (id: string) =>
 export const useInvoiceItemsQuery = (id: string) =>
   useTenantQuery([INVOICES_AREA, 'items', id], () =>
     apiGet<InvoiceItem[]>(`/invoices/${id}/items`)
+  );
+
+export const useInvoiceInstallmentsQuery = (id: string) =>
+  useTenantQuery([INVOICES_AREA, 'installments', id], () =>
+    apiGet<InvoiceInstallment[]>(`/invoices/${id}/installments`)
   );
 
 const useInvoiceMutation = <T>(run: (input: T) => Promise<Invoice>) => {

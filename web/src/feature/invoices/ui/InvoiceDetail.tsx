@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 
 import { Button } from '@/shared/components/base/Button';
 import { Chip } from '@/shared/components/base/Chip';
@@ -23,7 +23,13 @@ import { useInvoiceDetail } from '../hooks/useInvoiceDetail';
 
 import { PaymentForm } from './PaymentForm';
 
-export function InvoiceDetail({ id }: { id: string }) {
+export function InvoiceDetail({
+  id,
+  aside,
+}: {
+  id: string;
+  aside?: ReactNode;
+}) {
   const detail = useInvoiceDetail(id);
   const router = useRouter();
   const [isPaying, setIsPaying] = useState(false);
@@ -152,6 +158,7 @@ export function InvoiceDetail({ id }: { id: string }) {
           </Panel>
         </div>
       </div>
+      {aside}
       <Modal
         title={INVOICES_TEXT.PAY}
         isOpen={isPaying}
