@@ -70,3 +70,37 @@ export const listReferrersEndpoint = () =>
     `${READ} The 50 contacts who introduced the most leads, with how many became customers (08.14).`,
     [okResponse('The referrers.')]
   );
+
+const MARKETING_STAFF =
+  'Staff, marketing add-on; agents only for their own contacts.';
+
+export const listTouchesEndpoint = () =>
+  describeEndpoint(
+    "A customer's touches",
+    `${MARKETING_STAFF} Every campaign, referral or source the customer met, oldest first (25.08). Leads add them by themselves.`,
+    [okResponse('The touches.'), notFoundResponse('No such contact.')]
+  );
+
+export const addTouchEndpoint = () =>
+  describeEndpoint(
+    'Add a touch by hand',
+    `${MARKETING_STAFF} Returns all touches of the contact.`,
+    [
+      createdResponse('Added.'),
+      badRequestResponse('No campaign, referrer or source, or 100 touches.'),
+      notFoundResponse('No such contact, campaign or referrer.'),
+    ]
+  );
+
+export const deleteTouchEndpoint = () =>
+  describeEndpoint('Delete a touch', `${MARKETING_STAFF}`, [
+    okResponse('Deleted.'),
+    notFoundResponse('No such touch.'),
+  ]);
+
+export const attributionReportEndpoint = () =>
+  describeEndpoint(
+    'Multi-touch attribution report',
+    'OWNER and MANAGER, marketing add-on. Money paid in the range, shared between the touches of each paying customer: first, last, linear (default) or position (40/20/40) model (25.08).',
+    [okResponse('The report.'), badRequestResponse('Bad range.')]
+  );

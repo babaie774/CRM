@@ -16,6 +16,7 @@ export interface LeadSnapshot {
   source: string | null;
   campaignId: string | null;
   utmCampaign: string | null;
+  referrerContactId: string | null;
   city: string | null;
   topic: string | null;
   readiness: string | null;

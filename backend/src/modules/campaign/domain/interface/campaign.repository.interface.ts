@@ -1,6 +1,10 @@
-import { Page, PageRequest } from '@modules/base/repository/domain/interface';
+import {
+  Page,
+  PageRequest,
+  TenantStorePort,
+} from '@modules/base/repository/domain/interface';
 
-import { Campaign, CampaignCost } from '../entity';
+import { Campaign, CampaignCost, CampaignTouch } from '../entity';
 import { CampaignChannel, CampaignStatus } from '../enum';
 
 export interface CampaignListFilter {
@@ -36,3 +40,20 @@ export interface CampaignCostRepositoryPort {
 export const CAMPAIGN_COST_REPOSITORY_TOKEN = Symbol(
   'CAMPAIGN_COST_REPOSITORY_TOKEN'
 );
+
+export type TouchStorePort = TenantStorePort;
+export const TOUCH_STORE_PORT = Symbol('TOUCH_STORE_PORT');
+
+export interface PaidRevenueRow {
+  contactId: string;
+  amount: number;
+}
+
+/** Read-only SQL for the attribution report (25.08). */
+export interface AttributionReaderPort {
+  /** Money paid on each contact's invoices in the range. */
+  paidRevenue(from: Date, to: Date): Promise<PaidRevenueRow[]>;
+  /** Touches of these contacts before a time, oldest first. */
+  touchesBefore(contactIds: string[], before: Date): Promise<CampaignTouch[]>;
+}
+export const ATTRIBUTION_READER_PORT = Symbol('ATTRIBUTION_READER_PORT');

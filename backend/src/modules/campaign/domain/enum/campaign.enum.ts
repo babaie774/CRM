@@ -17,3 +17,18 @@ export enum CampaignStatus {
   PAUSED = 'paused',
   ENDED = 'ended',
 }
+
+/** What brought a customer one step closer (25.08). */
+export enum TouchKind {
+  CAMPAIGN = 'campaign',
+  REFERRAL = 'referral',
+  SOURCE = 'source',
+}
+
+/** How revenue is shared between a customer's touches (25.08). */
+export enum AttributionModel {
+  FIRST = 'first',
+  LAST = 'last',
+  LINEAR = 'linear',
+  POSITION = 'position',
+}

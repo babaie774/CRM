@@ -158,6 +158,7 @@ const toSnapshot = (lead: Lead): LeadSnapshot => ({
   source: lead.source,
   campaignId: lead.campaignId,
   utmCampaign: lead.utm?.campaign ?? null,
+  referrerContactId: lead.referrerContactId,
   city: lead.city,
   topic: lead.topic,
   readiness: lead.readiness,

@@ -1,7 +1,9 @@
 import { PackageKey } from '@modules/base/auth/domain/enum';
 import {
   CAMPAIGN_LOOKUP_PORT,
+  CAMPAIGN_TOUCH_PORT,
   CampaignLookupPort,
+  CampaignTouchPort,
 } from '@modules/campaign/use-case/port';
 import { LEAD_SAVED_EVENT, LeadSavedEvent } from '@modules/lead/domain/event';
 import {
@@ -21,7 +23,8 @@ import { LeadRouterService } from './lead-router.service';
 
 /**
  * After a lead is saved: link it to the campaign its utm_campaign names
- * (02.09), route it if new, then score it. A failure here is
+ * (02.09), route it if new, score it, then keep how the contact came in
+ * as a touch (25.08). A failure here is
  * logged and never blocks saving the lead.
  */
 @Injectable()
@@ -33,7 +36,8 @@ export class LeadRoutingListener {
     @Inject(LEAD_MANAGEMENT_PORT) private readonly leads: LeadManagementPort,
     @Inject(TENANT_LOOKUP_PORT) private readonly tenants: TenantLookupPort,
     @Inject(CAMPAIGN_LOOKUP_PORT)
-    private readonly campaigns: CampaignLookupPort
+    private readonly campaigns: CampaignLookupPort,
+    @Inject(CAMPAIGN_TOUCH_PORT) private readonly touches: CampaignTouchPort
   ) {}
 
   @OnEvent(LEAD_SAVED_EVENT, { async: true, promisify: true })
@@ -49,6 +53,13 @@ export class LeadRoutingListener {
         if (ownerUserId) lead.ownerUserId = ownerUserId;
       }
       await this.router.score(lead);
+      await this.touches.recordLeadTouch({
+        leadId: lead.id,
+        contactId: lead.contactId,
+        campaignId: lead.campaignId,
+        referrerContactId: lead.referrerContactId,
+        source: lead.source,
+      });
     } catch (error: unknown) {
       this.logger.error(
         `Routing failed for lead ${event.leadId}`,
