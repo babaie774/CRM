@@ -6,8 +6,8 @@ A multi-tenant Persian CRM: a standard core plus add-on packages (marketing, edu
 |--------|------|-------|---------------|
 | `backend/` | API (`crm-service`), port 3002 | NestJS 11 + Fastify, TypeORM, PostgreSQL, Jest | `backend/CLAUDE.md` |
 | `web/` | Tenant panel (`crm-web`), port 3001 | Next.js 16, React 19, TypeScript, Tailwind 4 | `web/CLAUDE.md` |
-| `docker/` | Local dev services | Docker Compose | this file |
-| `config/` | Database config | SQL | this file |
+| `docker/` | Local dev services, production stack, self-hosted git service | Docker Compose | this file, `docs/deployment.md` |
+| `config/` | Database, nginx and runner config | SQL, nginx | this file |
 | `docs/` | Architecture and decisions | Markdown | this file |
 
 - Before editing anything inside an app folder, read that folder's `CLAUDE.md` and follow it.
