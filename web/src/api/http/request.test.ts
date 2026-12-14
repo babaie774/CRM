@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
 
+import { API_URL } from '../config/env';
+
 import { ApiError } from './api-error';
 import { apiGet, apiPage, apiSend } from './request';
 
@@ -16,7 +18,10 @@ let calls: Call[] = [];
 const answer = (...replies: Array<[number, unknown]>) => {
   calls = [];
   globalThis.fetch = (async (url: string, init: RequestInit) => {
-    calls.push({ url, method: init.method ?? 'GET' });
+    calls.push({
+      url: url.slice(API_URL.length),
+      method: init.method ?? 'GET',
+    });
     const [status, body] = replies.shift() ?? [500, null];
     return new Response(JSON.stringify(body), { status });
   }) as typeof fetch;
