@@ -73,6 +73,9 @@ export const readEnvironment = (): Environment => ({
   telephony: {
     allowPrivateDialer: process.env.TELEPHONY_ALLOW_PRIVATE_DIALER === 'true',
   },
+  ai: {
+    allowPrivateEndpoint: process.env.AI_ALLOW_PRIVATE_ENDPOINT === 'true',
+  },
 });
 
 export const environmentConfig = registerAs(

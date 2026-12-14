@@ -1,5 +1,6 @@
 import { AccountingModule } from '@modules/accounting';
 import { ActivityModule } from '@modules/activity';
+import { AiAssistModule } from '@modules/ai-assist';
 import { AppointmentModule } from '@modules/appointment';
 import { AttachmentModule } from '@modules/attachment';
 import { AutomationModule } from '@modules/automation';
@@ -95,6 +96,7 @@ const EVENT_MAX_LISTENERS = 50;
     DealModule,
     CallCenterModule,
     CallBankModule,
+    AiAssistModule,
     EducationModule,
     ClinicModule,
     CampaignModule,

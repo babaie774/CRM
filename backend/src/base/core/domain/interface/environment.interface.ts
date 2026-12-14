@@ -47,6 +47,12 @@ export interface TelephonyEnvironment {
   allowPrivateDialer: boolean;
 }
 
+/** AI model link (section 14). */
+export interface AiEnvironment {
+  /** Let the AI tools reach a model or a recording on a LAN address. */
+  allowPrivateEndpoint: boolean;
+}
+
 export interface Environment {
   app: AppEnvironment;
   database: DatabaseEnvironment;
@@ -55,4 +61,5 @@ export interface Environment {
   sms: SmsEnvironment;
   storage: StorageEnvironment;
   telephony: TelephonyEnvironment;
+  ai: AiEnvironment;
 }

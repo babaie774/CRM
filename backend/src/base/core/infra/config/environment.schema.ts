@@ -27,5 +27,6 @@ export const environmentSchema = Joi.object({
   SMS_SENDER: Joi.string().allow(''),
   UPLOAD_DIR: Joi.string().allow(''),
   TELEPHONY_ALLOW_PRIVATE_DIALER: Joi.string().valid('true', 'false').allow(''),
+  AI_ALLOW_PRIVATE_ENDPOINT: Joi.string().valid('true', 'false').allow(''),
   APP_PROCESS_ROLE: Joi.string().valid('web', 'worker').default('web'),
 });
