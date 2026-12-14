@@ -22,7 +22,9 @@ import {
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create<NestFastifyApplication>(
     AppModule,
-    new FastifyAdapter({ trustProxy: true })
+    new FastifyAdapter({ trustProxy: true }),
+    // Lead source webhooks check Meta's signature on the exact bytes (02.13).
+    { rawBody: true }
   );
   const environment = app
     .get(ConfigService)

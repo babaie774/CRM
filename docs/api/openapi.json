@@ -5064,6 +5064,52 @@
         },
         "type": "object"
       },
+      "SaveLeadSourceRequestDto": {
+        "properties": {
+          "appSecret": {
+            "description": "Instagram: Meta app secret. Write-only. Leave out to keep the saved value.",
+            "type": "string"
+          },
+          "campaignId": {
+            "nullable": true,
+            "type": "object"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "kind": {
+            "enum": [
+              "instagram",
+              "divar",
+              "sheypoor",
+              "other"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "example": "Divar - Tehran branch",
+            "type": "string"
+          },
+          "pageAccessToken": {
+            "description": "Instagram: page token with leads_retrieval. Write-only. Leave out to keep the saved value.",
+            "type": "string"
+          },
+          "sharedSecret": {
+            "description": "Divar, Sheypoor and other: sent in x-webhook-secret. Write-only. Leave out to keep the saved value.",
+            "type": "string"
+          },
+          "verifyToken": {
+            "description": "Instagram: the verify token typed in Meta. Write-only. Leave out to keep the saved value.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "kind",
+          "isActive"
+        ],
+        "type": "object"
+      },
       "SaveLostReasonRequestDto": {
         "properties": {
           "isActive": {
@@ -20302,6 +20348,167 @@
         ]
       }
     },
+    "/api/lead-sources": {
+      "get": {
+        "description": "OWNER and MANAGER, marketing add-on (02.13). Instagram lead ads, Divar, Sheypoor and other webhooks, with their address, lead count and last error. Secrets are reported only as set or not.",
+        "operationId": "LeadSourceController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The sources."
+          }
+        },
+        "summary": "Lead sources",
+        "tags": [
+          "Lead sources"
+        ]
+      },
+      "post": {
+        "description": "OWNER and MANAGER, marketing add-on (02.13). Instagram needs the Meta app secret, the verify token and a page token with leads_retrieval; the others need a shared secret of 16 characters or more. Leaving a secret out keeps the saved one.",
+        "operationId": "LeadSourceController_create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveLeadSourceRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "The source."
+          },
+          "400": {
+            "description": "A needed secret is missing."
+          },
+          "404": {
+            "description": "No such source."
+          }
+        },
+        "summary": "Save a lead source",
+        "tags": [
+          "Lead sources"
+        ]
+      }
+    },
+    "/api/lead-sources/{id}": {
+      "delete": {
+        "description": "OWNER and MANAGER, marketing add-on (02.13).",
+        "operationId": "LeadSourceController_remove",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deleted."
+          },
+          "404": {
+            "description": "No such source."
+          }
+        },
+        "summary": "Delete a lead source",
+        "tags": [
+          "Lead sources"
+        ]
+      },
+      "put": {
+        "description": "OWNER and MANAGER, marketing add-on (02.13). Instagram needs the Meta app secret, the verify token and a page token with leads_retrieval; the others need a shared secret of 16 characters or more. Leaving a secret out keeps the saved one.",
+        "operationId": "LeadSourceController_update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveLeadSourceRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "The source."
+          },
+          "400": {
+            "description": "A needed secret is missing."
+          },
+          "404": {
+            "description": "No such source."
+          }
+        },
+        "summary": "Save a lead source",
+        "tags": [
+          "Lead sources"
+        ]
+      }
+    },
+    "/api/lead-sources/{id}/events": {
+      "get": {
+        "description": "OWNER and MANAGER, marketing add-on (02.13). Newest first: created, duplicate (same outside id again) or failed, with the reason.",
+        "operationId": "LeadSourceController_events",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 50,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of events."
+          },
+          "404": {
+            "description": "No such source."
+          }
+        },
+        "summary": "Leads received by a source",
+        "tags": [
+          "Lead sources"
+        ]
+      }
+    },
     "/api/leads": {
       "get": {
         "description": "Tenant users. An AGENT sees only the leads it owns; OWNER and MANAGER see all, including the unassigned queue. Filters: status, quality, owner, unassigned only, campaign, contact, source. Newest first.",
@@ -24081,6 +24288,79 @@
         "summary": "Messenger webhook",
         "tags": [
           "Inbox (public)"
+        ]
+      }
+    },
+    "/api/public/lead-sources/{token}": {
+      "get": {
+        "description": "No login. Echoes hub.challenge when hub.verify_token matches the Instagram source.",
+        "operationId": "PublicLeadSourceController_verify",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The challenge, as text."
+          },
+          "403": {
+            "description": "Wrong token."
+          }
+        },
+        "summary": "Meta webhook check",
+        "tags": [
+          "Lead sources (public)"
+        ]
+      },
+      "post": {
+        "description": "No login. Instagram: Meta leadgen changes signed with X-Hub-Signature-256; each lead is read from the Graph API. Divar, Sheypoor, other: x-webhook-secret header and JSON { id or externalId, name, phone, email, city, post_title, message } or { leads: [...] }. Each outside id makes one lead, once.",
+        "operationId": "PublicLeadSourceController_receive",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-hub-signature-256",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-webhook-secret",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "What happened to the leads."
+          },
+          "403": {
+            "description": "Wrong signature or secret."
+          },
+          "404": {
+            "description": "Unknown or inactive source."
+          }
+        },
+        "summary": "Lead source webhook",
+        "tags": [
+          "Lead sources (public)"
         ]
       }
     },

@@ -38,6 +38,7 @@ import { InvoiceModule } from '@modules/invoice';
 import { LeadModule } from '@modules/lead';
 import { LeadCaptureModule } from '@modules/lead-capture';
 import { LeadRoutingModule } from '@modules/lead-routing';
+import { LeadSourceModule } from '@modules/lead-source';
 import { LocalizationModule } from '@modules/localization';
 import { MarketingAutomationModule } from '@modules/marketing-automation';
 import { NotificationModule } from '@modules/notification';
@@ -123,6 +124,7 @@ const EVENT_MAX_LISTENERS = 50;
     CampaignModule,
     ChequeModule,
     LeadCaptureModule,
+    LeadSourceModule,
     LeadRoutingModule,
     SalesInsightModule,
     MarketingAutomationModule,

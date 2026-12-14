@@ -105,4 +105,17 @@ export const EN_MESSAGES_PART_4: Record<string, string> = {
   'کد طرف حساب': 'Party code',
   'کد فاکتور': 'Invoice code',
   'کد کالا': 'Item code',
+  'منابع لید دریافت شد': 'Lead sources loaded',
+  'منبع لید ذخیره شد': 'Lead source saved',
+  'منبع لید حذف شد': 'Lead source deleted',
+  'منبع لید پیدا نشد': 'Lead source not found',
+  'رویدادهای منبع لید دریافت شد': 'Lead source events loaded',
+  'دریافت شد': 'Received',
+  'امضای درخواست درست نیست': 'The request signature is not valid',
+  'برای این منبع، رمز مشترک یا کلید برنامه لازم است':
+    'This source needs a shared secret of at least 16 characters',
+  'برای فرم‌های اینستاگرام، رمز برنامه، توکن تأیید و توکن صفحه لازم است':
+    'Instagram forms need the app secret, the verify token and the page token',
+  'شماره تماس در اطلاعات لید نبود': 'The lead had no phone number',
+  'دریافت لید از متا ممکن نشد': 'Could not read the lead from Meta',
 };
