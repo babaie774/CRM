@@ -92,6 +92,32 @@ The AI tools (marketing add-on) call the model API each business sets under Sett
 
 Subscriptions (vendor panel, section 29) are paid online through Zarinpal. Put the merchant id in `PAYMENT_MERCHANT_ID` in `docker/.env.api`; `WEB_URL` must be the public panel address, because the gateway sends the customer back to `<WEB_URL>/pay/<token>/result`. Platform staff sign in at `/login` without a business name and land in `/vendor`. The daily billing job (reminders, renewal invoices, past due, suspension) runs in the worker at 7 AM.
 
+## On-prem install (customer's own server)
+
+A customer who wants the CRM on their own Linux server gets an offline bundle: one business, no vendor panel, modules and limits from a signed license. The server needs Docker Engine 24+ with the compose plugin and `openssl`; it needs no internet.
+
+**Vendor, once:** make the signing keys on a safe machine and keep the private key off every server and out of the repository:
+`node backend/scripts/license/issue-license.mjs keygen ~/crm-license-keys`
+
+**Vendor, per release:** after CI pushed the images for a tag,
+`scripts/onprem/build-bundle.sh <version> <registry> ~/crm-license-keys/license-public.pem`
+gives `dist/crm-onprem-<version>.tar.gz` and its `.sha256`.
+
+**Per customer:**
+1. Copy the bundle to the server, check the checksum, unpack it, and run `sudo ./scripts/onprem/install.sh fingerprint`. The customer sends that server ID to the vendor.
+2. The vendor issues the license for that ID (or for a USB key, see below):
+   `node backend/scripts/license/issue-license.mjs license --key <private.pem> --customer "<name>" --max-users 20 --max-storage-mb 20000 --max-sms 2000 --modules clinic --expires 2027-12-31 --fingerprint <server ID> > customer.crmlic`
+3. On the server: `sudo LICENSE_FILE=customer.crmlic ./scripts/onprem/install.sh`. It asks for the domain, the organization name and ID and the owner's name, mobile and password; every value can also be set in the environment for an unattended install. It installs into `/opt/crm` (`CRM_HOME`), generates every secret, uses `TLS_CERT`/`TLS_KEY` if given or makes a self-signed certificate, creates the tables, the business and its owner, applies the license and starts everything. The database is backed up daily into `/opt/crm/docker/data/backups`.
+4. More modules later: `issue-license.mjs module --key <private.pem> --license-id <id> --module marketing > marketing.crmlic`; the owner uploads it on the License page. A new license (more users, a new end date) is uploaded there too.
+
+**USB key instead of the machine:** `issue-license.mjs usb-key --key <private.pem>` prints a key id and a signed file; copy the file to the USB drive, issue the license with `--usb-key-id <id>`, mount the drive into the `api` and `worker` services and set `LICENSE_USB_KEY_FILE` in `docker/.env.api` to the file's path inside the container.
+
+**Updates:** unpack the new bundle on the server and run `sudo ./scripts/onprem/update.sh`. It backs up the database, loads the images, runs the migrations and starts the new version; if the API does not become healthy, the old version starts again.
+
+**Moving a business:** the owner exports everything on Settings, Export and import data (a file encrypted with their passphrase) and imports it on the other server. Imports up to 2 GB pass nginx (`/api/org-transfer/imports`).
+
+Limit to tell customers honestly: the license signature stops fake licenses and module files, but code on a server someone controls can't be made impossible to copy.
+
 ## Day-to-day
 
 - Deploy by hand: `cd /opt/crm && scripts/deploy/deploy.sh api <tag>` (or `web`, `all`).

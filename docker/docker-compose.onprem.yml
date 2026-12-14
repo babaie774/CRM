@@ -1,0 +1,65 @@
+# A customer's own server (23.08, 23.09): used together with the production
+# file, never alone. Images are loaded from the offline bundle, not pulled.
+#
+#   docker compose -f docker-compose.prod.yml -f docker-compose.onprem.yml \
+#     --env-file .env.prod up -d
+#
+# scripts/onprem/install.sh writes .env.prod, .env.api and .env.web and runs
+# everything below; see docs/deployment.md, "On-prem install".
+
+x-onprem-api: &onprem-api
+  # The license is tied to this host's machine id (23.13). Read-only.
+  volumes:
+    - /etc/machine-id:/etc/machine-id:ro
+    - ./data/license:/license:ro
+
+services:
+  migrate:
+    <<: *onprem-api
+
+  api:
+    volumes:
+      - uploads:/app/uploads
+      - /etc/machine-id:/etc/machine-id:ro
+      - ./data/license:/license:ro
+
+  worker:
+    <<: *onprem-api
+
+  # One-shot after the first migration: creates the one business, its owner
+  # and applies the license file from ONPREM_* in .env.api. Safe to run again.
+  onprem-init:
+    image: ${REGISTRY}/crm-backend:${API_IMAGE_TAG:-latest}
+    restart: 'no'
+    profiles: ['init']
+    env_file:
+      - ./.env.api
+    user: '1000:1000'
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 512m
+    command: ['node', 'dist/src/onprem-init.js']
+    volumes:
+      - /etc/machine-id:/etc/machine-id:ro
+      - ./data/license:/license:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - database_net
+
+  # No Let's Encrypt on a closed network: install.sh writes a certificate
+  # (the customer's own, or a self-signed one) under ./data/tls in the same
+  # layout, so the nginx template does not change.
+  nginx:
+    volumes:
+      - ../config/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ../config/nginx/templates:/etc/nginx/templates:ro
+      - ./data/tls:/etc/letsencrypt:ro
+      - /var/www/certbot:/var/www/certbot:ro
+      - nginxlogs:/var/log/nginx

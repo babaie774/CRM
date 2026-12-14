@@ -44,6 +44,19 @@ server {
         proxy_pass http://crm_api;
     }
 
+    # Full organization import (16.14): one archive of up to 2 GB, streamed to disk.
+    location = /api/org-transfer/imports {
+        client_max_body_size 2g;
+        proxy_request_buffering off;
+        proxy_read_timeout 600s;
+        proxy_pass http://crm_api;
+    }
+
+    location /api/org-transfer/ {
+        proxy_read_timeout 600s;
+        proxy_pass http://crm_api;
+    }
+
     location /api/ {
         limit_req zone=api_general burst=40 nodelay;
         proxy_read_timeout 60s;
