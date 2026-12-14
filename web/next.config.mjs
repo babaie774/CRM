@@ -16,7 +16,8 @@ const csp = [
   "form-action 'self'",
 ];
 const panelCsp = [...csp, "frame-ancestors 'self'"].join('; ');
-// Public lead forms (/f/{token}) are embedded on the tenant's own website,
+// Public lead forms (/f/{token}) and the website chat box (/chat/{token})
+// are embedded on the tenant's own website,
 // so any site may frame them. They hold no session and no panel data.
 const publicFormCsp = [...csp, 'frame-ancestors *'].join('; ');
 
@@ -38,7 +39,7 @@ const nextConfig = {
   async headers() {
     return [
       {
-        source: '/((?!f/).*)',
+        source: '/((?!f/|chat/).*)',
         headers: [
           { key: 'Content-Security-Policy', value: panelCsp },
           { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
@@ -47,6 +48,13 @@ const nextConfig = {
       },
       {
         source: '/f/:path*',
+        headers: [
+          { key: 'Content-Security-Policy', value: publicFormCsp },
+          ...commonHeaders,
+        ],
+      },
+      {
+        source: '/chat/:path*',
         headers: [
           { key: 'Content-Security-Policy', value: publicFormCsp },
           ...commonHeaders,

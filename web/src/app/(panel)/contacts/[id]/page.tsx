@@ -3,6 +3,7 @@ import { ContactClinicLink } from '@/feature/clinic/ui/ContactClinicLink';
 import { ContactProfile } from '@/feature/contacts/ui/ContactProfile';
 import { ContactEducationLink } from '@/feature/education/ui/ContactEducationLink';
 import { CustomFieldsPanel } from '@/feature/custom-fields/ui/CustomFieldsPanel';
+import { ContactConversationsPanel } from '@/feature/inbox/ui/ContactConversationsPanel';
 import { ContactPortalPanel } from '@/feature/portal-accounts/ui/ContactPortalPanel';
 
 export default async function ContactPage({
@@ -18,6 +19,7 @@ export default async function ContactPage({
         <>
           <CustomFieldsPanel entityType="contact" entityId={id} />
           <AttachmentsPanel relatedType="contact" relatedId={id} />
+          <ContactConversationsPanel contactId={id} />
           <ContactPortalPanel contactId={id} />
           <ContactEducationLink contactId={id} />
           <ContactClinicLink contactId={id} />

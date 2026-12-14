@@ -14,7 +14,7 @@ export type LeadStatus =
 export type LeadQuality = 'unchecked' | 'valid' | 'invalid' | 'unrelated';
 export type LeadTimeframe = 'today' | 'next_week' | 'next_month' | 'unknown';
 export type LeadReadiness = 'needs_info' | 'comparing' | 'ready' | 'no_intent';
-export type LeadChannel = 'manual' | 'form' | 'api' | 'call';
+export type LeadChannel = 'manual' | 'form' | 'api' | 'call' | 'chat';
 export type LeadHistoryKind =
   'created' | 'status' | 'assigned' | 'reclaimed' | 'reactivated';
 

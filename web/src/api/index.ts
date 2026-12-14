@@ -36,3 +36,4 @@ export * from './ai/ai.api';
 export * from './subscription/subscription.api';
 export * from './finance/finance.api';
 export * from './extensibility/extensibility.api';
+export * from './inbox/inbox.api';

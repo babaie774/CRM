@@ -34,6 +34,7 @@ export const NAVIGATION: NavigationItem[] = [
   { href: '/records', label: 'رکوردهای سفارشی', packageKey: 'core' },
   { href: '/approvals', label: 'تأییدها', packageKey: 'core' },
   { href: '/bookings', label: 'رزرو منابع', packageKey: 'core' },
+  { href: '/inbox', label: 'صندوق پیام', packageKey: 'core' },
   { href: '/messages', label: 'پیام‌ها', packageKey: 'core' },
   { href: '/calls', label: 'تماس‌ها', packageKey: 'core' },
   { href: '/pipeline', label: 'قیف فروش', packageKey: 'marketing' },
@@ -148,6 +149,12 @@ export const NAVIGATION: NavigationItem[] = [
     href: '/settings/clinic',
     label: 'تنظیمات کلینیک',
     packageKey: 'clinic',
+    access: 'managers',
+  },
+  {
+    href: '/settings/inbox',
+    label: 'کانال‌های پیام',
+    packageKey: 'core',
     access: 'managers',
   },
   {

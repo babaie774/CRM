@@ -32,4 +32,5 @@ export const LEAD_CHANNEL_LABELS: Record<LeadChannel, string> = {
   form: 'فرم سایت',
   api: 'اتصال نرم‌افزاری',
   call: 'تماس تلفنی',
+  chat: 'گفت‌وگو و پیام‌رسان',
 };
