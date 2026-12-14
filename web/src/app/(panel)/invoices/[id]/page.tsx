@@ -1,0 +1,10 @@
+import { InvoiceDetail } from '@/feature/invoices/ui/InvoiceDetail';
+
+export default async function InvoicePage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  return <InvoiceDetail id={id} />;
+}

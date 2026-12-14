@@ -1,0 +1,160 @@
+'use client';
+
+import Link from 'next/link';
+import { useState } from 'react';
+
+import { Button } from '@/shared/components/base/Button';
+import { Chip } from '@/shared/components/base/Chip';
+import { ConfirmModal } from '@/shared/components/base/ConfirmModal';
+import { Modal } from '@/shared/components/base/Modal';
+import { PageHeader } from '@/shared/components/base/PageHeader';
+import { Panel } from '@/shared/components/base/Panel';
+import {
+  EmptyState,
+  ErrorNote,
+  LoadingRows,
+} from '@/shared/components/base/StateViews';
+import {
+  formatDateTime,
+  formatNumber,
+  formatTomans,
+} from '@/shared/utils/format';
+
+import {
+  CONTACTS_TEXT,
+  STAGE_LABELS,
+  STAGE_TONES,
+} from '../constants/contacts-text';
+import { useContactProfile } from '../hooks/useContactProfile';
+
+import { ActivityTimeline } from './ActivityTimeline';
+import { ContactForm } from './ContactForm';
+
+export function ContactProfile({ id }: { id: string }) {
+  const profile = useContactProfile(id);
+  const [isEditing, setIsEditing] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const contact = profile.contact;
+
+  if (profile.isLoading) return <LoadingRows />;
+  if (profile.hasError || !contact)
+    return <ErrorNote text={CONTACTS_TEXT.NOT_FOUND} />;
+
+  const details: [string, string][] = [
+    [CONTACTS_TEXT.PHONES, contact.phones.join('، ') || CONTACTS_TEXT.NONE],
+    [CONTACTS_TEXT.EMAILS, contact.emails.join('، ') || CONTACTS_TEXT.NONE],
+    [CONTACTS_TEXT.CITY, contact.city ?? CONTACTS_TEXT.NONE],
+    [CONTACTS_TEXT.SOURCE, contact.source ?? CONTACTS_TEXT.NONE],
+    [CONTACTS_TEXT.OWNER, contact.ownerName ?? CONTACTS_TEXT.NONE],
+    [CONTACTS_TEXT.TAGS, contact.tags.join('، ') || CONTACTS_TEXT.NONE],
+  ];
+
+  return (
+    <div className="flex flex-col gap-4">
+      <PageHeader
+        title={contact.name}
+        actions={
+          <>
+            <Button variant="secondary" onClick={() => setIsEditing(true)}>
+              {CONTACTS_TEXT.EDIT}
+            </Button>
+            <Button variant="danger" onClick={() => setIsDeleting(true)}>
+              {CONTACTS_TEXT.DELETE}
+            </Button>
+          </>
+        }
+      />
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <div className="flex flex-col gap-4">
+          <Panel title={CONTACTS_TEXT.DETAILS}>
+            <div className="mb-3">
+              <Chip
+                label={STAGE_LABELS[contact.lifecycleStage]}
+                tone={STAGE_TONES[contact.lifecycleStage]}
+              />
+            </div>
+            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+              {details.map(([label, value]) => (
+                <div key={label} className="contents">
+                  <dt className="whitespace-nowrap text-muted">{label}</dt>
+                  <dd className="min-w-0 break-words">{value}</dd>
+                </div>
+              ))}
+            </dl>
+            {contact.description ? (
+              <p className="mt-3 text-sm">{contact.description}</p>
+            ) : null}
+          </Panel>
+          <Panel title={CONTACTS_TEXT.OPEN_TASKS}>
+            {profile.tasks.length === 0 ? (
+              <EmptyState text={CONTACTS_TEXT.NO_TASKS} />
+            ) : (
+              <ul className="divide-y divide-line text-sm">
+                {profile.tasks.map(task => (
+                  <li key={task.id} className="py-2">
+                    <p className="font-bold">{task.title}</p>
+                    <p
+                      className={`text-xs ${task.isOverdue ? 'text-danger' : 'text-muted'}`}
+                    >
+                      {formatDateTime(task.dueAt)}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Panel>
+          <Panel title={CONTACTS_TEXT.INVOICES}>
+            {profile.invoices.length === 0 ? (
+              <EmptyState text={CONTACTS_TEXT.NO_INVOICES} />
+            ) : (
+              <ul className="divide-y divide-line text-sm">
+                {profile.invoices.map(invoice => (
+                  <li
+                    key={invoice.id}
+                    className="flex justify-between gap-2 py-2"
+                  >
+                    <Link
+                      href={`/invoices/${invoice.id}`}
+                      className="font-bold hover:underline"
+                    >
+                      {invoice.kind === 'quote' ? 'پیش‌فاکتور' : 'فاکتور'}{' '}
+                      {formatNumber(invoice.number)}
+                    </Link>
+                    <span className="whitespace-nowrap">
+                      {formatTomans(invoice.total)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Panel>
+        </div>
+        <div className="lg:col-span-2">
+          <ActivityTimeline
+            activities={profile.activities}
+            isLogging={profile.isLogging}
+            error={profile.logError}
+            onLog={profile.logActivity}
+          />
+        </div>
+      </div>
+      <Modal
+        title={CONTACTS_TEXT.EDIT}
+        isOpen={isEditing}
+        onClose={() => setIsEditing(false)}
+      >
+        <ContactForm contact={contact} onSaved={() => setIsEditing(false)} />
+      </Modal>
+      <ConfirmModal
+        title={CONTACTS_TEXT.DELETE_TITLE}
+        message={CONTACTS_TEXT.DELETE_MESSAGE(contact.name)}
+        confirmLabel={CONTACTS_TEXT.DELETE}
+        isOpen={isDeleting}
+        isBusy={profile.isDeleting}
+        error={profile.deleteError}
+        onConfirm={profile.deleteContact}
+        onClose={() => setIsDeleting(false)}
+      />
+    </div>
+  );
+}
