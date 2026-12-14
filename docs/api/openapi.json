@@ -526,6 +526,51 @@
         ],
         "type": "object"
       },
+      "BookingLinkDoctorRequestDto": {
+        "properties": {
+          "ref": {
+            "description": "The doctor's id on the booking site.",
+            "type": "string"
+          },
+          "userId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ref",
+          "userId"
+        ],
+        "type": "object"
+      },
+      "BookingLinkHoursRequestDto": {
+        "properties": {
+          "dayEnd": {
+            "example": "17:00",
+            "type": "string"
+          },
+          "dayStart": {
+            "example": "09:00",
+            "type": "string"
+          },
+          "daysAhead": {
+            "type": "number"
+          },
+          "weekdays": {
+            "description": "0 is Sunday, 6 is Saturday.",
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "weekdays",
+          "dayStart",
+          "dayEnd",
+          "daysAhead"
+        ],
+        "type": "object"
+      },
       "BotQuestionRequestDto": {
         "properties": {
           "field": {
@@ -1614,6 +1659,43 @@
           "title",
           "contactId",
           "items"
+        ],
+        "type": "object"
+      },
+      "CreateInsuranceCheckRequestDto": {
+        "properties": {
+          "contactId": {
+            "type": "string"
+          },
+          "insurer": {
+            "enum": [
+              "tamin",
+              "salamat",
+              "armed_forces",
+              "supplementary",
+              "none"
+            ],
+            "type": "string"
+          },
+          "manual": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ManualCoverageRequestDto"
+              }
+            ],
+            "description": "The result typed from the insurer site; required in manual mode."
+          },
+          "nationalCode": {
+            "description": "Ten digits; defaults to the contact's national id.",
+            "type": "string"
+          },
+          "visitId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "contactId",
+          "insurer"
         ],
         "type": "object"
       },
@@ -2802,6 +2884,30 @@
         ],
         "type": "object"
       },
+      "ManualCoverageRequestDto": {
+        "properties": {
+          "coverPercent": {
+            "type": "number"
+          },
+          "isCovered": {
+            "type": "boolean"
+          },
+          "note": {
+            "type": "string"
+          },
+          "planName": {
+            "type": "string"
+          },
+          "validUntil": {
+            "example": "2027-03-20",
+            "type": "string"
+          }
+        },
+        "required": [
+          "isCovered"
+        ],
+        "type": "object"
+      },
       "ManualPaymentRequestDto": {
         "properties": {
           "note": {
@@ -3234,6 +3340,31 @@
         "required": [
           "tenantSlug",
           "phone"
+        ],
+        "type": "object"
+      },
+      "PrescriptionItemRequestDto": {
+        "properties": {
+          "code": {
+            "description": "National drug or service code.",
+            "type": "string"
+          },
+          "dose": {
+            "type": "string"
+          },
+          "instructions": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "quantity"
         ],
         "type": "object"
       },
@@ -3928,6 +4059,51 @@
           "name",
           "steps",
           "isActive"
+        ],
+        "type": "object"
+      },
+      "SaveBookingLinkRequestDto": {
+        "properties": {
+          "doctors": {
+            "items": {
+              "$ref": "#/components/schemas/BookingLinkDoctorRequestDto"
+            },
+            "type": "array"
+          },
+          "hours": {
+            "$ref": "#/components/schemas/BookingLinkHoursRequestDto"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "kind": {
+            "enum": [
+              "paziresh24",
+              "nobat",
+              "other"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "example": "Paziresh24",
+            "type": "string"
+          },
+          "serviceId": {
+            "description": "The clinic service bookings from here are for.",
+            "type": "string"
+          },
+          "sharedSecret": {
+            "description": "Sent by the site in x-webhook-secret, 16 characters or more. Write-only; leave out to keep it.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "kind",
+          "isActive",
+          "serviceId",
+          "doctors",
+          "hours"
         ],
         "type": "object"
       },
@@ -4861,6 +5037,34 @@
         ],
         "type": "object"
       },
+      "SaveInsuranceLinkRequestDto": {
+        "properties": {
+          "apiToken": {
+            "description": "Write-only. Leave out to keep it; an empty string clears it.",
+            "type": "string"
+          },
+          "baseUrl": {
+            "example": "https://bridge.example.ir/api",
+            "nullable": true,
+            "type": "object"
+          },
+          "centerCode": {
+            "nullable": true,
+            "type": "object"
+          },
+          "mode": {
+            "enum": [
+              "manual",
+              "http_json"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "mode"
+        ],
+        "type": "object"
+      },
       "SaveInvoiceRequestDto": {
         "properties": {
           "contactId": {
@@ -5407,6 +5611,50 @@
           "blocks",
           "sortOrder",
           "isPublished"
+        ],
+        "type": "object"
+      },
+      "SavePrescriptionRequestDto": {
+        "properties": {
+          "contactId": {
+            "type": "string"
+          },
+          "doctorCode": {
+            "description": "Medical council number of the doctor.",
+            "type": "string"
+          },
+          "insurer": {
+            "enum": [
+              "tamin",
+              "salamat",
+              "armed_forces",
+              "supplementary",
+              "none"
+            ],
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PrescriptionItemRequestDto"
+            },
+            "type": "array"
+          },
+          "nationalCode": {
+            "description": "Ten digits; defaults to the contact's national id.",
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "visitId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "contactId",
+          "insurer",
+          "doctorCode",
+          "items"
         ],
         "type": "object"
       },
@@ -6318,6 +6566,15 @@
         "required": [
           "body"
         ],
+        "type": "object"
+      },
+      "SendPrescriptionRequestDto": {
+        "properties": {
+          "trackingCode": {
+            "description": "Manual mode: the tracking code from the insurer system.",
+            "type": "string"
+          }
+        },
         "type": "object"
       },
       "SendSmsRequestDto": {
@@ -11023,6 +11280,167 @@
         ]
       }
     },
+    "/api/clinic/booking-links": {
+      "get": {
+        "description": "OWNER and MANAGER, clinic add-on (28.15). Paziresh24, Nobat and other sites, with their bookings and free-time addresses, counts and last error. The secret is reported only as set or not.",
+        "operationId": "BookingLinkController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The links."
+          }
+        },
+        "summary": "Online booking links",
+        "tags": [
+          "Clinic"
+        ]
+      },
+      "post": {
+        "description": "OWNER and MANAGER, clinic add-on (28.15). Needs a shared secret of 16 characters or more, an active clinic service, clinic doctors with their ids on the site, and working hours in Tehran time.",
+        "operationId": "BookingLinkController_create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveBookingLinkRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "The link."
+          },
+          "400": {
+            "description": "Missing secret, bad hours, or not a doctor."
+          },
+          "404": {
+            "description": "No such link or service."
+          }
+        },
+        "summary": "Save an online booking link",
+        "tags": [
+          "Clinic"
+        ]
+      }
+    },
+    "/api/clinic/booking-links/{id}": {
+      "delete": {
+        "description": "OWNER and MANAGER, clinic add-on (28.15).",
+        "operationId": "BookingLinkController_remove",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deleted."
+          },
+          "404": {
+            "description": "No such link."
+          }
+        },
+        "summary": "Delete an online booking link",
+        "tags": [
+          "Clinic"
+        ]
+      },
+      "put": {
+        "description": "OWNER and MANAGER, clinic add-on (28.15). Needs a shared secret of 16 characters or more, an active clinic service, clinic doctors with their ids on the site, and working hours in Tehran time.",
+        "operationId": "BookingLinkController_update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveBookingLinkRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "The link."
+          },
+          "400": {
+            "description": "Missing secret, bad hours, or not a doctor."
+          },
+          "404": {
+            "description": "No such link or service."
+          }
+        },
+        "summary": "Save an online booking link",
+        "tags": [
+          "Clinic"
+        ]
+      }
+    },
+    "/api/clinic/booking-links/{id}/events": {
+      "get": {
+        "description": "OWNER and MANAGER, clinic add-on (28.15). Newest first: booked, cancelled, duplicate or failed, with the reason.",
+        "operationId": "BookingLinkController_events",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 50,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of events."
+          },
+          "404": {
+            "description": "No such link."
+          }
+        },
+        "summary": "Bookings received by a link",
+        "tags": [
+          "Clinic"
+        ]
+      }
+    },
     "/api/clinic/bookings": {
       "get": {
         "description": "Clinic add-on; staff. Bookings in a time range.",
@@ -11406,6 +11824,107 @@
         ]
       }
     },
+    "/api/clinic/insurance/checks": {
+      "get": {
+        "description": "Clinic staff, clinic add-on (28.14). Newest first.",
+        "operationId": "ClinicInsuranceController_listChecks",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "contactId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The checks."
+          },
+          "404": {
+            "description": "No such contact."
+          }
+        },
+        "summary": "Insurance checks of a patient",
+        "tags": [
+          "Clinic"
+        ]
+      },
+      "post": {
+        "description": "Clinic staff, clinic add-on (28.14). Through the bridge, or with the result typed from the insurer's site in manual mode. A bridge error is kept as a failed check with its reason.",
+        "operationId": "ClinicInsuranceController_check",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateInsuranceCheckRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "The check."
+          },
+          "400": {
+            "description": "No ten-digit national code, or manual mode without a result."
+          },
+          "404": {
+            "description": "No such contact or visit."
+          }
+        },
+        "summary": "Check insurance coverage",
+        "tags": [
+          "Clinic"
+        ]
+      }
+    },
+    "/api/clinic/insurance/link": {
+      "get": {
+        "description": "OWNER and MANAGER, clinic add-on (28.14). Manual, or a bridge URL that speaks the JSON contract in docs/architecture.md. The token is reported only as set or not.",
+        "operationId": "ClinicInsuranceController_getLink",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The link."
+          }
+        },
+        "summary": "Insurance link",
+        "tags": [
+          "Clinic"
+        ]
+      },
+      "put": {
+        "description": "OWNER and MANAGER, clinic add-on (28.14). http_json needs a base URL. Leaving the token out keeps it.",
+        "operationId": "ClinicInsuranceController_saveLink",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveInsuranceLinkRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The link."
+          },
+          "400": {
+            "description": "The URL is missing."
+          }
+        },
+        "summary": "Save the insurance link",
+        "tags": [
+          "Clinic"
+        ]
+      }
+    },
     "/api/clinic/members": {
       "get": {
         "description": "Clinic add-on; staff. Each member with role and department.",
@@ -11668,6 +12187,189 @@
           }
         },
         "summary": "Add a wallet entry",
+        "tags": [
+          "Clinic"
+        ]
+      }
+    },
+    "/api/clinic/prescriptions": {
+      "get": {
+        "description": "Clinic members allowed to see clinical data, clinic add-on (28.14). By contactId or visitId, newest first.",
+        "operationId": "ClinicInsuranceController_listPrescriptions",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "contactId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "visitId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The prescriptions."
+          },
+          "403": {
+            "description": "No clinical access."
+          }
+        },
+        "summary": "Prescriptions",
+        "tags": [
+          "Clinic"
+        ]
+      },
+      "post": {
+        "description": "Clinic members allowed to see clinical data, clinic add-on (28.14). Written by a doctor; a draft or failed one can be changed by its doctor or a manager.",
+        "operationId": "ClinicInsuranceController_createPrescription",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SavePrescriptionRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "The prescription."
+          },
+          "400": {
+            "description": "Registered already, or the visit is not this patient."
+          },
+          "403": {
+            "description": "No clinical access, or not a doctor."
+          },
+          "404": {
+            "description": "No such prescription, contact or visit."
+          }
+        },
+        "summary": "Save a prescription",
+        "tags": [
+          "Clinic"
+        ]
+      }
+    },
+    "/api/clinic/prescriptions/{id}": {
+      "delete": {
+        "description": "Clinic members allowed to see clinical data, clinic add-on (28.14). Drafts and failed ones.",
+        "operationId": "ClinicInsuranceController_removePrescription",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deleted."
+          },
+          "400": {
+            "description": "Registered already."
+          },
+          "404": {
+            "description": "No such prescription."
+          }
+        },
+        "summary": "Delete a prescription",
+        "tags": [
+          "Clinic"
+        ]
+      },
+      "put": {
+        "description": "Clinic members allowed to see clinical data, clinic add-on (28.14). Written by a doctor; a draft or failed one can be changed by its doctor or a manager.",
+        "operationId": "ClinicInsuranceController_updatePrescription",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SavePrescriptionRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "The prescription."
+          },
+          "400": {
+            "description": "Registered already, or the visit is not this patient."
+          },
+          "403": {
+            "description": "No clinical access, or not a doctor."
+          },
+          "404": {
+            "description": "No such prescription, contact or visit."
+          }
+        },
+        "summary": "Save a prescription",
+        "tags": [
+          "Clinic"
+        ]
+      }
+    },
+    "/api/clinic/prescriptions/{id}/send": {
+      "post": {
+        "description": "Clinic members allowed to see clinical data, clinic add-on (28.14). Through the bridge, which returns the tracking code; in manual mode, with the tracking code typed from the insurer's system. A bridge error leaves it failed with the reason.",
+        "operationId": "ClinicInsuranceController_sendPrescription",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendPrescriptionRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The prescription."
+          },
+          "400": {
+            "description": "Manual mode without a tracking code, or registered already."
+          },
+          "404": {
+            "description": "No such prescription."
+          }
+        },
+        "summary": "Register a prescription at the insurer",
         "tags": [
           "Clinic"
         ]
@@ -23923,6 +24625,93 @@
         "summary": "Check a payment",
         "tags": [
           "Billing (public)"
+        ]
+      }
+    },
+    "/api/public/clinic-booking-links/{token}/bookings": {
+      "post": {
+        "description": "No login; x-webhook-secret header. JSON { id, status (booked or cancelled), name, phone, doctorRef, startsAt } or { bookings: [...] }. Each id books once on the clinic calendar; a cancel with the same id frees the time.",
+        "operationId": "PublicBookingLinkController_receive",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-webhook-secret",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "What happened to the bookings."
+          },
+          "403": {
+            "description": "Wrong secret."
+          },
+          "404": {
+            "description": "Unknown or inactive link."
+          }
+        },
+        "summary": "Online booking webhook",
+        "tags": [
+          "Clinic booking links (public)"
+        ]
+      }
+    },
+    "/api/public/clinic-booking-links/{token}/slots": {
+      "get": {
+        "description": "No login; x-webhook-secret header. Free times of each linked doctor for the linked service, in the working hours of the link.",
+        "operationId": "PublicBookingLinkController_slots",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "One doctor's id on the site; all when left out.",
+            "in": "query",
+            "name": "doctorRef",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-webhook-secret",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The free times."
+          },
+          "403": {
+            "description": "Wrong secret."
+          },
+          "404": {
+            "description": "Unknown or inactive link."
+          }
+        },
+        "summary": "Free times for the booking site",
+        "tags": [
+          "Clinic booking links (public)"
         ]
       }
     },

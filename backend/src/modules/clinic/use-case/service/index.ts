@@ -9,3 +9,4 @@ export * from './referral.service';
 export * from './visit.service';
 export * from './waitlist.service';
 export * from './wallet.service';
+export * from './clinic-link.adapter';

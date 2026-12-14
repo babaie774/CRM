@@ -1,0 +1,12 @@
+export const INSURANCE_URL_MAX_LENGTH = 300;
+export const INSURANCE_SECRET_MAX_LENGTH = 500;
+export const INSURANCE_CODE_MAX_LENGTH = 40;
+export const INSURANCE_TEXT_MAX_LENGTH = 300;
+export const INSURANCE_ERROR_MAX_LENGTH = 300;
+export const INSURANCE_TIMEOUT_MS = 15_000;
+export const NATIONAL_CODE_PATTERN = /^\d{10}$/;
+export const PRESCRIPTION_MAX_ITEMS = 30;
+export const PRESCRIPTION_MAX_QUANTITY = 1000;
+export const PERCENT_MAX = 100;
+export const INSURANCE_LIST_LIMIT = 50;
+export const ISO_DAY_LENGTH = 10;

@@ -28,6 +28,9 @@ export const environmentSchema = Joi.object({
   UPLOAD_DIR: Joi.string().allow(''),
   TELEPHONY_ALLOW_PRIVATE_DIALER: Joi.string().valid('true', 'false').allow(''),
   AI_ALLOW_PRIVATE_ENDPOINT: Joi.string().valid('true', 'false').allow(''),
+  CLINIC_LINK_ALLOW_PRIVATE_ENDPOINT: Joi.string()
+    .valid('true', 'false')
+    .allow(''),
   MESSENGER_API_BASE_OVERRIDE: Joi.string().uri().allow(''),
   PAYMENT_MERCHANT_ID: Joi.string().allow(''),
   PAYMENT_GATEWAY_URL: Joi.string().uri().allow(''),

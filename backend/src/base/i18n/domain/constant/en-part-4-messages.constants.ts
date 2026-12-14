@@ -118,4 +118,39 @@ export const EN_MESSAGES_PART_4: Record<string, string> = {
     'Instagram forms need the app secret, the verify token and the page token',
   'شماره تماس در اطلاعات لید نبود': 'The lead had no phone number',
   'دریافت لید از متا ممکن نشد': 'Could not read the lead from Meta',
+  'تنظیمات اتصال بیمه دریافت شد': 'Insurance link loaded',
+  'تنظیمات اتصال بیمه ذخیره شد': 'Insurance link saved',
+  'برای اتصال خودکار، نشانی واسط بیمه لازم است':
+    'An automatic link needs the insurance bridge URL',
+  'استعلام‌های بیمه دریافت شد': 'Insurance checks loaded',
+  'استعلام بیمه ثبت شد': 'Insurance check saved',
+  'کد ملی ده‌رقمی بیمار لازم است':
+    "The patient's ten-digit national code is required",
+  'اتصال خودکار بیمه تنظیم نشده است؛ نتیجه استعلام را دستی وارد کنید':
+    'No automatic insurance link is set; type the check result by hand',
+  'نسخه‌ها دریافت شد': 'Prescriptions loaded',
+  'نسخه ذخیره شد': 'Prescription saved',
+  'نسخه حذف شد': 'Prescription deleted',
+  'نسخه پیدا نشد': 'Prescription not found',
+  'نسخه ثبت‌شده را نمی‌توان تغییر داد':
+    'A registered prescription cannot be changed',
+  'نسخه ارسال شد': 'Prescription sent',
+  'اتصال خودکار بیمه تنظیم نشده است؛ کد رهگیری نسخه را از سامانه بیمه وارد کنید':
+    "No automatic insurance link is set; type the tracking code from the insurer's system",
+  'این ویزیت مال این بیمار نیست': 'This visit is not for this patient',
+  'اتصال‌های نوبت‌دهی آنلاین دریافت شد': 'Online booking links loaded',
+  'اتصال نوبت‌دهی آنلاین ذخیره شد': 'Online booking link saved',
+  'اتصال نوبت‌دهی آنلاین حذف شد': 'Online booking link deleted',
+  'اتصال نوبت‌دهی آنلاین پیدا نشد': 'Online booking link not found',
+  'نوبت‌های دریافتی دریافت شد': 'Received bookings loaded',
+  'نوبت‌های خالی دریافت شد': 'Free times loaded',
+  'رمز درخواست درست نیست': 'The request secret is not valid',
+  'رمز مشترک دست‌کم ۱۶ نویسه لازم است':
+    'A shared secret of at least 16 characters is required',
+  'ساعت پایان کار باید بعد از ساعت شروع باشد':
+    'The end of the working day must be after its start',
+  'این پزشک در اتصال تعریف نشده است': 'This doctor is not set up on the link',
+  'شماره تماس بیمار در نوبت نبود': 'The booking had no patient phone number',
+  'زمان نوبت درست نیست': 'The booking time is not valid',
+  'نوبتی برای لغو پیدا نشد': 'No booking was found to cancel',
 };

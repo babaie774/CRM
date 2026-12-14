@@ -90,6 +90,8 @@ If the bridge is on the LAN (a private address), set `TELEPHONY_ALLOW_PRIVATE_DI
 
 The AI tools (marketing add-on) call the model API each business sets under Settings, AI. If that model, or the phone system that serves call recordings, is on the LAN, set `AI_ALLOW_PRIVATE_ENDPOINT=true` in `docker/.env.api`; otherwise private addresses are refused.
 
+The clinic add-on's insurance bridge (28.14) is refused on a private address too. When the bridge runs on the clinic's own network, set `CLINIC_LINK_ALLOW_PRIVATE_ENDPOINT=true` in `docker/.env.api`.
+
 Subscriptions (vendor panel, section 29) are paid online through Zarinpal. Put the merchant id in `PAYMENT_MERCHANT_ID` in `docker/.env.api`; `WEB_URL` must be the public panel address, because the gateway sends the customer back to `<WEB_URL>/pay/<token>/result`. Platform staff sign in at `/login` without a business name and land in `/vendor`. The daily billing job (reminders, renewal invoices, past due, suspension) runs in the worker at 7 AM.
 
 ## On-prem install (customer's own server)

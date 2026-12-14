@@ -1,12 +1,24 @@
-import {
-  BOOKING_LEAD_MS,
-  BOOKING_MAX_SLOTS,
-  MINUTES_IN_HOUR,
-  MS_IN_DAY,
-  MS_IN_MINUTE,
-  TEHRAN_OFFSET_MINUTES,
-} from '../constant';
-import { LeadFormBooking } from '../interface/lead-form.types';
+const MS_IN_MINUTE = 60_000;
+const MS_IN_DAY = 86_400_000;
+const MINUTES_IN_HOUR = 60;
+/** Iran has kept one offset all year since 2022. */
+const TEHRAN_OFFSET_MINUTES = 210;
+/** A slot must start at least this long from now. */
+const SLOT_LEAD_MS = 3_600_000;
+const MAX_SLOTS = 300;
+
+/** Working hours of a group of people, in Tehran time. */
+export interface WorkHours {
+  userIds: string[];
+  /** Length of one slot. */
+  minutes: number;
+  daysAhead: number;
+  /** "HH:MM" in Tehran time. */
+  dayStart: string;
+  dayEnd: string;
+  /** JavaScript day numbers: 0 is Sunday, 6 is Saturday. */
+  weekdays: number[];
+}
 
 const OFFSET_MS = TEHRAN_OFFSET_MINUTES * MS_IN_MINUTE;
 
@@ -37,25 +49,25 @@ const tehranWeekday = (midnight: number): number =>
 
 /**
  * Open slots in the working hours of the next days, each with the users who
- * have nothing booked then (25.05).
+ * have nothing booked then (25.05, 28.15).
  */
 export const freeSlots = (
-  booking: LeadFormBooking,
+  hours: WorkHours,
   taken: TakenTime[],
   now: Date
 ): FreeSlot[] => {
   const slots: FreeSlot[] = [];
-  const earliest = now.getTime() + BOOKING_LEAD_MS;
-  const length = booking.minutes * MS_IN_MINUTE;
+  const earliest = now.getTime() + SLOT_LEAD_MS;
+  const length = hours.minutes * MS_IN_MINUTE;
   const first = tehranMidnight(now.getTime());
-  for (let day = 0; day < booking.daysAhead; day++) {
+  for (let day = 0; day < hours.daysAhead; day++) {
     const midnight = first + day * MS_IN_DAY;
-    if (!booking.weekdays.includes(tehranWeekday(midnight))) continue;
-    const end = midnight + minutesOf(booking.dayEnd) * MS_IN_MINUTE;
-    let start = midnight + minutesOf(booking.dayStart) * MS_IN_MINUTE;
+    if (!hours.weekdays.includes(tehranWeekday(midnight))) continue;
+    const end = midnight + minutesOf(hours.dayEnd) * MS_IN_MINUTE;
+    let start = midnight + minutesOf(hours.dayStart) * MS_IN_MINUTE;
     for (; start + length <= end; start += length) {
       if (start < earliest) continue;
-      const userIds = booking.userIds.filter(
+      const userIds = hours.userIds.filter(
         userId =>
           !taken.some(
             item =>
@@ -70,7 +82,7 @@ export const freeSlots = (
         endsAt: new Date(start + length),
         userIds,
       });
-      if (slots.length >= BOOKING_MAX_SLOTS) return slots;
+      if (slots.length >= MAX_SLOTS) return slots;
     }
   }
   return slots;

@@ -22,6 +22,8 @@ import { CampaignModule } from '@modules/campaign';
 import { CatalogModule } from '@modules/catalog';
 import { ChequeModule } from '@modules/cheque';
 import { ClinicModule } from '@modules/clinic';
+import { ClinicBookingLinkModule } from '@modules/clinic-booking-link';
+import { ClinicInsuranceModule } from '@modules/clinic-insurance';
 import { CommunicationModule } from '@modules/communication';
 import { ContactModule } from '@modules/contact';
 import { CustomFieldModule } from '@modules/custom-field';
@@ -121,6 +123,8 @@ const EVENT_MAX_LISTENERS = 50;
     AiAssistModule,
     EducationModule,
     ClinicModule,
+    ClinicInsuranceModule,
+    ClinicBookingLinkModule,
     CampaignModule,
     ChequeModule,
     LeadCaptureModule,

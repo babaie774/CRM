@@ -40,6 +40,7 @@ import {
   PatientController,
   VisitController,
 } from './presentation/controller';
+import { CLINIC_BOOKING_PORT, CLINIC_STAFF_PORT } from './use-case/port';
 import {
   CheckoutService,
   ClinicAccessService,
@@ -52,6 +53,7 @@ import {
   VisitService,
   WaitlistService,
   WalletService,
+  ClinicLinkAdapter,
 } from './use-case/service';
 
 /**
@@ -114,6 +116,10 @@ import {
       useExisting: PatientPaperRepository,
     },
     { provide: BOOKING_REPOSITORY_TOKEN, useExisting: BookingRepository },
+    ClinicLinkAdapter,
+    { provide: CLINIC_STAFF_PORT, useExisting: ClinicLinkAdapter },
+    { provide: CLINIC_BOOKING_PORT, useExisting: ClinicLinkAdapter },
   ],
+  exports: [CLINIC_STAFF_PORT, CLINIC_BOOKING_PORT],
 })
 export class ClinicModule {}

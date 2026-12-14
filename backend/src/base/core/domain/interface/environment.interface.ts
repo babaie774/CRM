@@ -53,6 +53,12 @@ export interface AiEnvironment {
   allowPrivateEndpoint: boolean;
 }
 
+/** Insurance and online booking links of the clinic add-on (28.14, 28.15). */
+export interface ClinicLinkEnvironment {
+  /** Let the insurance bridge be on a LAN address, as on a clinic's own server. */
+  allowPrivateEndpoint: boolean;
+}
+
 /** Messenger channels of the inbox (06.17, 25.02). */
 export interface MessengerEnvironment {
   /** Dev only: one base URL that replaces every messenger API host. */
@@ -101,6 +107,7 @@ export interface Environment {
   storage: StorageEnvironment;
   telephony: TelephonyEnvironment;
   ai: AiEnvironment;
+  clinicLink: ClinicLinkEnvironment;
   messenger: MessengerEnvironment;
   payment: PaymentEnvironment;
   installation: InstallationEnvironment;

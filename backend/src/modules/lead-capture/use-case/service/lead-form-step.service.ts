@@ -4,6 +4,7 @@ import {
   APPOINTMENT_BOOKING_PORT,
   AppointmentBookingPort,
 } from '@modules/appointment/use-case/port';
+import { FreeSlot, freeSlots } from '@modules/base/core/domain/util';
 import { AppException } from '@modules/base/error-monitoring/domain/exception';
 import { RequestContextService } from '@modules/base/request-context/use-case/service';
 import {
@@ -25,7 +26,7 @@ import {
   LeadFormBooking,
   LeadFormDraftStorePort,
 } from '../../domain/interface';
-import { fieldValue, FreeSlot, freeSlots } from '../../domain/util';
+import { fieldValue } from '../../domain/util';
 import {
   LeadFormBookedResponseDto,
   LeadFormDraftResponseDto,

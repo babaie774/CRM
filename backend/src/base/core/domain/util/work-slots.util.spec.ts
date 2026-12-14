@@ -1,4 +1,4 @@
-import { freeSlots } from './booking-slots.util';
+import { freeSlots } from './work-slots.util';
 
 const booking = {
   userIds: ['a', 'b'],
