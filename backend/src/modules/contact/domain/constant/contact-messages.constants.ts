@@ -1,0 +1,35 @@
+export const CONTACT_MESSAGES = {
+  NOT_FOUND: 'مخاطب پیدا نشد',
+  CREATED: 'مخاطب ثبت شد',
+  UPDATED: 'مخاطب به‌روز شد',
+  DELETED: 'مخاطب به سطل بازیافت رفت',
+  RESTORED: 'مخاطب بازگردانده شد',
+  LOADED: 'اطلاعات مخاطب دریافت شد',
+  LIST_LOADED: 'فهرست مخاطبان دریافت شد',
+  DUPLICATE_FOUND: 'مخاطبی با همین شماره یا ایمیل وجود دارد',
+  DUPLICATES_LOADED: 'مخاطبان مشابه دریافت شدند',
+  MERGED: 'دو مخاطب ادغام شدند',
+  CANNOT_MERGE_SELF: 'یک مخاطب را نمی‌توان با خودش ادغام کرد',
+  BULK_DONE: 'عملیات گروهی انجام شد',
+  BULK_VALUE_REQUIRED: 'برای این عملیات مقدار لازم است',
+  IMPORT_DONE: 'ورود اطلاعات انجام شد',
+  TAGS_LOADED: 'برچسب‌ها دریافت شدند',
+  RELATION_SAVED: 'ارتباط ثبت شد',
+  RELATION_DELETED: 'ارتباط حذف شد',
+  RELATIONS_LOADED: 'ارتباط‌ها دریافت شدند',
+  ORGANIZATION_INVALID: 'سازمان انتخاب‌شده معتبر نیست',
+  OWNER_INVALID: 'مسئول انتخاب‌شده عضو فعال سازمان نیست',
+} as const;
+
+/** Column headers of the CSV export. */
+export const CONTACT_EXPORT_HEADERS = [
+  'نام',
+  'نوع',
+  'تلفن‌ها',
+  'ایمیل‌ها',
+  'شهر',
+  'مرحله',
+  'برچسب‌ها',
+  'منبع',
+  'تاریخ ثبت',
+] as const;

@@ -1,0 +1,15 @@
+export const CONTACT_AUDIT_ENTITY = 'contact';
+export const CONTACT_NAME_MAX_LENGTH = 160;
+export const CONTACT_TEXT_MAX_LENGTH = 300;
+export const CONTACT_SHORT_TEXT_MAX_LENGTH = 80;
+export const CONTACT_DESCRIPTION_MAX_LENGTH = 4000;
+export const CONTACT_MAX_PHONES = 5;
+export const CONTACT_MAX_EMAILS = 5;
+export const CONTACT_MAX_TAGS = 20;
+export const CONTACT_TAG_MAX_LENGTH = 40;
+export const CONTACT_PHONE_MAX_LENGTH = 20;
+export const CONTACT_IMPORT_MAX_ROWS = 500;
+export const CONTACT_BULK_MAX_IDS = 200;
+export const CONTACT_EXPORT_MAX_ROWS = 10000;
+export const CONTACT_DUPLICATE_LIMIT = 10;
+export const CONTACT_TAG_LIST_LIMIT = 200;
