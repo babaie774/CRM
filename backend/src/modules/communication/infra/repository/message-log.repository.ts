@@ -1,0 +1,45 @@
+import { Page, PageRequest } from '@modules/base/repository/domain/interface';
+import { TenantScopedRepository } from '@modules/base/repository/infra/repository';
+import { RequestContextService } from '@modules/base/request-context/use-case/service';
+
+import { Injectable } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { FindOptionsWhere, Repository } from 'typeorm';
+
+import { MessageLog } from '../../domain/entity';
+import {
+  MessageLogFilter,
+  MessageLogRepositoryPort,
+} from '../../domain/interface';
+
+@Injectable()
+export class MessageLogRepository implements MessageLogRepositoryPort {
+  private readonly scoped: TenantScopedRepository<MessageLog>;
+
+  constructor(
+    @InjectRepository(MessageLog) orm: Repository<MessageLog>,
+    context: RequestContextService
+  ) {
+    this.scoped = new TenantScopedRepository(orm, context);
+  }
+
+  findPage(
+    filter: MessageLogFilter,
+    page: PageRequest
+  ): Promise<Page<MessageLog>> {
+    const where: FindOptionsWhere<MessageLog> = {};
+    if (filter.contactId) where.contactId = filter.contactId;
+    if (filter.relatedType) where.relatedType = filter.relatedType;
+    if (filter.relatedId) where.relatedId = filter.relatedId;
+    if (filter.channel) where.channel = filter.channel;
+    return this.scoped.findPage(where, page);
+  }
+
+  create(values: Partial<MessageLog>): Promise<MessageLog> {
+    return this.scoped.create(values);
+  }
+
+  moveContact(fromId: string, toId: string): Promise<void> {
+    return this.scoped.moveContact(fromId, toId);
+  }
+}

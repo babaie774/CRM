@@ -23,7 +23,7 @@ import {
   ContactRepositoryPort,
 } from '../../domain/interface';
 import { ContactDuplicateQueryRequestDto, ContactResponseDto } from '../dto';
-import { ContactReferencePort } from '../port';
+import { ContactMessagingInfo, ContactReferencePort } from '../port';
 
 const CSV_BOM = '﻿';
 const LIST_SEPARATOR = ' | ';
@@ -120,6 +120,16 @@ export class ContactQueryService implements ContactReferencePort {
 
   touchActivity(id: string, at: Date): Promise<void> {
     return this.contacts.touchActivity(id, at);
+  }
+
+  async findMessagingInfo(id: string): Promise<ContactMessagingInfo | null> {
+    const contact = await this.contacts.findById(id);
+    if (!contact) return null;
+    return {
+      id: contact.id,
+      name: contact.name,
+      phone: contact.phones[0] ?? null,
+    };
   }
 
   private async toResponses(
