@@ -126,6 +126,13 @@ What each phase of the CRM build added. This file replaces the notes that used t
 - Multi-touch attribution: every campaign, referral and source a customer met is kept, and paid revenue is shared by a first, last, linear or 40/20/40 model; report `/reports/attribution` and a contact panel (25.08).
 - `reseller`: sales agents and country representatives with a region and commission rate; in the portal they see only their customers, invoices, sales and commission (`/resellers`, `/portal/reseller`) (25.10).
 
+**Phase 12: custom roles and branches (12.01–12.13, 16.03)**
+- `access` (core): custom roles built on the manager or agent role, with a matrix of section × action (view, create, edit, delete, export) × data scope (own, team, branch, whole organization). Four ready presets: operator, supervisor, sales manager, system admin.
+- Hidden fields per section (phones, national id, amounts, prices…): the API drops them from every answer, and a role that hides any field in a section cannot export that section.
+- Branches and units as a tree (up to 5 levels), with members; branch scope means the user's branches and every unit below them.
+- Reports take a branch or unit (`unitId`) and count only its users; the organization total stays the default. A role limited to its own branch never sees more, whatever it asks for.
+- The owner is never limited by a custom role.
+
 ## How it was checked
 - Backend: lint, typecheck, architecture check, unused-code and duplicate checks all pass. 126 unit tests pass, including the tenant-isolation tests.
 - The migration ran on a clean PostgreSQL 16. A smoke run against the live API covered login, two tenants, contacts, invoices, payments, instalments, statement, tasks, pipeline moves, won, lost and reopen. Tenant B got 404 on tenant A's records, and 403 on the pipeline without the marketing package.
