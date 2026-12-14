@@ -13,12 +13,17 @@ import {
   USER_DIRECTORY_PORT,
   UserDirectoryPort,
 } from '@modules/identity/use-case/port';
+import {
+  TENANT_LOOKUP_PORT,
+  TenantLookupPort,
+} from '@modules/tenant/use-case/port';
 
 import { Inject, Injectable } from '@nestjs/common';
 
 import {
   ATTACHMENT_ALLOWED_TYPES,
   ATTACHMENT_AUDIT_ENTITY,
+  BYTES_IN_MEGABYTE,
   ATTACHMENT_CONTACT_RECORD,
   ATTACHMENT_LIST_MAX_ROWS,
   ATTACHMENT_MESSAGES,
@@ -52,9 +57,22 @@ export class AttachmentService {
     @Inject(CONTACT_REFERENCE_PORT)
     private readonly contacts: ContactReferencePort,
     @Inject(USER_DIRECTORY_PORT) private readonly users: UserDirectoryPort,
+    @Inject(TENANT_LOOKUP_PORT) private readonly tenants: TenantLookupPort,
     private readonly context: RequestContextService,
     private readonly audit: AuditService
   ) {}
+
+  /** The storage limit of the tenant plan (16.12). */
+  private async ensureStorageRoom(newBytes: number): Promise<void> {
+    const tenant = await this.tenants.findAccessById(
+      this.context.getTenantId()
+    );
+    if (!tenant) return;
+    const used = await this.attachments.sumStoredBytes();
+    if (used + newBytes > tenant.maxStorageMb * BYTES_IN_MEGABYTE) {
+      throw AppException.badRequest(ATTACHMENT_MESSAGES.STORAGE_LIMIT_REACHED);
+    }
+  }
 
   async findForRecord(
     query: AttachmentRecordQueryRequestDto
@@ -89,6 +107,7 @@ export class AttachmentService {
     ) {
       throw AppException.notFound(ATTACHMENT_MESSAGES.CONTACT_NOT_FOUND);
     }
+    await this.ensureStorageRoom(file.content.length);
     const storageKey = `${this.context.getTenantId()}/${randomUUID()}`;
     await this.storage.write(storageKey, file.content);
     const attachment = await this.attachments.create({

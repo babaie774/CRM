@@ -18,6 +18,8 @@ import {
 } from 'class-validator';
 
 import {
+  TENANT_MAX_SMS_LIMIT,
+  TENANT_MAX_STORAGE_MB_LIMIT,
   TENANT_MAX_USERS_LIMIT,
   TENANT_NAME_MAX_LENGTH,
   TENANT_SLUG_PATTERN,
@@ -52,6 +54,20 @@ export class CreateTenantRequestDto {
   @Min(1)
   @Max(TENANT_MAX_USERS_LIMIT)
   maxUsers?: number;
+
+  @ApiPropertyOptional({ description: 'Attachment storage limit, MB.' })
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(TENANT_MAX_STORAGE_MB_LIMIT)
+  maxStorageMb?: number;
+
+  @ApiPropertyOptional({ description: 'SMS limit per Jalali month.' })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(TENANT_MAX_SMS_LIMIT)
+  maxSmsPerMonth?: number;
 
   @ApiPropertyOptional()
   @IsOptional()
@@ -90,6 +106,20 @@ export class UpdateTenantRequestDto {
   @Min(1)
   @Max(TENANT_MAX_USERS_LIMIT)
   maxUsers?: number;
+
+  @ApiPropertyOptional({ description: 'Attachment storage limit, MB.' })
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(TENANT_MAX_STORAGE_MB_LIMIT)
+  maxStorageMb?: number;
+
+  @ApiPropertyOptional({ description: 'SMS limit per Jalali month.' })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(TENANT_MAX_SMS_LIMIT)
+  maxSmsPerMonth?: number;
 
   @ApiPropertyOptional()
   @IsOptional()

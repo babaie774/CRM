@@ -5,6 +5,8 @@ export interface TenantAccessInfo {
   name: string;
   packages: PackageKey[];
   maxUsers: number;
+  maxStorageMb: number;
+  maxSmsPerMonth: number;
   isActive: boolean;
 }
 

@@ -1,7 +1,14 @@
 import { RoleType } from '@modules/base/auth/domain/enum';
 import { Page, PageRequest } from '@modules/base/repository/domain/interface';
 
-import { AuthSession, PlatformStaff, Team, User } from '../entity';
+import {
+  AuthSession,
+  PlatformStaff,
+  SupportAccess,
+  Team,
+  User,
+} from '../entity';
+import { SupportAccessStatus } from '../enum';
 
 export interface UserListFilter {
   search?: string;
@@ -37,6 +44,7 @@ export const USER_REPOSITORY_TOKEN = Symbol('USER_REPOSITORY_TOKEN');
 export interface PlatformStaffRepositoryPort {
   findForLogin(phone: string): Promise<PlatformStaff | null>;
   findById(id: string): Promise<PlatformStaff | null>;
+  findByIds(ids: string[]): Promise<PlatformStaff[]>;
   create(values: Partial<PlatformStaff>): Promise<PlatformStaff>;
   markLoggedIn(id: string): Promise<void>;
 }
@@ -63,6 +71,28 @@ export interface SessionRepositoryPort {
   rotate(id: string, refreshTokenHash: string, expiresAt: Date): Promise<void>;
   revoke(id: string, subjectId: string): Promise<boolean>;
   revokeAllForSubject(subjectId: string): Promise<void>;
+  revokeForSupportAccess(supportAccessId: string): Promise<void>;
 }
 
 export const SESSION_REPOSITORY_TOKEN = Symbol('SESSION_REPOSITORY_TOKEN');
+
+export interface SupportAccessFilter {
+  tenantId?: string;
+  staffId?: string;
+  status?: SupportAccessStatus;
+}
+
+export interface SupportAccessRepositoryPort {
+  findById(id: string): Promise<SupportAccess | null>;
+  findPage(
+    filter: SupportAccessFilter,
+    page: PageRequest
+  ): Promise<Page<SupportAccess>>;
+  /** A pending or still valid approved request of this staff member for this tenant. */
+  findOpen(staffId: string, tenantId: string): Promise<SupportAccess | null>;
+  save(values: Partial<SupportAccess>): Promise<SupportAccess>;
+}
+
+export const SUPPORT_ACCESS_REPOSITORY_TOKEN = Symbol(
+  'SUPPORT_ACCESS_REPOSITORY_TOKEN'
+);

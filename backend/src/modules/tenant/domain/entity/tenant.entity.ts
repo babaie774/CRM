@@ -33,6 +33,14 @@ export class Tenant {
   @Column({ name: 'max_users', type: 'int', default: 5 })
   maxUsers!: number;
 
+  /** Attachment storage limit in megabytes (16.12). */
+  @Column({ name: 'max_storage_mb', type: 'int', default: 1024 })
+  maxStorageMb!: number;
+
+  /** SMS limit per Jalali month (16.12). */
+  @Column({ name: 'max_sms_per_month', type: 'int', default: 1000 })
+  maxSmsPerMonth!: number;
+
   @Column({
     name: 'contact_phone',
     type: 'varchar',

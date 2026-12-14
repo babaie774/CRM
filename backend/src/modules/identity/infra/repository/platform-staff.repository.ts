@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 
 import { PlatformStaff } from '../../domain/entity';
 import { PlatformStaffRepositoryPort } from '../../domain/interface';
@@ -22,6 +22,12 @@ export class PlatformStaffRepository implements PlatformStaffRepositoryPort {
 
   findById(id: string): Promise<PlatformStaff | null> {
     return this.orm.findOne({ where: { id } });
+  }
+
+  findByIds(ids: string[]): Promise<PlatformStaff[]> {
+    return ids.length
+      ? this.orm.find({ where: { id: In(ids) } })
+      : Promise.resolve([]);
   }
 
   create(values: Partial<PlatformStaff>): Promise<PlatformStaff> {

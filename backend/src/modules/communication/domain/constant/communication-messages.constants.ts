@@ -1,4 +1,6 @@
 export const COMMUNICATION_MESSAGES = {
+  SMS_LIMIT_REACHED:
+    'سقف پیامک این ماه اشتراک پر شده است؛ برای ارسال بیشتر، اشتراک را ارتقا دهید',
   TEMPLATE_NOT_FOUND: 'قالب پیام پیدا نشد',
   TEMPLATE_NAME_TAKEN: 'قالبی با این نام وجود دارد',
   TEMPLATE_SAVED: 'قالب پیام ذخیره شد',

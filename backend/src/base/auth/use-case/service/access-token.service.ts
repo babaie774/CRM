@@ -13,6 +13,8 @@ import { AccessTokenPayload } from '../../domain/interface';
 export class AccessTokenService {
   private readonly secret: string;
   readonly ttlSeconds: number;
+  /** Lifetime of a login session's refresh token. */
+  readonly refreshTtlSeconds: number;
 
   constructor(
     private readonly jwt: JwtService,
@@ -21,6 +23,7 @@ export class AccessTokenService {
     const auth = config.getOrThrow<Environment>(ENVIRONMENT_CONFIG_KEY).auth;
     this.secret = auth.accessSecret;
     this.ttlSeconds = auth.accessTtlSeconds;
+    this.refreshTtlSeconds = auth.refreshTtlSeconds;
   }
 
   sign(payload: AccessTokenPayload): Promise<string> {

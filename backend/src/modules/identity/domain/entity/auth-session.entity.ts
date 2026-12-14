@@ -22,6 +22,10 @@ export class AuthSession {
   @Column({ name: 'tenant_id', type: 'uuid', nullable: true })
   tenantId!: string | null;
 
+  /** Set when platform staff work inside a tenant with its approval (29.06). */
+  @Column({ name: 'support_access_id', type: 'uuid', nullable: true })
+  supportAccessId!: string | null;
+
   @Column({ name: 'refresh_token_hash', type: 'varchar', length: 64 })
   refreshTokenHash!: string;
 

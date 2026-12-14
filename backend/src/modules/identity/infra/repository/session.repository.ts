@@ -57,4 +57,11 @@ export class SessionRepository implements SessionRepositoryPort {
       { revokedAt: new Date() }
     );
   }
+
+  async revokeForSupportAccess(supportAccessId: string): Promise<void> {
+    await this.orm.update(
+      { supportAccessId, revokedAt: IsNull() },
+      { revokedAt: new Date() }
+    );
+  }
 }

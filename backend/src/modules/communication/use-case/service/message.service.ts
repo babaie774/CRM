@@ -29,6 +29,7 @@ import { MessageLogQueryRequestDto, MessageLogResponseDto } from '../dto';
 import { MessageSenderPort, SendSmsInput, SendSmsResult } from '../port';
 
 import { MessageTemplateService } from './message-template.service';
+import { SmsQuotaService } from './sms-quota.service';
 
 /** Sends single SMS from templates or free text and keeps the log (06.10, 06.16, 16.06). */
 @Injectable()
@@ -40,6 +41,7 @@ export class MessageService implements MessageSenderPort {
     @Inject(CONTACT_REFERENCE_PORT)
     private readonly contacts: ContactReferencePort,
     private readonly templates: MessageTemplateService,
+    private readonly quota: SmsQuotaService,
     private readonly context: RequestContextService
   ) {}
 
@@ -71,6 +73,7 @@ export class MessageService implements MessageSenderPort {
     if (!phone)
       throw AppException.badRequest(COMMUNICATION_MESSAGES.NO_RECIPIENT);
     const text = await this.composeText(input, contact);
+    await this.quota.ensureRoom(1);
     const result = await this.gateway.send(phone, text);
     const actorId = this.context.getUserId();
     const log = await this.logs.create({

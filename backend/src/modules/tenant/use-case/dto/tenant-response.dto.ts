@@ -12,6 +12,8 @@ export class TenantResponseDto {
   @ApiProperty({ enum: PackageKey, isArray: true }) packages!: PackageKey[];
   @ApiProperty({ enum: TenantStatus }) status!: TenantStatus;
   @ApiProperty() maxUsers!: number;
+  @ApiProperty() maxStorageMb!: number;
+  @ApiProperty() maxSmsPerMonth!: number;
   @ApiProperty({ nullable: true }) contactPhone!: string | null;
   @ApiProperty({ nullable: true }) subscriptionEndsAt!: string | null;
   @ApiProperty() createdAt!: string;
@@ -24,6 +26,8 @@ export class TenantResponseDto {
       packages: tenant.packages,
       status: tenant.status,
       maxUsers: tenant.maxUsers,
+      maxStorageMb: tenant.maxStorageMb,
+      maxSmsPerMonth: tenant.maxSmsPerMonth,
       contactPhone: tenant.contactPhone,
       subscriptionEndsAt: tenant.subscriptionEndsAt,
       createdAt: tenant.createdAt.toISOString(),

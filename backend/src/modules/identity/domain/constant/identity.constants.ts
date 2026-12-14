@@ -12,3 +12,6 @@ export const SCRYPT_SALT_BYTES = 16;
 export const USER_OPTIONS_LIMIT = 500;
 export const AUDIT_ENTITY_SESSION = 'session';
 export const AUDIT_ENTITY_USER = 'user';
+export const AUDIT_ENTITY_SUPPORT_ACCESS = 'support_access';
+export const SUPPORT_ACCESS_MAX_HOURS = 72;
+export const SUPPORT_ACCESS_REASON_MAX_LENGTH = 300;

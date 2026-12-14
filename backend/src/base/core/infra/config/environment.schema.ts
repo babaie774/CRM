@@ -28,5 +28,7 @@ export const environmentSchema = Joi.object({
   UPLOAD_DIR: Joi.string().allow(''),
   TELEPHONY_ALLOW_PRIVATE_DIALER: Joi.string().valid('true', 'false').allow(''),
   AI_ALLOW_PRIVATE_ENDPOINT: Joi.string().valid('true', 'false').allow(''),
+  PAYMENT_MERCHANT_ID: Joi.string().allow(''),
+  PAYMENT_GATEWAY_URL: Joi.string().uri().allow(''),
   APP_PROCESS_ROLE: Joi.string().valid('web', 'worker').default('web'),
 });

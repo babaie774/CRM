@@ -1,4 +1,5 @@
-export const ATTACHMENT_MAX_BYTES = 10 * 1024 * 1024;
+export const BYTES_IN_MEGABYTE = 1024 * 1024;
+export const ATTACHMENT_MAX_BYTES = 10 * BYTES_IN_MEGABYTE;
 export const ATTACHMENT_NAME_MAX_LENGTH = 200;
 export const ATTACHMENT_LIST_MAX_ROWS = 200;
 export const ATTACHMENT_AUDIT_ENTITY = 'attachment';

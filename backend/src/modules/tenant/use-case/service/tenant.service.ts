@@ -20,10 +20,25 @@ import {
   TenantListQueryRequestDto,
   UpdateTenantRequestDto,
 } from '../dto';
-import { TenantAccessInfo, TenantLookupPort } from '../port';
+import {
+  NewTenantInput,
+  TenantAccessInfo,
+  TenantAdminPort,
+  TenantLimits,
+  TenantLookupPort,
+  TenantSummary,
+} from '../port';
 
 const withCore = (packages: PackageKey[]): PackageKey[] =>
   Array.from(new Set([PackageKey.CORE, ...packages]));
+
+const toSummary = (tenant: Tenant): TenantSummary => ({
+  id: tenant.id,
+  name: tenant.name,
+  slug: tenant.slug,
+  status: tenant.status,
+  contactPhone: tenant.contactPhone,
+});
 
 const toAccessInfo = (tenant: Tenant): TenantAccessInfo => {
   const isExpired =
@@ -34,12 +49,14 @@ const toAccessInfo = (tenant: Tenant): TenantAccessInfo => {
     name: tenant.name,
     packages: tenant.packages,
     maxUsers: tenant.maxUsers,
+    maxStorageMb: tenant.maxStorageMb,
+    maxSmsPerMonth: tenant.maxSmsPerMonth,
     isActive: tenant.status === TenantStatus.ACTIVE && !isExpired,
   };
 };
 
 @Injectable()
-export class TenantService implements TenantLookupPort {
+export class TenantService implements TenantLookupPort, TenantAdminPort {
   constructor(
     @Inject(TENANT_REPOSITORY_TOKEN)
     private readonly tenants: TenantRepositoryPort,
@@ -55,6 +72,8 @@ export class TenantService implements TenantLookupPort {
       slug: input.slug,
       packages: withCore(input.packages),
       maxUsers: input.maxUsers ?? TENANT_DEFAULT_MAX_USERS,
+      ...(input.maxStorageMb ? { maxStorageMb: input.maxStorageMb } : {}),
+      ...(input.maxSmsPerMonth ? { maxSmsPerMonth: input.maxSmsPerMonth } : {}),
       contactPhone: input.contactPhone ?? null,
       subscriptionEndsAt: input.subscriptionEndsAt ?? null,
     });
@@ -93,5 +112,49 @@ export class TenantService implements TenantLookupPort {
   async findAccessById(tenantId: string): Promise<TenantAccessInfo | null> {
     const tenant = await this.tenants.findById(tenantId);
     return tenant ? toAccessInfo(tenant) : null;
+  }
+
+  async createTenant(input: NewTenantInput): Promise<TenantSummary> {
+    if (await this.tenants.findBySlug(input.slug)) {
+      throw AppException.conflict(TENANT_MESSAGES.SLUG_TAKEN);
+    }
+    const tenant = await this.tenants.save({
+      name: input.name,
+      slug: input.slug,
+      packages: withCore(input.packages),
+      maxUsers: input.maxUsers,
+      maxStorageMb: input.maxStorageMb,
+      maxSmsPerMonth: input.maxSmsPerMonth,
+      contactPhone: input.contactPhone,
+      subscriptionEndsAt: input.accessEndsAt,
+    });
+    return toSummary(tenant);
+  }
+
+  async findSummary(tenantId: string): Promise<TenantSummary | null> {
+    const tenant = await this.tenants.findById(tenantId);
+    return tenant ? toSummary(tenant) : null;
+  }
+
+  async applyLimits(tenantId: string, limits: TenantLimits): Promise<void> {
+    const tenant = await this.getById(tenantId);
+    await this.tenants.save({
+      ...tenant,
+      ...limits,
+      packages: withCore(limits.packages),
+    });
+  }
+
+  async setAccess(
+    tenantId: string,
+    status: TenantStatus,
+    accessEndsAt: string | null
+  ): Promise<void> {
+    const tenant = await this.getById(tenantId);
+    await this.tenants.save({
+      ...tenant,
+      status,
+      subscriptionEndsAt: accessEndsAt,
+    });
   }
 }

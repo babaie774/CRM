@@ -13,6 +13,8 @@ export class ProfileResponseDto {
   @ApiProperty({ nullable: true }) tenantName!: string | null;
   @ApiProperty({ enum: PackageKey, isArray: true }) packages!: PackageKey[];
   @ApiProperty() isPlatformStaff!: boolean;
+  /** Platform staff working inside the tenant with its approval (29.06). */
+  @ApiProperty() isSupportSession!: boolean;
 }
 
 export class SessionResponseDto {

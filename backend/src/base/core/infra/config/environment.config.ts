@@ -5,7 +5,7 @@ import {
   DEFAULT_API_PORT,
   ENVIRONMENT_CONFIG_KEY,
 } from '../../domain/constant';
-import { Environment } from '../../domain/interface';
+import { Environment, PaymentEnvironment } from '../../domain/interface';
 
 export { ENVIRONMENT_CONFIG_KEY } from '../../domain/constant';
 export * from '../../domain/interface';
@@ -14,6 +14,12 @@ const DEFAULT_DATABASE_PORT = 5432;
 const DEFAULT_ACCESS_TTL_SECONDS = 900;
 const DEFAULT_REFRESH_TTL_SECONDS = 2_592_000;
 const DEFAULT_UPLOAD_DIR = 'uploads';
+const DEFAULT_PAYMENT_GATEWAY_URL = 'https://payment.zarinpal.com';
+
+const readPayment = (): PaymentEnvironment => ({
+  merchantId: process.env.PAYMENT_MERCHANT_ID ?? '',
+  gatewayUrl: process.env.PAYMENT_GATEWAY_URL || DEFAULT_PAYMENT_GATEWAY_URL,
+});
 
 const readList = (value: string | undefined): string[] =>
   (value ?? '')
@@ -76,6 +82,7 @@ export const readEnvironment = (): Environment => ({
   ai: {
     allowPrivateEndpoint: process.env.AI_ALLOW_PRIVATE_ENDPOINT === 'true',
   },
+  payment: readPayment(),
 });
 
 export const environmentConfig = registerAs(

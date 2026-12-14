@@ -96,4 +96,14 @@ export class AttachmentRepository implements AttachmentRepositoryPort {
       { relatedId: toId }
     );
   }
+
+  async sumStoredBytes(): Promise<number> {
+    const row = await this.scoped.orm
+      .createQueryBuilder('file')
+      .withDeleted()
+      .select('COALESCE(SUM(file.size_bytes), 0)', 'total')
+      .where('file.tenant_id = :tenantId', { tenantId: this.scoped.tenantId() })
+      .getRawOne<{ total: string }>();
+    return Number(row?.total ?? 0);
+  }
 }

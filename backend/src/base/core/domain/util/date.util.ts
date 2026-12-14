@@ -23,3 +23,15 @@ export const addDaysToDate = (date: string, days: number): string => {
   moment.setDate(moment.getDate() + days);
   return toDateOnly(moment);
 };
+
+const MS_IN_DAY = 86_400_000;
+const PERSIAN_DAY_FORMAT = new Intl.DateTimeFormat('en-u-ca-persian-nu-latn', {
+  day: 'numeric',
+});
+
+/** Midnight (server time zone) of the first day of the Jalali month of a moment. */
+export const jalaliMonthStart = (moment: Date): Date => {
+  const dayOfMonth = Number(PERSIAN_DAY_FORMAT.format(moment));
+  const midnight = new Date(`${toDateOnly(moment)}T00:00:00`);
+  return new Date(midnight.getTime() - (dayOfMonth - 1) * MS_IN_DAY);
+};

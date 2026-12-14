@@ -4,8 +4,6 @@ import { AuditAction } from '@modules/base/audit/domain/enum';
 import { AuditService } from '@modules/base/audit/use-case/service';
 import { PackageKey, RoleType } from '@modules/base/auth/domain/enum';
 import { AccessTokenService } from '@modules/base/auth/use-case/service';
-import { ENVIRONMENT_CONFIG_KEY } from '@modules/base/core/domain/constant';
-import { Environment } from '@modules/base/core/domain/interface';
 import { AppException } from '@modules/base/error-monitoring/domain/exception';
 import {
   TENANT_LOOKUP_PORT,
@@ -14,7 +12,6 @@ import {
 } from '@modules/tenant/use-case/port';
 
 import { Inject, Injectable } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 
 import {
   AUDIT_ENTITY_SESSION,
@@ -22,11 +19,14 @@ import {
   REFRESH_TOKEN_BYTES,
 } from '../../domain/constant';
 import { AuthSession } from '../../domain/entity';
+import { SupportAccessStatus } from '../../domain/enum';
 import {
   PLATFORM_STAFF_REPOSITORY_TOKEN,
   PlatformStaffRepositoryPort,
   SESSION_REPOSITORY_TOKEN,
   SessionRepositoryPort,
+  SUPPORT_ACCESS_REPOSITORY_TOKEN,
+  SupportAccessRepositoryPort,
   USER_REPOSITORY_TOKEN,
   UserRepositoryPort,
 } from '../../domain/interface';
@@ -57,6 +57,8 @@ interface Subject {
   phone: string;
   role: RoleType;
   tenant: TenantAccessInfo | null;
+  /** Staff working inside the tenant with its approval (29.06). */
+  supportAccessId: string | null;
 }
 
 const TOKEN_SEPARATOR = '.';
@@ -78,15 +80,14 @@ export class AuthService {
     private readonly staff: PlatformStaffRepositoryPort,
     @Inject(SESSION_REPOSITORY_TOKEN)
     private readonly sessions: SessionRepositoryPort,
+    @Inject(SUPPORT_ACCESS_REPOSITORY_TOKEN)
+    private readonly supportAccess: SupportAccessRepositoryPort,
     @Inject(TENANT_LOOKUP_PORT) private readonly tenants: TenantLookupPort,
     private readonly passwords: PasswordService,
     private readonly tokens: AccessTokenService,
-    private readonly audit: AuditService,
-    config: ConfigService
+    private readonly audit: AuditService
   ) {
-    this.refreshTtlSeconds = config.getOrThrow<Environment>(
-      ENVIRONMENT_CONFIG_KEY
-    ).auth.refreshTtlSeconds;
+    this.refreshTtlSeconds = tokens.refreshTtlSeconds;
   }
 
   async login(
@@ -129,7 +130,7 @@ export class AuthService {
     await this.sessions.rotate(
       session.id,
       sha256(nextSecret),
-      this.refreshExpiry()
+      session.supportAccessId ? session.expiresAt : this.refreshExpiry()
     );
     return this.issue(subject, session.id, nextSecret);
   }
@@ -156,11 +157,33 @@ export class AuthService {
   async getProfile(actor: {
     userId: string;
     tenantId: string | null;
+    sessionId?: string;
   }): Promise<ProfileResponseDto> {
+    const session = actor.sessionId
+      ? await this.sessions.findActive(actor.sessionId)
+      : null;
+    if (session?.subjectId === actor.userId) {
+      return this.toProfile(await this.loadSubject(session));
+    }
     const subject = actor.tenantId
       ? await this.loadTenantSubject(actor.tenantId, actor.userId)
       : await this.loadStaffSubject(actor.userId);
     return this.toProfile(subject);
+  }
+
+  /** Opens a tenant session for platform staff after the owner approved it (29.06). */
+  async openSupportSession(
+    staffId: string,
+    tenantId: string,
+    supportAccessId: string,
+    client: ClientInfo
+  ): Promise<IssuedTokens> {
+    const { subject, endsAt } = await this.loadSupportSubject(
+      tenantId,
+      staffId,
+      supportAccessId
+    );
+    return this.openSession(subject, client, endsAt);
   }
 
   async listSessions(
@@ -212,6 +235,7 @@ export class AuthService {
       phone: user.phone,
       role: user.role,
       tenant,
+      supportAccessId: null,
     };
   }
 
@@ -235,6 +259,7 @@ export class AuthService {
       phone: staff.phone,
       role: staff.role,
       tenant: null,
+      supportAccessId: null,
     };
   }
 
@@ -253,10 +278,51 @@ export class AuthService {
     });
   }
 
-  private loadSubject(session: AuthSession): Promise<Subject> {
+  private async loadSubject(session: AuthSession): Promise<Subject> {
+    if (session.tenantId && session.supportAccessId) {
+      const support = await this.loadSupportSubject(
+        session.tenantId,
+        session.subjectId,
+        session.supportAccessId
+      );
+      return support.subject;
+    }
     return session.tenantId
       ? this.loadTenantSubject(session.tenantId, session.subjectId)
       : this.loadStaffSubject(session.subjectId);
+  }
+
+  /** Staff act as a MANAGER of the tenant while the approval lasts. */
+  private async loadSupportSubject(
+    tenantId: string,
+    staffId: string,
+    supportAccessId: string
+  ): Promise<{ subject: Subject; endsAt: Date }> {
+    const [grant, staff, tenant] = await Promise.all([
+      this.supportAccess.findById(supportAccessId),
+      this.staff.findById(staffId),
+      this.tenants.findAccessById(tenantId),
+    ]);
+    const isGranted =
+      grant?.status === SupportAccessStatus.APPROVED &&
+      grant.staffId === staffId &&
+      grant.tenantId === tenantId &&
+      grant.expiresAt !== null &&
+      grant.expiresAt.getTime() > Date.now();
+    if (!grant?.expiresAt || !isGranted || !staff?.isActive || !tenant) {
+      throw AppException.unauthorized(IDENTITY_MESSAGES.SESSION_EXPIRED);
+    }
+    return {
+      subject: {
+        id: staff.id,
+        fullName: `${staff.fullName}${IDENTITY_MESSAGES.SUPPORT_NAME_SUFFIX}`,
+        phone: staff.phone,
+        role: RoleType.MANAGER,
+        tenant,
+        supportAccessId: grant.id,
+      },
+      endsAt: grant.expiresAt,
+    };
   }
 
   private async loadTenantSubject(
@@ -279,6 +345,7 @@ export class AuthService {
       phone: user.phone,
       role: user.role,
       tenant,
+      supportAccessId: null,
     };
   }
 
@@ -293,22 +360,25 @@ export class AuthService {
       phone: staff.phone,
       role: staff.role,
       tenant: null,
+      supportAccessId: null,
     };
   }
 
   private async openSession(
     subject: Subject,
-    client: ClientInfo
+    client: ClientInfo,
+    expiresAt: Date = this.refreshExpiry()
   ): Promise<IssuedTokens> {
     const secret = randomBytes(REFRESH_TOKEN_BYTES).toString('base64url');
     const now = new Date();
     const session = await this.sessions.create({
       subjectId: subject.id,
       tenantId: subject.tenant?.tenantId ?? null,
+      supportAccessId: subject.supportAccessId,
       refreshTokenHash: sha256(secret),
       userAgent: client.userAgent,
       ipAddress: client.ipAddress,
-      expiresAt: this.refreshExpiry(),
+      expiresAt,
       lastUsedAt: now,
     });
     return this.issue(subject, session.id, secret);
@@ -346,6 +416,7 @@ export class AuthService {
       tenantName: subject.tenant?.name ?? null,
       packages: subject.tenant?.packages ?? [],
       isPlatformStaff: subject.tenant === null,
+      isSupportSession: subject.supportAccessId !== null,
     };
   }
 

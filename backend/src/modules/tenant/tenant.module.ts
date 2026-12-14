@@ -8,7 +8,7 @@ import {
   TenantController,
   TenantSupportController,
 } from './presentation/controller';
-import { TENANT_LOOKUP_PORT } from './use-case/port';
+import { TENANT_ADMIN_PORT, TENANT_LOOKUP_PORT } from './use-case/port';
 import { TenantService } from './use-case/service';
 
 @Module({
@@ -19,7 +19,8 @@ import { TenantService } from './use-case/service';
     TenantRepository,
     { provide: TENANT_REPOSITORY_TOKEN, useExisting: TenantRepository },
     { provide: TENANT_LOOKUP_PORT, useExisting: TenantService },
+    { provide: TENANT_ADMIN_PORT, useExisting: TenantService },
   ],
-  exports: [TENANT_LOOKUP_PORT],
+  exports: [TENANT_LOOKUP_PORT, TENANT_ADMIN_PORT],
 })
 export class TenantModule {}

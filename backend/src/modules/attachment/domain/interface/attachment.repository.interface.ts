@@ -26,6 +26,8 @@ export interface AttachmentRepositoryPort {
   create(values: Partial<Attachment>): Promise<Attachment>;
   softDelete(id: string): Promise<void>;
   moveRecord(relatedType: string, fromId: string, toId: string): Promise<void>;
+  /** Bytes of every stored file of the tenant, trash included (16.12). */
+  sumStoredBytes(): Promise<number>;
 }
 
 export const ATTACHMENT_REPOSITORY_TOKEN = Symbol(

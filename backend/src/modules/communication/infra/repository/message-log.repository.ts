@@ -4,9 +4,10 @@ import { RequestContextService } from '@modules/base/request-context/use-case/se
 
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { FindOptionsWhere, Repository } from 'typeorm';
+import { FindOptionsWhere, In, MoreThanOrEqual, Repository } from 'typeorm';
 
 import { MessageLog } from '../../domain/entity';
+import { MessageChannel, MessageStatus } from '../../domain/enum';
 import {
   MessageLogFilter,
   MessageLogRepositoryPort,
@@ -46,5 +47,19 @@ export class MessageLogRepository implements MessageLogRepositoryPort {
 
   moveContact(fromId: string, toId: string): Promise<void> {
     return this.scoped.moveContact(fromId, toId);
+  }
+
+  countSmsSince(since: Date): Promise<number> {
+    return this.scoped.orm.count({
+      where: this.scoped.scopedWhere({
+        channel: MessageChannel.SMS,
+        status: In([
+          MessageStatus.QUEUED,
+          MessageStatus.SENDING,
+          MessageStatus.SENT,
+        ]),
+        createdAt: MoreThanOrEqual(since),
+      }),
+    });
   }
 }

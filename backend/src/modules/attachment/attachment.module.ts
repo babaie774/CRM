@@ -1,5 +1,6 @@
 import { ContactModule } from '@modules/contact';
 import { IdentityModule } from '@modules/identity';
+import { TenantModule } from '@modules/tenant';
 
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -26,6 +27,7 @@ import {
     TypeOrmModule.forFeature([Attachment]),
     ContactModule,
     IdentityModule,
+    TenantModule,
   ],
   controllers: [AttachmentController],
   providers: [

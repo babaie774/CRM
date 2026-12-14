@@ -1,4 +1,5 @@
 import { ContactModule } from '@modules/contact';
+import { TenantModule } from '@modules/tenant';
 
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -21,11 +22,12 @@ import {
   MessageTemplateController,
 } from './presentation/controller';
 import { SmsQueueJob } from './presentation/job';
-import { MESSAGE_SENDER_PORT } from './use-case/port';
+import { MESSAGE_SENDER_PORT, PLATFORM_SMS_PORT } from './use-case/port';
 import {
   MessageBulkService,
   MessageService,
   MessageTemplateService,
+  SmsQuotaService,
 } from './use-case/service';
 
 /** Message templates, single SMS sending and the message log (sections 06, 16.06). */
@@ -33,12 +35,14 @@ import {
   imports: [
     TypeOrmModule.forFeature([MessageTemplate, MessageLog]),
     ContactModule,
+    TenantModule,
   ],
   controllers: [MessageController, MessageTemplateController],
   providers: [
     MessageService,
     MessageBulkService,
     MessageTemplateService,
+    SmsQuotaService,
     SmsQueueJob,
     MessageLogRepository,
     MessageQueueRepository,
@@ -57,8 +61,9 @@ import {
       useExisting: MessageTemplateRepository,
     },
     { provide: SMS_GATEWAY_TOKEN, useExisting: KavenegarSmsGateway },
+    { provide: PLATFORM_SMS_PORT, useExisting: KavenegarSmsGateway },
     { provide: MESSAGE_SENDER_PORT, useExisting: MessageService },
   ],
-  exports: [MESSAGE_SENDER_PORT],
+  exports: [MESSAGE_SENDER_PORT, PLATFORM_SMS_PORT],
 })
 export class CommunicationModule {}

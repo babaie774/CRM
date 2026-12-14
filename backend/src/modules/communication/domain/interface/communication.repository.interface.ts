@@ -31,6 +31,8 @@ export interface MessageLogRepositoryPort {
   create(values: Partial<MessageLog>): Promise<MessageLog>;
   createMany(values: Partial<MessageLog>[]): Promise<void>;
   moveContact(fromId: string, toId: string): Promise<void>;
+  /** SMS queued, being sent or sent since a moment (monthly limit, 16.12). */
+  countSmsSince(since: Date): Promise<number>;
 }
 
 export const MESSAGE_LOG_REPOSITORY_TOKEN = Symbol(

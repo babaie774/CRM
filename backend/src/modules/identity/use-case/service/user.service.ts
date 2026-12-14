@@ -32,12 +32,16 @@ import {
   UserListQueryRequestDto,
   UserOptionResponseDto,
 } from '../dto';
-import { UserDirectoryPort } from '../port';
+import {
+  NewTenantOwnerInput,
+  TenantOwnerSetupPort,
+  UserDirectoryPort,
+} from '../port';
 
 import { PasswordService } from './password.service';
 
 @Injectable()
-export class UserService implements UserDirectoryPort {
+export class UserService implements UserDirectoryPort, TenantOwnerSetupPort {
   constructor(
     @Inject(USER_REPOSITORY_TOKEN) private readonly users: UserRepositoryPort,
     @Inject(SESSION_REPOSITORY_TOKEN)
@@ -180,6 +184,17 @@ export class UserService implements UserDirectoryPort {
     ) {
       throw AppException.forbidden(IDENTITY_MESSAGES.OWNER_ROLE_ONLY_BY_OWNER);
     }
+  }
+
+  async createOwner(input: NewTenantOwnerInput): Promise<{ userId: string }> {
+    const user = await this.createForTenant({
+      tenantId: input.tenantId,
+      fullName: input.fullName,
+      phone: input.phone,
+      password: input.password,
+      role: RoleType.OWNER,
+    });
+    return { userId: user.id };
   }
 
   private async checkSeatLimit(tenantId: string): Promise<void> {

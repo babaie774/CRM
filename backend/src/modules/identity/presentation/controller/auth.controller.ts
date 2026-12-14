@@ -49,6 +49,7 @@ import {
   SessionResponseDto,
 } from '../../use-case/dto';
 import { AuthService, IssuedTokens, UserService } from '../../use-case/service';
+import { writeAuthCookies } from '../util';
 
 @ApiTags('Auth')
 @Controller('auth')
@@ -174,20 +175,6 @@ export class AuthController {
   }
 
   private setCookies(reply: FastifyReply, issued: IssuedTokens): void {
-    const base = {
-      httpOnly: true,
-      secure: this.isCookieSecure,
-      sameSite: 'lax' as const,
-    };
-    reply.setCookie(ACCESS_TOKEN_COOKIE, issued.accessToken, {
-      ...base,
-      path: '/',
-      maxAge: issued.accessTtlSeconds,
-    });
-    reply.setCookie(REFRESH_TOKEN_COOKIE, issued.refreshToken, {
-      ...base,
-      path: REFRESH_TOKEN_COOKIE_PATH,
-      maxAge: issued.refreshTtlSeconds,
-    });
+    writeAuthCookies(reply, issued, this.isCookieSecure);
   }
 }

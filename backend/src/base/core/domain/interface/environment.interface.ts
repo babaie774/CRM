@@ -53,6 +53,14 @@ export interface AiEnvironment {
   allowPrivateEndpoint: boolean;
 }
 
+/** Online payment of subscription invoices (29.03), Zarinpal API v4. */
+export interface PaymentEnvironment {
+  /** Empty = online payment is off; staff record payments by hand. */
+  merchantId: string;
+  /** https://payment.zarinpal.com, or https://sandbox.zarinpal.com for tests. */
+  gatewayUrl: string;
+}
+
 export interface Environment {
   app: AppEnvironment;
   database: DatabaseEnvironment;
@@ -62,4 +70,5 @@ export interface Environment {
   storage: StorageEnvironment;
   telephony: TelephonyEnvironment;
   ai: AiEnvironment;
+  payment: PaymentEnvironment;
 }

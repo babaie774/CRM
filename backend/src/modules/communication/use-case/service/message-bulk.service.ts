@@ -23,6 +23,7 @@ import { smsStatusOf } from '../../domain/util';
 import { BulkSmsRequestDto, BulkSmsResultResponseDto } from '../dto';
 
 import { MessageService } from './message.service';
+import { SmsQuotaService } from './sms-quota.service';
 
 /**
  * Bulk SMS to selected contacts (15.13): the request only renders and
@@ -42,6 +43,7 @@ export class MessageBulkService {
     @Inject(CONTACT_REFERENCE_PORT)
     private readonly contacts: ContactReferencePort,
     private readonly messages: MessageService,
+    private readonly quota: SmsQuotaService,
     private readonly context: RequestContextService
   ) {}
 
@@ -56,7 +58,10 @@ export class MessageBulkService {
       if (!contact?.phone || contact.isDoNotContact) continue;
       rows.push(await this.toQueuedRow(input, contact));
     }
-    if (rows.length) await this.logs.createMany(rows);
+    if (rows.length) {
+      await this.quota.ensureRoom(rows.length);
+      await this.logs.createMany(rows);
+    }
     return { queuedCount: rows.length, skippedCount: ids.length - rows.length };
   }
 

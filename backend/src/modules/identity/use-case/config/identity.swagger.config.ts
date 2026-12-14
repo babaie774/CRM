@@ -155,3 +155,51 @@ export const deleteTeamEndpoint = (): ApiEndpointDescriptor =>
     'OWNER and MANAGER. Moves the team to the recycle bin.',
     [OK('Deleted.'), FORBIDDEN, NOT_FOUND]
   );
+
+const SUPPORT_STAFF = 'Platform staff (ADMIN, SUPPORT).';
+const BAD_STATE = (description: string) => ({
+  status: HttpStatus.BAD_REQUEST,
+  description,
+});
+
+export const requestSupportAccessEndpoint = (): ApiEndpointDescriptor =>
+  describe(
+    'Ask to enter a tenant',
+    `${SUPPORT_STAFF} Sends a request with a reason and the hours needed; the tenant owner approves or denies it (29.06).`,
+    [
+      CREATED('The pending request.'),
+      CONFLICT('An open request or a valid approval already exists.'),
+    ]
+  );
+
+export const staffSupportAccessListEndpoint = (): ApiEndpointDescriptor =>
+  describe(
+    'My support access requests',
+    `${SUPPORT_STAFF} Requests of the caller, newest first; filter by tenant or status.`,
+    [OK('A page of requests.')]
+  );
+
+export const enterSupportAccessEndpoint = (): ApiEndpointDescriptor =>
+  describe(
+    'Enter a tenant panel',
+    `${SUPPORT_STAFF} Replaces the login cookies with a tenant session as MANAGER until the approval ends. Recorded as a login in the tenant security log.`,
+    [
+      OK('The profile of the support session.'),
+      BAD_STATE('Not approved, or the approval is over.'),
+      NOT_FOUND,
+    ]
+  );
+
+export const tenantSupportAccessListEndpoint = (): ApiEndpointDescriptor =>
+  describe(
+    'Support access to this business',
+    'OWNER and MANAGER. Requests from platform support, with when they entered.',
+    [OK('A page of requests.')]
+  );
+
+export const decideSupportAccessEndpoint = (): ApiEndpointDescriptor =>
+  describe(
+    'Approve, deny or revoke support access',
+    'OWNER. Approval starts the clock; revoking also closes the open support sessions.',
+    [OK('The request.'), BAD_STATE('Wrong state for this step.'), NOT_FOUND]
+  );
