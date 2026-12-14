@@ -41,6 +41,7 @@ import { ReportModule } from '@modules/report';
 import { SalesGrowthModule } from '@modules/sales-growth';
 import { SalesInsightModule } from '@modules/sales-insight';
 import { SearchModule } from '@modules/search';
+import { ServiceDeliveryModule } from '@modules/service-delivery';
 import { SubscriptionModule } from '@modules/subscription';
 import { TaskModule } from '@modules/task';
 import { TenantModule } from '@modules/tenant';
@@ -115,6 +116,7 @@ const EVENT_MAX_LISTENERS = 50;
     FinanceModule,
     ExtensibilityModule,
     InboxModule,
+    ServiceDeliveryModule,
   ],
 })
 export class AppModule {}

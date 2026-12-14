@@ -14,6 +14,15 @@ export interface PortalFileDownload {
   stream: Readable;
 }
 
+export interface CustomerFileInput {
+  contactId: string;
+  relatedType: string;
+  relatedId: string;
+  fileName: string;
+  mimeType: string;
+  content: Buffer;
+}
+
 /** What the customer portal may see of a contact's files: published ones only (21.11). */
 export interface AttachmentPortalPort {
   listPublished(contactId: string): Promise<PortalFile[]>;
@@ -22,6 +31,8 @@ export interface AttachmentPortalPort {
     id: string,
     contactId: string
   ): Promise<PortalFileDownload | null>;
+  /** Stores a file the customer sent from the portal; staff see it on the record (25.29). */
+  storeFromCustomer(input: CustomerFileInput): Promise<PortalFile>;
 }
 
 export const ATTACHMENT_PORTAL_PORT = Symbol('ATTACHMENT_PORTAL_PORT');

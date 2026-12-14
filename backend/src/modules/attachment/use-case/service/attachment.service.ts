@@ -63,7 +63,7 @@ export class AttachmentService {
   ) {}
 
   /** The storage limit of the tenant plan (16.12). */
-  private async ensureStorageRoom(newBytes: number): Promise<void> {
+  async ensureStorageRoom(newBytes: number): Promise<void> {
     const tenant = await this.tenants.findAccessById(
       this.context.getTenantId()
     );
@@ -84,12 +84,12 @@ export class AttachmentService {
       ATTACHMENT_LIST_MAX_ROWS
     );
     const names = await this.users.findNames(
-      rows.map(row => row.uploadedByUserId)
+      rows.flatMap(row => (row.uploadedByUserId ? [row.uploadedByUserId] : []))
     );
     return rows.map(row =>
       AttachmentResponseDto.fromEntity(
         row,
-        names.get(row.uploadedByUserId) ?? null
+        (row.uploadedByUserId && names.get(row.uploadedByUserId)) || null
       )
     );
   }
@@ -131,10 +131,11 @@ export class AttachmentService {
   private async toResponse(
     attachment: Attachment
   ): Promise<AttachmentResponseDto> {
-    const names = await this.users.findNames([attachment.uploadedByUserId]);
+    const userId = attachment.uploadedByUserId;
+    const names = await this.users.findNames(userId ? [userId] : []);
     return AttachmentResponseDto.fromEntity(
       attachment,
-      names.get(attachment.uploadedByUserId) ?? null
+      (userId && names.get(userId)) || null
     );
   }
 

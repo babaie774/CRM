@@ -3,7 +3,10 @@ import { AttachmentViewer } from '../interface';
 
 /** The same rule the repository applies in SQL, for one row. */
 export const canSeeAttachment = (
-  attachment: { visibility: AttachmentVisibility; uploadedByUserId: string },
+  attachment: {
+    visibility: AttachmentVisibility;
+    uploadedByUserId: string | null;
+  },
   viewer: AttachmentViewer
 ): boolean =>
   attachment.uploadedByUserId === viewer.userId ||

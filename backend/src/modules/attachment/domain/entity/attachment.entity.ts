@@ -35,8 +35,12 @@ export class Attachment extends TenantOwnedEntity {
   @Column({ type: 'varchar', length: 10, default: AttachmentVisibility.TEAM })
   visibility!: AttachmentVisibility;
 
-  @Column({ name: 'uploaded_by_user_id', type: 'uuid' })
-  uploadedByUserId!: string;
+  /** Null when the customer sent the file from the portal. */
+  @Column({ name: 'uploaded_by_user_id', type: 'uuid', nullable: true })
+  uploadedByUserId!: string | null;
+
+  @Column({ name: 'uploaded_by_contact_id', type: 'uuid', nullable: true })
+  uploadedByContactId!: string | null;
 
   /** Published to the customer portal of the contact it belongs to (21.11). */
   @Column({ name: 'is_portal_visible', type: 'boolean', default: false })

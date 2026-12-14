@@ -45,7 +45,7 @@ export class AttachmentResponseDto {
   visibility!: AttachmentVisibility;
   @ApiProperty({ description: 'Shown in the customer portal (21.11).' })
   isPortalVisible!: boolean;
-  @ApiProperty() uploadedByUserId!: string;
+  @ApiProperty({ nullable: true }) uploadedByUserId!: string | null;
   @ApiProperty({ nullable: true }) uploadedByName!: string | null;
   @ApiProperty() createdAt!: string;
 
