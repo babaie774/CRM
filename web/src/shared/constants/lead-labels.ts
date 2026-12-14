@@ -31,4 +31,5 @@ export const LEAD_CHANNEL_LABELS: Record<LeadChannel, string> = {
   manual: 'ثبت دستی',
   form: 'فرم سایت',
   api: 'اتصال نرم‌افزاری',
+  call: 'تماس تلفنی',
 };

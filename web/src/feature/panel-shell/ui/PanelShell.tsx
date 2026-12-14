@@ -12,9 +12,11 @@ import { usePanelShell } from '../hooks/usePanelShell';
 
 export function PanelShell({
   search,
+  alerts,
   children,
 }: {
   search?: ReactNode;
+  alerts?: ReactNode;
   children: ReactNode;
 }) {
   const shell = usePanelShell();
@@ -58,6 +60,7 @@ export function PanelShell({
             {search}
           </header>
         ) : null}
+        {alerts}
         <main className="min-w-0 flex-1 p-4 md:p-6">{children}</main>
       </div>
     </div>

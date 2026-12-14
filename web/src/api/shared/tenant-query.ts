@@ -10,13 +10,18 @@ import { useProfileQuery } from '../auth/auth.api';
  * Every tenant query key starts with the session tenant, so data of one
  * tenant is never served from cache to another (panel-security.mdc).
  */
-export const useTenantQuery = <T>(key: QueryKey, fetcher: () => Promise<T>) => {
+export const useTenantQuery = <T>(
+  key: QueryKey,
+  fetcher: () => Promise<T>,
+  options: { refetchInterval?: number } = {}
+) => {
   const profile = useProfileQuery();
   const tenantId = profile.data?.tenantId ?? null;
   return useQuery({
     queryKey: ['tenant', tenantId, ...key],
     queryFn: fetcher,
     enabled: Boolean(tenantId),
+    refetchInterval: options.refetchInterval,
   });
 };
 

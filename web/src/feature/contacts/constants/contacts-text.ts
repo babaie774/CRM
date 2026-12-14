@@ -3,6 +3,8 @@ import type { ChipTone } from '@/shared/components/base/Chip';
 
 export const CONTACTS_TEXT = {
   SMS: 'ارسال پیامک',
+  CALL: 'تماس',
+  DIAL_SENT: 'تلفن داخلی شما زنگ می‌خورد؛ گوشی را بردارید.',
   SMS_TEMPLATE: 'قالب',
   SMS_FREE_TEXT: 'متن آزاد',
   SMS_TEXT: 'متن پیامک',

@@ -20,6 +20,7 @@ export const NAVIGATION: NavigationItem[] = [
   { href: '/orders', label: 'سفارش‌ها', packageKey: 'core' },
   { href: '/invoices', label: 'فاکتورها', packageKey: 'core' },
   { href: '/messages', label: 'پیام‌ها', packageKey: 'core' },
+  { href: '/calls', label: 'تماس‌ها', packageKey: 'core' },
   { href: '/pipeline', label: 'قیف فروش', packageKey: 'marketing' },
   { href: '/deals', label: 'فهرست معاملات', packageKey: 'marketing' },
   { href: '/campaigns', label: 'کمپین‌ها', packageKey: 'marketing' },
@@ -79,6 +80,12 @@ export const NAVIGATION: NavigationItem[] = [
     href: '/settings/sales-growth',
     label: 'تخفیف، پورسانت، باشگاه',
     packageKey: 'marketing',
+    access: 'managers',
+  },
+  {
+    href: '/settings/call-center',
+    label: 'مرکز تماس',
+    packageKey: 'core',
     access: 'managers',
   },
   {

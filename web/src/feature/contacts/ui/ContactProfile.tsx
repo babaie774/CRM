@@ -25,6 +25,7 @@ import {
   STAGE_LABELS,
   STAGE_TONES,
 } from '../constants/contacts-text';
+import { useContactDial } from '../hooks/useContactDial';
 import { useContactProfile } from '../hooks/useContactProfile';
 
 import { ActivityTimeline } from './ActivityTimeline';
@@ -39,6 +40,7 @@ interface ContactProfileProps {
 
 export function ContactProfile({ id, aside }: ContactProfileProps) {
   const profile = useContactProfile(id);
+  const dial = useContactDial(id);
   const [isEditing, setIsEditing] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isTexting, setIsTexting] = useState(false);
@@ -64,6 +66,11 @@ export function ContactProfile({ id, aside }: ContactProfileProps) {
         actions={
           <>
             {contact.phones.length ? (
+              <Button isBusy={dial.isBusy} onClick={dial.run}>
+                {CONTACTS_TEXT.CALL}
+              </Button>
+            ) : null}
+            {contact.phones.length ? (
               <Button variant="secondary" onClick={() => setIsTexting(true)}>
                 {CONTACTS_TEXT.SMS}
               </Button>
@@ -77,6 +84,14 @@ export function ContactProfile({ id, aside }: ContactProfileProps) {
           </>
         }
       />
+      {dial.message ? (
+        <p
+          role={dial.isError ? 'alert' : 'status'}
+          className={`text-sm ${dial.isError ? 'text-danger' : 'text-good'}`}
+        >
+          {dial.message}
+        </p>
+      ) : null}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div className="flex flex-col gap-4">
           <Panel title={CONTACTS_TEXT.DETAILS}>
