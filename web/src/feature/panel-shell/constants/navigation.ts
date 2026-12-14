@@ -29,6 +29,7 @@ export const NAVIGATION: NavigationItem[] = localized([
     packageKey: 'core',
     access: 'managers',
   },
+  { href: '/cheques', label: 'چک‌ها', packageKey: 'core', access: 'managers' },
   {
     href: '/finance/tax',
     label: 'سامانه مودیان',

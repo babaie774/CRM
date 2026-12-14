@@ -1,4 +1,5 @@
 import { AttachmentsPanel } from '@/feature/attachments/ui/AttachmentsPanel';
+import { ContactChequesPanel } from '@/feature/cheques/ui/ContactChequesPanel';
 import { ContactTouchesPanel } from '@/feature/campaigns/ui/ContactTouchesPanel';
 import { ContactResellerPanel } from '@/feature/resellers/ui/ContactResellerPanel';
 import { ContactClinicLink } from '@/feature/clinic/ui/ContactClinicLink';
@@ -26,6 +27,7 @@ export default async function ContactPage({
           <AttachmentsPanel relatedType="contact" relatedId={id} />
           <ContactConversationsPanel contactId={id} />
           <ContactServicesPanel contactId={id} />
+          <ContactChequesPanel contactId={id} />
           <ContactPortalPanel contactId={id} />
           <ContactUpsellPanel contactId={id} />
           <ContactTouchesPanel contactId={id} />
