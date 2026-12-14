@@ -39,6 +39,13 @@ export const NAVIGATION: NavigationItem[] = [
   { href: '/discount-codes', label: 'کدهای تخفیف', packageKey: 'marketing' },
   { href: '/commissions', label: 'پورسانت‌ها', packageKey: 'marketing' },
   { href: '/loyalty', label: 'باشگاه مشتریان', packageKey: 'marketing' },
+  { href: '/call-bank', label: 'بانک تماس', packageKey: 'marketing' },
+  {
+    href: '/call-bank/lists',
+    label: 'فهرست‌های تماس',
+    packageKey: 'marketing',
+    access: 'managers',
+  },
   { href: '/education', label: 'داشبورد آموزش', packageKey: 'education' },
   {
     href: '/education/cases',
