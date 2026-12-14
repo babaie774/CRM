@@ -12,10 +12,22 @@ const csp = [
   `script-src 'self' 'unsafe-inline'${isDevelopment ? " 'unsafe-eval'" : ''}`,
   "style-src 'self' 'unsafe-inline'",
   `connect-src 'self' ${apiOrigin}`.trim(),
-  "frame-ancestors 'self'",
   "base-uri 'self'",
   "form-action 'self'",
-].join('; ');
+];
+const panelCsp = [...csp, "frame-ancestors 'self'"].join('; ');
+// Public lead forms (/f/{token}) are embedded on the tenant's own website,
+// so any site may frame them. They hold no session and no panel data.
+const publicFormCsp = [...csp, 'frame-ancestors *'].join('; ');
+
+const commonHeaders = [
+  { key: 'X-Content-Type-Options', value: 'nosniff' },
+  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+  {
+    key: 'Strict-Transport-Security',
+    value: 'max-age=63072000; includeSubDomains; preload',
+  },
+];
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -26,16 +38,18 @@ const nextConfig = {
   async headers() {
     return [
       {
-        source: '/(.*)',
+        source: '/((?!f/).*)',
         headers: [
-          { key: 'Content-Security-Policy', value: csp },
-          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'Content-Security-Policy', value: panelCsp },
           { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
-          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-          {
-            key: 'Strict-Transport-Security',
-            value: 'max-age=63072000; includeSubDomains; preload',
-          },
+          ...commonHeaders,
+        ],
+      },
+      {
+        source: '/f/:path*',
+        headers: [
+          { key: 'Content-Security-Policy', value: publicFormCsp },
+          ...commonHeaders,
         ],
       },
     ];

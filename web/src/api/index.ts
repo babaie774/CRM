@@ -22,3 +22,5 @@ export * from './automation/automation.api';
 export * from './accounting/accounting.api';
 export * from './portal/portal-accounts.api';
 export * from './portal/portal.api';
+export * from './leads/leads.api';
+export * from './campaigns/campaigns.api';

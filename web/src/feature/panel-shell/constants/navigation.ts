@@ -13,6 +13,7 @@ export interface NavigationItem {
 export const NAVIGATION: NavigationItem[] = [
   { href: '/', label: 'پیشخوان', packageKey: 'core' },
   { href: '/contacts', label: 'مخاطبان', packageKey: 'core' },
+  { href: '/leads', label: 'لیدها', packageKey: 'core' },
   { href: '/tasks', label: 'وظایف', packageKey: 'core' },
   { href: '/appointments', label: 'نوبت‌ها', packageKey: 'core' },
   { href: '/tickets', label: 'تیکت‌ها', packageKey: 'core' },
@@ -20,11 +21,30 @@ export const NAVIGATION: NavigationItem[] = [
   { href: '/invoices', label: 'فاکتورها', packageKey: 'core' },
   { href: '/messages', label: 'پیام‌ها', packageKey: 'core' },
   { href: '/pipeline', label: 'قیف فروش', packageKey: 'marketing' },
+  { href: '/campaigns', label: 'کمپین‌ها', packageKey: 'marketing' },
   { href: '/reports', label: 'گزارش‌ها', packageKey: 'core' },
   {
     href: '/settings/fields',
     label: 'فیلدهای سفارشی',
     packageKey: 'core',
+    access: 'managers',
+  },
+  {
+    href: '/settings/lost-reasons',
+    label: 'دلایل از دست رفتن',
+    packageKey: 'core',
+    access: 'managers',
+  },
+  {
+    href: '/settings/lead-forms',
+    label: 'فرم‌های وب',
+    packageKey: 'marketing',
+    access: 'managers',
+  },
+  {
+    href: '/settings/lead-routing',
+    label: 'تقسیم و امتیاز لیدها',
+    packageKey: 'marketing',
     access: 'managers',
   },
   {

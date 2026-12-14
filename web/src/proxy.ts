@@ -10,6 +10,7 @@ const LOGIN_PATH = '/login';
  * refresh cookie is scoped to /api/auth and never reaches this proxy, so the
  * login page first tries a silent refresh and returns to `next` on success.
  * The customer portal (`/portal`) has its own session and sign-in pages.
+ * Public lead forms (`/f/{token}`) need no session at all.
  */
 export function proxy(request: NextRequest) {
   if (request.cookies.has(ACCESS_COOKIE)) return NextResponse.next();
@@ -21,5 +22,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!login|portal|_next/|favicon.ico|fonts/).*)'],
+  matcher: ['/((?!login|portal|f/|_next/|favicon.ico|fonts/).*)'],
 };

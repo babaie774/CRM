@@ -3,6 +3,7 @@ import {
   type InputHTMLAttributes,
   type ReactNode,
   type SelectHTMLAttributes,
+  type TextareaHTMLAttributes,
 } from 'react';
 
 const CONTROL_CLASSES =
@@ -59,6 +60,35 @@ export function TextField({ label, error, hint, ...rest }: TextFieldProps) {
   );
 }
 
+interface TextAreaFieldProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
+  label: string;
+  error?: string;
+  hint?: string;
+}
+
+export function TextAreaField({
+  label,
+  error,
+  hint,
+  rows = 3,
+  ...rest
+}: TextAreaFieldProps) {
+  const id = useId();
+  const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
+  return (
+    <FieldShell id={id} label={label} error={error} hint={hint}>
+      <textarea
+        id={id}
+        rows={rows}
+        aria-invalid={Boolean(error)}
+        aria-describedby={describedBy}
+        className={`${CONTROL_CLASSES} py-2`}
+        {...rest}
+      />
+    </FieldShell>
+  );
+}
+
 export interface SelectOption {
   value: string;
   label: string;
@@ -98,5 +128,29 @@ export function SelectField({
         ))}
       </select>
     </FieldShell>
+  );
+}
+
+interface CheckboxFieldProps {
+  label: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+}
+
+export function CheckboxField({
+  label,
+  checked,
+  onChange,
+}: CheckboxFieldProps) {
+  return (
+    <label className="flex min-h-6 items-center gap-2 text-sm">
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={event => onChange(event.target.checked)}
+        className="size-6 focus-visible:outline-2 focus-visible:outline-accent"
+      />
+      {label}
+    </label>
   );
 }
