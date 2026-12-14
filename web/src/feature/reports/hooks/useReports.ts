@@ -1,6 +1,10 @@
 'use client';
 
-import { useCallReportQuery, useSalesReportQuery } from '@/api';
+import {
+  useCallReportQuery,
+  useOrgUnitsQuery,
+  useSalesReportQuery,
+} from '@/api';
 import { useSession } from '@/shared/hooks/auth/useSession';
 import { useUrlState } from '@/shared/hooks/useUrlState';
 import { todayInputDate } from '@/shared/utils/format';
@@ -19,12 +23,19 @@ export function useReports() {
   const range = {
     from: url.get('from', daysBefore(today, DEFAULT_RANGE_DAYS - 1)),
     to: url.get('to', today),
+    unitId: url.get('unit', ''),
   };
+  const units = useOrgUnitsQuery(session.isManager);
   const sales = useSalesReportQuery(range, session.isManager);
   const calls = useCallReportQuery(range);
   return {
     range,
     setRange: (next: { from?: string; to?: string }) => url.set(next),
+    units: (units.data ?? []).map(unit => ({
+      value: unit.id,
+      label: unit.name,
+    })),
+    setUnit: (unit: string) => url.set({ unit }),
     canSeeSales: session.isManager,
     sales: sales.data ?? null,
     calls: calls.data,

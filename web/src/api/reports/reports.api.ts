@@ -44,6 +44,8 @@ export interface CallReport {
 export interface ReportRange {
   from: string;
   to: string;
+  /** A branch or unit; empty means the whole organization. */
+  unitId?: string;
 }
 
 const REPORTS_AREA = 'reports';

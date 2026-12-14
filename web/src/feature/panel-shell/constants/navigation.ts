@@ -235,6 +235,24 @@ export const NAVIGATION: NavigationItem[] = [
     access: 'managers',
   },
   {
+    href: '/settings/users',
+    label: 'کاربران و تیم‌ها',
+    packageKey: 'core',
+    access: 'managers',
+  },
+  {
+    href: '/settings/roles',
+    label: 'نقش‌ها و دسترسی‌ها',
+    packageKey: 'core',
+    access: 'managers',
+  },
+  {
+    href: '/settings/branches',
+    label: 'شعب و واحدها',
+    packageKey: 'core',
+    access: 'managers',
+  },
+  {
     href: '/settings/trash',
     label: 'سطل بازیافت',
     packageKey: 'core',

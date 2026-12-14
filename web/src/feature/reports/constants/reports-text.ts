@@ -1,6 +1,8 @@
 export const REPORTS_TEXT = {
   TITLE: 'گزارش‌ها',
   FROM: 'از تاریخ',
+  UNIT: 'شعبه یا واحد',
+  WHOLE_ORG: 'کل سازمان',
   TO: 'تا تاریخ',
   SALES: 'فروش و مشتریان',
   CALLS: 'تماس‌ها',

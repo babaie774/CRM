@@ -11,6 +11,7 @@ export * from './appointments/appointments.api';
 export * from './messages/messages.api';
 export * from './tickets/tickets.api';
 export * from './users/users.api';
+export * from './access/access.api';
 export * from './attachments/attachments.api';
 export * from './custom-fields/custom-fields.api';
 export * from './integrations/integrations.api';

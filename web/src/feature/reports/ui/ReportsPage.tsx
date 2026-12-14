@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReportFigure } from '../hooks/types';
-import { TextField } from '@/shared/components/base/Field';
+import { SelectField, TextField } from '@/shared/components/base/Field';
 import { PageHeader } from '@/shared/components/base/PageHeader';
 import { Panel } from '@/shared/components/base/Panel';
 import { StatCard } from '@/shared/components/base/StatCard';
@@ -58,7 +58,7 @@ export function ReportsPage() {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title={REPORTS_TEXT.TITLE} />
-      <div className="grid max-w-md grid-cols-2 gap-3">
+      <div className="grid max-w-2xl grid-cols-2 gap-3 sm:grid-cols-3">
         <TextField
           label={REPORTS_TEXT.FROM}
           type="date"
@@ -75,6 +75,17 @@ export function ReportsPage() {
           min={report.range.from}
           onChange={event => report.setRange({ to: event.target.value })}
         />
+        {report.units.length ? (
+          <SelectField
+            label={REPORTS_TEXT.UNIT}
+            options={[
+              { value: '', label: REPORTS_TEXT.WHOLE_ORG },
+              ...report.units,
+            ]}
+            value={report.range.unitId}
+            onChange={event => report.setUnit(event.target.value)}
+          />
+        ) : null}
       </div>
       {report.hasError ? <ErrorNote text={REPORTS_TEXT.LOAD_ERROR} /> : null}
       {report.isLoading ? <LoadingRows /> : null}
