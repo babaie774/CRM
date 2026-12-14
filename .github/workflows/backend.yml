@@ -68,6 +68,9 @@ jobs:
       - run: npm test -- --maxWorkers=2
       - run: npm run architecture:check
       - run: npm run migration:check:contract
+        env:
+          # Pull request: the branch it merges into. Push: the commit before the push.
+          MIGRATION_CONTRACT_BASE: ${{ github.base_ref && format('origin/{0}', github.base_ref) || github.event.before }}
       - run: npm run migration:run
       - run: npm run build
 
