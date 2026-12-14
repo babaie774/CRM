@@ -88,6 +88,8 @@ The CRM does not talk to the PBX directly. A small bridge next to the phone syst
 
 If the bridge is on the LAN (a private address), set `TELEPHONY_ALLOW_PRIVATE_DIALER=true` in `docker/.env.api`; otherwise private addresses are refused.
 
+The AI tools (marketing add-on) call the model API each business sets under Settings, AI. If that model, or the phone system that serves call recordings, is on the LAN, set `AI_ALLOW_PRIVATE_ENDPOINT=true` in `docker/.env.api`; otherwise private addresses are refused.
+
 ## Day-to-day
 
 - Deploy by hand: `cd /opt/crm && scripts/deploy/deploy.sh api <tag>` (or `web`, `all`).
