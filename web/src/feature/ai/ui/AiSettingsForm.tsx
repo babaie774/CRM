@@ -8,6 +8,7 @@ import { FormFooter } from '@/shared/components/base/FormFooter';
 import { Panel } from '@/shared/components/base/Panel';
 
 import { AI_TEXT as TEXT } from '../constants/ai-text';
+import { LOCAL_AI_DEFAULTS } from '../constants/local-ai';
 import type { AiSettings, QualityCriterion } from '../hooks/types';
 import type { useAiSettings } from '../hooks/useAiSettings';
 
@@ -48,6 +49,12 @@ export function AiSettingsForm({
       rows.map((row, at) => (at === index ? { ...row, ...changes } : row))
     );
 
+  const fillLocal = () => {
+    setBaseUrl(LOCAL_AI_DEFAULTS.baseUrl);
+    setChatModel(LOCAL_AI_DEFAULTS.chatModel);
+    setTranscribeModel(LOCAL_AI_DEFAULTS.transcribeModel);
+  };
+
   const submit = (event: FormEvent) => {
     event.preventDefault();
     save.run({
@@ -80,6 +87,12 @@ export function AiSettingsForm({
             value={baseUrl}
             onChange={event => setBaseUrl(event.target.value)}
           />
+          <div className="flex flex-col items-start gap-1">
+            <Button type="button" variant="secondary" onClick={fillLocal}>
+              {TEXT.USE_LOCAL}
+            </Button>
+            <Hint>{TEXT.LOCAL_HINT}</Hint>
+          </div>
           <TextField
             label={TEXT.API_KEY}
             type="password"

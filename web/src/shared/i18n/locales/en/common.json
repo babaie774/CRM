@@ -2809,5 +2809,7 @@
   "پوشش دارد": "Covered",
   "پوشش ندارد": "Not covered",
   "خطا در استعلام": "Check failed",
-  "ثبت شده": "Registered"
+  "ثبت شده": "Registered",
+  "استفاده از مدل نصب‌شده روی سرور": "Use the model installed on our server",
+  "اگر مدل داخلی و تبدیل گفتار فارسی روی سرور خود سازمان نصب شده، این دکمه نشانی و نام مدل‌ها را پر می‌کند. کلید API لازم نیست و با قطع اینترنت هم کار می‌کند.": "If the local model and Persian speech to text are installed on your organization's server, this button fills in the address and model names. No API key is needed, and it keeps working when the internet is down."
 }
