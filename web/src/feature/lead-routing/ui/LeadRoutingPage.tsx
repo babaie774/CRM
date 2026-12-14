@@ -3,6 +3,7 @@
 import { useState } from 'react';
 
 import { Chip } from '@/shared/components/base/Chip';
+import { EditableList } from '@/shared/components/base/EditableList';
 import { Modal } from '@/shared/components/base/Modal';
 import { PageHeader } from '@/shared/components/base/PageHeader';
 import { ErrorNote, LoadingRows } from '@/shared/components/base/StateViews';
@@ -18,7 +19,6 @@ import { useLeadRouting } from '../hooks/useLeadRouting';
 import { joinTags } from '../utils/routing-form.utils';
 import { valueLabel } from '../utils/score-rule.utils';
 
-import { EditableList } from './EditableList';
 import { MemberForm } from './MemberForm';
 import { RoutingJobsPanel } from './RoutingJobsPanel';
 import { RuleForm } from './RuleForm';

@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { apiGet, apiSend } from '../http/request';
+import { apiGet, apiPage, apiSend } from '../http/request';
 import { invalidateAreas, useTenantQuery } from '../shared/tenant-query';
 
 export type DealStatus = 'open' | 'won' | 'lost';
@@ -43,7 +43,71 @@ export interface SaveDealInput {
   expectedCloseDate?: string;
 }
 
+export type DealRequiredField =
+  'value' | 'expectedCloseDate' | 'probability' | 'notes' | 'competitors';
+
+export interface PipelineStage {
+  id: string;
+  name: string;
+  sortOrder: number;
+  probability: number;
+  staleDays: number | null;
+  requiredFields: DealRequiredField[];
+}
+
+export interface Pipeline {
+  id: string;
+  name: string;
+  isDefault: boolean;
+  stages: PipelineStage[];
+}
+
+export interface SaveStageInput {
+  id?: string;
+  name: string;
+  probability: number;
+  staleDays: number | null;
+  requiredFields: DealRequiredField[];
+}
+
+export interface SavePipelineInput {
+  name: string;
+  isDefault: boolean;
+  stages: SaveStageInput[];
+}
+
+export type DealSortField =
+  'createdAt' | 'value' | 'expectedCloseDate' | 'stageEnteredAt' | 'title';
+
+export interface DealRow extends Deal {
+  pipelineId: string;
+  stageName: string | null;
+  ownerUserId: string;
+  createdAt: string;
+}
+
+export interface DealListFilter {
+  page: number;
+  pipelineId?: string;
+  status?: DealStatus;
+  search?: string;
+  isStale?: boolean;
+  sortBy?: DealSortField;
+  sortDirection?: 'ASC' | 'DESC';
+}
+
 export const DEALS_AREA = 'deals';
+const DEAL_PAGE_LIMIT = 30;
+
+export const usePipelinesQuery = () =>
+  useTenantQuery([DEALS_AREA, 'pipelines'], () =>
+    apiGet<Pipeline[]>('/pipelines')
+  );
+
+export const useDealListQuery = (filter: DealListFilter) =>
+  useTenantQuery([DEALS_AREA, 'list', filter], () =>
+    apiPage<DealRow>('/deals', { ...filter, limit: DEAL_PAGE_LIMIT })
+  );
 
 export const useDealBoardQuery = () =>
   useTenantQuery([DEALS_AREA, 'board'], () => apiGet<Board>('/deals/board'));
@@ -83,3 +147,24 @@ export const useDealOrderMutation = () => {
     onSuccess: () => invalidateAreas(client, [DEALS_AREA, 'orders']),
   });
 };
+
+const usePipelineMutation = <T>(run: (input: T) => Promise<unknown>) => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: run,
+    onSuccess: () => invalidateAreas(client, [DEALS_AREA]),
+  });
+};
+
+export const useSavePipelineMutation = () =>
+  usePipelineMutation((input: SavePipelineInput & { id?: string }) => {
+    const { id, ...body } = input;
+    return id
+      ? apiSend<Pipeline>('PUT', `/pipelines/${id}`, body)
+      : apiSend<Pipeline>('POST', '/pipelines', body);
+  });
+
+export const useDeletePipelineMutation = () =>
+  usePipelineMutation((id: string) =>
+    apiSend<null>('DELETE', `/pipelines/${id}`)
+  );

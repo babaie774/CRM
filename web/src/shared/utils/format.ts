@@ -42,8 +42,13 @@ export const formatDateTime = (value: string | null): string =>
   value ? dateTimeFormat.format(new Date(value)) : '—';
 
 /** YYYY-MM-DD of today in the browser's time zone, for date inputs. */
-export const todayInputDate = (): string => {
-  const now = new Date();
+export const todayInputDate = (): string => daysAgoInputDate(0);
+
+const MS_IN_DAY = 86_400_000;
+
+/** YYYY-MM-DD of a day this many days before today, browser time zone. */
+export const daysAgoInputDate = (days: number): string => {
+  const now = new Date(Date.now() - days * MS_IN_DAY);
   const local = new Date(now.getTime() - now.getTimezoneOffset() * 60_000);
   return local.toISOString().slice(0, 10);
 };

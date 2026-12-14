@@ -2,12 +2,12 @@
 
 import { useState, type ReactNode } from 'react';
 
-import { Button } from '@/shared/components/base/Button';
-import { ConfirmModal } from '@/shared/components/base/ConfirmModal';
-import { Panel } from '@/shared/components/base/Panel';
-import { EmptyState } from '@/shared/components/base/StateViews';
+import { LIST_TEXT } from '@/shared/constants/list-text';
 
-import { ROUTING_TEXT } from '../constants/lead-routing-text';
+import { Button } from './Button';
+import { ConfirmModal } from './ConfirmModal';
+import { Panel } from './Panel';
+import { EmptyState } from './StateViews';
 
 export interface EditableRow {
   id: string;
@@ -29,7 +29,7 @@ interface EditableListProps {
   onDelete: (id: string, onDone: () => void) => void;
 }
 
-/** A panel of rows with edit and delete, used by every list on the page. */
+/** A panel of rows with edit and delete. */
 export function EditableList(props: EditableListProps) {
   const [deleting, setDeleting] = useState<EditableRow | null>(null);
   const close = () => setDeleting(null);
@@ -56,17 +56,17 @@ export function EditableList(props: EditableListProps) {
             <span className="flex gap-2">
               <Button
                 variant="secondary"
-                aria-label={`${ROUTING_TEXT.DELETE} ${row.title}`}
+                aria-label={`${LIST_TEXT.DELETE} ${row.title}`}
                 onClick={() => setDeleting(row)}
               >
-                {ROUTING_TEXT.DELETE}
+                {LIST_TEXT.DELETE}
               </Button>
               <Button
                 variant="secondary"
-                aria-label={`${ROUTING_TEXT.EDIT} ${row.title}`}
+                aria-label={`${LIST_TEXT.EDIT} ${row.title}`}
                 onClick={() => props.onEdit(row.id)}
               >
-                {ROUTING_TEXT.EDIT}
+                {LIST_TEXT.EDIT}
               </Button>
             </span>
           </li>
@@ -74,13 +74,13 @@ export function EditableList(props: EditableListProps) {
       </ul>
       {props.onAdd ? (
         <div className="mt-3 flex justify-end">
-          <Button onClick={props.onAdd}>{ROUTING_TEXT.NEW}</Button>
+          <Button onClick={props.onAdd}>{LIST_TEXT.NEW}</Button>
         </div>
       ) : null}
       <ConfirmModal
-        title={ROUTING_TEXT.CONFIRM_TITLE}
+        title={LIST_TEXT.CONFIRM_TITLE}
         message={deleting?.deleteMessage ?? ''}
-        confirmLabel={ROUTING_TEXT.DELETE}
+        confirmLabel={LIST_TEXT.DELETE}
         isOpen={deleting !== null}
         isBusy={props.isDeleting}
         error={props.deleteError}

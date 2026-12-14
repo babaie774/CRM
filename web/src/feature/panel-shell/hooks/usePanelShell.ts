@@ -9,8 +9,16 @@ import { NAVIGATION, type NavigationAccess } from '../constants/navigation';
 
 const LOGIN_PATH = '/login';
 
-const isActivePath = (pathname: string, href: string): boolean =>
-  href === '/' ? pathname === '/' : pathname.startsWith(href);
+const isUnder = (pathname: string, href: string): boolean =>
+  href === '/'
+    ? pathname === '/'
+    : pathname === href || pathname.startsWith(`${href}/`);
+
+/** The longest menu link that holds the page, so /reports/sales is not also /reports. */
+const activeHref = (pathname: string, hrefs: string[]): string | undefined =>
+  hrefs
+    .filter(href => isUnder(pathname, href))
+    .sort((a, b) => b.length - a.length)[0];
 
 export function usePanelShell() {
   const session = useSession();
@@ -23,9 +31,17 @@ export function usePanelShell() {
     managers: session.isManager,
     owner: session.isOwner,
   };
-  const items = NAVIGATION.filter(
+  const visible = NAVIGATION.filter(
     item => session.hasPackage(item.packageKey) && canOpen[item.access ?? 'all']
-  ).map(item => ({ ...item, isActive: isActivePath(pathname, item.href) }));
+  );
+  const current = activeHref(
+    pathname,
+    visible.map(item => item.href)
+  );
+  const items = visible.map(item => ({
+    ...item,
+    isActive: item.href === current,
+  }));
 
   const signOut = () =>
     logout.mutate(undefined, { onSettled: () => router.replace(LOGIN_PATH) });
