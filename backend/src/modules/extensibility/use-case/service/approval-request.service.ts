@@ -2,11 +2,11 @@ import { AuditService } from '@modules/base/audit/use-case/service';
 import { TENANT_WIDE_ROLES } from '@modules/base/auth/domain/constant';
 import { AppException } from '@modules/base/error-monitoring/domain/exception';
 import { Page, PageRequest } from '@modules/base/repository/domain/interface';
+import { WhereOf } from '@modules/base/repository/domain/type';
 import { RequestContextService } from '@modules/base/request-context/use-case/service';
 
 import { Inject, Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
-import { FindOptionsWhere } from 'typeorm';
 
 import {
   APPROVAL_DECIDED_EVENT,
@@ -64,7 +64,7 @@ export class ApprovalRequestService {
     if (scope === 'all' && !TENANT_WIDE_ROLES.includes(actor.role)) {
       throw AppException.forbidden();
     }
-    const where: FindOptionsWhere<ApprovalRequest> = {
+    const where: WhereOf<ApprovalRequest> = {
       ...(query.status ? { status: query.status } : {}),
       ...(scope === 'mine' ? { requestedBy: actor.userId } : {}),
     };

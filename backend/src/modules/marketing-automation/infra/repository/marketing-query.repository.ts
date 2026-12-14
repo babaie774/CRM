@@ -95,7 +95,8 @@ export class MarketingQueryRepository implements MarketingQueryRepositoryPort {
   async countSegment(conditions: SegmentCondition[]): Promise<number> {
     const { where, params } = this.segmentWhere(conditions);
     const [row]: Row[] = await this.data.query(
-      `SELECT COUNT(*) AS count FROM contact c WHERE ${where}`,
+      `SELECT COUNT(*) AS count FROM contact c
+       WHERE c.tenant_id = $1 AND ${where}`,
       params
     );
     return Number(row?.count ?? 0);
@@ -107,7 +108,8 @@ export class MarketingQueryRepository implements MarketingQueryRepositoryPort {
   ): Promise<SegmentContact[]> {
     const { where, params } = this.segmentWhere(conditions);
     const rows: Row[] = await this.data.query(
-      `SELECT c.id, c.name FROM contact c WHERE ${where}
+      `SELECT c.id, c.name FROM contact c
+       WHERE c.tenant_id = $1 AND ${where}
        ORDER BY c.created_at DESC LIMIT ${param(params.length + 1)}`,
       [...params, limit]
     );
@@ -120,7 +122,8 @@ export class MarketingQueryRepository implements MarketingQueryRepositoryPort {
   ): Promise<string[]> {
     const { where, params } = this.segmentWhere(conditions);
     const rows: Row[] = await this.data.query(
-      `SELECT c.id FROM contact c WHERE ${where} AND ${REACHABLE}
+      `SELECT c.id FROM contact c
+       WHERE c.tenant_id = $1 AND ${where} AND ${REACHABLE}
        ORDER BY random() LIMIT ${param(params.length + 1)}`,
       [...params, limit]
     );
@@ -140,13 +143,13 @@ export class MarketingQueryRepository implements MarketingQueryRepositoryPort {
     where: string;
     params: unknown[];
   } {
+    // $1 is always the tenant; every query above filters c.tenant_id = $1.
     const params: unknown[] = [this.context.getTenantId()];
     const filters = conditions.map(condition => {
       params.push(condition.value);
       return SEGMENT_FILTERS[condition.field](param(params.length));
     });
-    const base =
-      'c.tenant_id = $1 AND c.deleted_at IS NULL AND c.merged_into_id IS NULL';
+    const base = 'c.deleted_at IS NULL AND c.merged_into_id IS NULL';
     return { where: [base, ...filters].join(' AND '), params };
   }
 }

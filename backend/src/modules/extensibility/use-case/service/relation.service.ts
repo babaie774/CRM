@@ -1,11 +1,11 @@
 import { AppException } from '@modules/base/error-monitoring/domain/exception';
+import { anyOf } from '@modules/base/repository/domain/type';
 import {
   CONTACT_REFERENCE_PORT,
   ContactReferencePort,
 } from '@modules/contact/use-case/port';
 
 import { Inject, Injectable } from '@nestjs/common';
-import { In } from 'typeorm';
 
 import { EXTENSIBILITY_MESSAGES as MSG } from '../../domain/constant';
 import {
@@ -99,7 +99,7 @@ export class RelationService {
     ];
     if (rows.length === 0) return [];
     const relations = await this.relations.findAll({
-      id: In([...new Set(rows.map(row => row.relationTypeId))]),
+      id: anyOf([...new Set(rows.map(row => row.relationTypeId))]),
     });
     const byId = new Map(relations.map(row => [row.id, row]));
     const otherIds = rows.map(row =>
@@ -175,7 +175,9 @@ export class RelationService {
   }
 
   private async titlesOf(ids: string[]): Promise<Map<string, string>> {
-    const records = await this.store.of(ObjectRecord).findAll({ id: In(ids) });
+    const records = await this.store
+      .of(ObjectRecord)
+      .findAll({ id: anyOf(ids) });
     const titles = new Map(records.map(row => [row.id, row.title]));
     const rest = ids.filter(id => !titles.has(id));
     if (rest.length > 0) {

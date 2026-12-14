@@ -2,6 +2,7 @@ import { AuditAction } from '@modules/base/audit/domain/enum';
 import { AuditService } from '@modules/base/audit/use-case/service';
 import { AppException } from '@modules/base/error-monitoring/domain/exception';
 import { Page, PageRequest } from '@modules/base/repository/domain/interface';
+import { containsText } from '@modules/base/repository/domain/type';
 import { RequestContextService } from '@modules/base/request-context/use-case/service';
 import {
   CONTACT_REFERENCE_PORT,
@@ -9,7 +10,6 @@ import {
 } from '@modules/contact/use-case/port';
 
 import { Inject, Injectable } from '@nestjs/common';
-import { ILike } from 'typeorm';
 
 import {
   EXT_AUDIT_RECORD,
@@ -55,7 +55,7 @@ export class ObjectRecordService {
         typeId: type.id,
         ...(query.state ? { state: query.state } : {}),
         ...(query.contactId ? { contactId: query.contactId } : {}),
-        ...(search ? { title: ILike(`%${search}%`) } : {}),
+        ...(search ? { title: containsText(search) } : {}),
       },
       page
     );

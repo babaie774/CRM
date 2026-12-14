@@ -24,18 +24,20 @@ const PAID_SQL = `
      AND ($4::timestamptz IS NULL OR p.paid_at < $4)
    GROUP BY i.contact_id`;
 
-const INVOICES_WHERE = `
-   WHERE tenant_id = $1 AND deleted_at IS NULL AND kind = 'invoice'
-     AND status <> 'draft' AND contact_id = ANY($2::uuid[])`;
-
 const INVOICES_SQL = `
   SELECT id, number, contact_id, issue_date::text AS issue_date, status,
          total, paid_total
-    FROM invoice ${INVOICES_WHERE}
+    FROM invoice
+   WHERE tenant_id = $1 AND deleted_at IS NULL AND kind = 'invoice'
+     AND status <> 'draft' AND contact_id = ANY($2::uuid[])
    ORDER BY issue_date DESC, number DESC
    LIMIT $3 OFFSET $4`;
 
-const INVOICES_COUNT_SQL = `SELECT COUNT(*)::int AS total FROM invoice ${INVOICES_WHERE}`;
+const INVOICES_COUNT_SQL = `
+  SELECT COUNT(*)::int AS total
+    FROM invoice
+   WHERE tenant_id = $1 AND deleted_at IS NULL AND kind = 'invoice'
+     AND status <> 'draft' AND contact_id = ANY($2::uuid[])`;
 
 interface InvoiceRow {
   id: string;

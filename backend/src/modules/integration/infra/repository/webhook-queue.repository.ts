@@ -37,7 +37,7 @@ export class WebhookQueueRepository implements WebhookQueueRepositoryPort {
       `UPDATE webhook_delivery AS d
        SET status = $1, updated_at = now()
        FROM webhook_endpoint AS e
-       WHERE d.endpoint_id = e.id AND d.id IN (
+       WHERE d.endpoint_id = e.id AND e.tenant_id = d.tenant_id AND d.id IN (
          SELECT id FROM webhook_delivery
          WHERE status = $2 AND next_attempt_at <= $3 AND deleted_at IS NULL
          ORDER BY next_attempt_at

@@ -1,5 +1,6 @@
 import { AuditService } from '@modules/base/audit/use-case/service';
 import { AppException } from '@modules/base/error-monitoring/domain/exception';
+import { anyOf } from '@modules/base/repository/domain/type';
 import { RequestContextService } from '@modules/base/request-context/use-case/service';
 import {
   CONTACT_REFERENCE_PORT,
@@ -7,7 +8,6 @@ import {
 } from '@modules/contact/use-case/port';
 
 import { Inject, Injectable } from '@nestjs/common';
-import { In } from 'typeorm';
 
 import {
   BOOKING_MAX_HOURS,
@@ -87,7 +87,10 @@ export class BookingService {
       throw AppException.badRequest(MSG.BOOKING_TIME_INVALID);
     }
     const ids = [...new Set(input.resourceIds)];
-    const active = await this.resources.count({ id: In(ids), isActive: true });
+    const active = await this.resources.count({
+      id: anyOf(ids),
+      isActive: true,
+    });
     if (active !== ids.length) {
       throw AppException.badRequest(MSG.RESOURCE_NOT_FOUND);
     }
