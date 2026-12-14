@@ -57,3 +57,5 @@ export function useTicketDetail(id: string) {
       ),
   };
 }
+
+export type TicketDetailState = ReturnType<typeof useTicketDetail>;

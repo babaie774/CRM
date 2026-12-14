@@ -65,3 +65,5 @@ export function useLeadDetail(id: string) {
     take: () => (userId ? assign.mutate({ id, userId }) : undefined),
   };
 }
+
+export type LeadDetailState = ReturnType<typeof useLeadDetail>;

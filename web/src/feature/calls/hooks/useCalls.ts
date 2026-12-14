@@ -120,3 +120,5 @@ export function useDial() {
     run: (input: { number?: string; contactId?: string }) => dial.mutate(input),
   };
 }
+
+export type CallsState = ReturnType<typeof useCalls>;

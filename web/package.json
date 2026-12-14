@@ -14,7 +14,9 @@
     "format": "prettier --write 'src/**/*.{ts,tsx,json,css}'",
     "typecheck": "tsc --noEmit",
     "check:env": "node scripts/validate-env.js",
-    "validate:imports": "node scripts/validate-imports.js"
+    "validate:imports": "node scripts/validate-imports.js",
+    "check:api-contract": "node scripts/check-api-contract.mjs",
+    "test": "node --experimental-transform-types --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./test/alias-loader.mjs --test 'src/**/*.test.ts'"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.7",

@@ -13,36 +13,12 @@ import { FormFooter } from '@/shared/components/base/FormFooter';
 import { Panel } from '@/shared/components/base/Panel';
 import type { MutationState } from '@/shared/hooks/mutation-state';
 
-import {
-  EXT_PATHS,
-  EXT_TEXT as TEXT,
-  FIELD_TYPE_LABELS,
-} from '../constants/ext-text';
-import type {
-  ObjectField,
-  ObjectState,
-  ObjectTypeInfo,
-  SaveObjectTypeInput,
-} from '../hooks/types';
+import { EXT_PATHS, EXT_TEXT as TEXT } from '../constants/ext-text';
+import type { ObjectTypeInfo, SaveObjectTypeInput } from '../hooks/types';
 
-import { joinList, splitList } from '../utils/record-values';
-
-import { Hint, RowBox } from './ext-ui';
+import { Hint } from './ext-ui';
 import { RoleChecks } from './RoleChecks';
-
-const FIELD_TYPE_OPTIONS = Object.entries(FIELD_TYPE_LABELS).map(
-  ([value, label]) => ({ value, label })
-);
-
-const NEW_FIELD: ObjectField = {
-  key: '',
-  label: '',
-  type: 'text',
-  options: [],
-  isRequired: false,
-  isPortalVisible: false,
-};
-const NEW_STATE: ObjectState = { key: '', label: '', next: [] };
+import { FieldRow, NEW_FIELD, NEW_STATE, StateRow } from './TypeEditorRows';
 
 const emptyDraft = (): SaveObjectTypeInput => ({
   key: '',
@@ -140,96 +116,16 @@ export function TypeEditor({
       <Panel title={TEXT.FIELDS}>
         <div className="flex flex-col gap-3">
           {draft.fields.map((field, index) => (
-            <RowBox
+            <FieldRow
               key={index}
-              removeLabel={TEXT.REMOVE}
+              field={field}
+              onChange={next =>
+                patch({ fields: replaceAt(draft.fields, index, next) })
+              }
               onRemove={() =>
                 patch({ fields: draft.fields.filter((_, at) => at !== index) })
               }
-            >
-              <div className="grid gap-2 sm:grid-cols-3">
-                <TextField
-                  label={TEXT.FIELD_LABEL}
-                  required
-                  value={field.label}
-                  onChange={event =>
-                    patch({
-                      fields: replaceAt(draft.fields, index, {
-                        ...field,
-                        label: event.target.value,
-                      }),
-                    })
-                  }
-                />
-                <TextField
-                  label={TEXT.KEY}
-                  required
-                  dir="ltr"
-                  value={field.key}
-                  onChange={event =>
-                    patch({
-                      fields: replaceAt(draft.fields, index, {
-                        ...field,
-                        key: event.target.value,
-                      }),
-                    })
-                  }
-                />
-                <SelectField
-                  label={TEXT.FIELD_TYPE}
-                  options={FIELD_TYPE_OPTIONS}
-                  value={field.type}
-                  onChange={event =>
-                    patch({
-                      fields: replaceAt(draft.fields, index, {
-                        ...field,
-                        type: event.target.value as ObjectField['type'],
-                      }),
-                    })
-                  }
-                />
-              </div>
-              {field.type === 'select' ? (
-                <TextField
-                  label={TEXT.OPTIONS}
-                  defaultValue={joinList(field.options)}
-                  onBlur={event =>
-                    patch({
-                      fields: replaceAt(draft.fields, index, {
-                        ...field,
-                        options: splitList(event.target.value),
-                      }),
-                    })
-                  }
-                />
-              ) : null}
-              <div className="flex flex-wrap gap-4">
-                <CheckboxField
-                  label={TEXT.REQUIRED}
-                  checked={field.isRequired}
-                  onChange={isRequired =>
-                    patch({
-                      fields: replaceAt(draft.fields, index, {
-                        ...field,
-                        isRequired,
-                      }),
-                    })
-                  }
-                />
-                <CheckboxField
-                  label={TEXT.PORTAL_VISIBLE}
-                  checked={field.isPortalVisible}
-                  onChange={isPortalVisible =>
-                    patch({
-                      fields: replaceAt(draft.fields, index, {
-                        ...field,
-                        isPortalVisible,
-                      }),
-                    })
-                  }
-                />
-              </div>
-            </RowBox>
+            />
           ))}
           <div>
             <Button
@@ -244,9 +140,12 @@ export function TypeEditor({
       <Panel title={TEXT.STATES}>
         <div className="flex flex-col gap-3">
           {draft.states.map((state, index) => (
-            <RowBox
+            <StateRow
               key={index}
-              removeLabel={TEXT.REMOVE}
+              state={state}
+              onChange={next =>
+                patch({ states: replaceAt(draft.states, index, next) })
+              }
               onRemove={
                 draft.states.length > 1
                   ? () =>
@@ -255,50 +154,7 @@ export function TypeEditor({
                       })
                   : undefined
               }
-            >
-              <div className="grid gap-2 sm:grid-cols-3">
-                <TextField
-                  label={TEXT.FIELD_LABEL}
-                  required
-                  value={state.label}
-                  onChange={event =>
-                    patch({
-                      states: replaceAt(draft.states, index, {
-                        ...state,
-                        label: event.target.value,
-                      }),
-                    })
-                  }
-                />
-                <TextField
-                  label={TEXT.KEY}
-                  required
-                  dir="ltr"
-                  value={state.key}
-                  onChange={event =>
-                    patch({
-                      states: replaceAt(draft.states, index, {
-                        ...state,
-                        key: event.target.value,
-                      }),
-                    })
-                  }
-                />
-                <TextField
-                  label={TEXT.STATE_NEXT}
-                  dir="ltr"
-                  defaultValue={state.next.join(', ')}
-                  onBlur={event =>
-                    patch({
-                      states: replaceAt(draft.states, index, {
-                        ...state,
-                        next: splitList(event.target.value),
-                      }),
-                    })
-                  }
-                />
-              </div>
-            </RowBox>
+            />
           ))}
           <div className="flex flex-wrap items-end gap-3">
             <Button

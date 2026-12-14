@@ -11,11 +11,13 @@ on:
   pull_request:
     paths:
       - 'web/**'
+      - 'docs/api/openapi.json'
       - '.github/workflows/web.yml'
   push:
     branches: [main, develop]
     paths:
       - 'web/**'
+      - 'docs/api/openapi.json'
       - '.github/workflows/web.yml'
   workflow_dispatch:
 
@@ -45,6 +47,9 @@ jobs:
       - run: npx eslint --max-warnings=0 src
       - run: npm run typecheck
       - run: npm run validate:imports
+      # Every call in src/api must match the backend's contract file.
+      - run: npm run check:api-contract
+      - run: npm test
       - run: npm run build
 
   image:

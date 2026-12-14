@@ -3,10 +3,8 @@
 import Link from 'next/link';
 import { useState } from 'react';
 
-import { Button } from '@/shared/components/base/Button';
 import { Chip } from '@/shared/components/base/Chip';
 import { DataTable } from '@/shared/components/base/DataTable';
-import { CheckboxField, SelectField } from '@/shared/components/base/Field';
 import { Modal } from '@/shared/components/base/Modal';
 import { PageHeader } from '@/shared/components/base/PageHeader';
 import { Pagination } from '@/shared/components/base/Pagination';
@@ -28,13 +26,11 @@ import {
 import { useCalls } from '../hooks/useCalls';
 import type { Call } from '../hooks/types';
 
+import { CallFilters, CallRowActions } from './CallParts';
 import { CallResultForm } from './CallResultForm';
 import { CallStatsPanel } from './CallStatsPanel';
 import { DialPanel } from './DialPanel';
 import { TransferForm } from './TransferForm';
-
-const toOptions = (labels: Record<string, string>) =>
-  Object.entries(labels).map(([value, label]) => ({ value, label }));
 
 type Dialog = { kind: 'result' | 'transfer'; call: Call } | null;
 
@@ -62,53 +58,6 @@ export function CallsPage() {
       </span>
     );
 
-  const actions = (call: Call) => (
-    <span key="actions" className="flex gap-2">
-      <Button
-        variant={call.outcome ? 'secondary' : 'primary'}
-        aria-label={`${call.outcome ? TEXT.EDIT_RESULT : TEXT.RESULT} ${call.customerNumber}`}
-        onClick={() => setDialog({ kind: 'result', call })}
-      >
-        {call.outcome ? TEXT.EDIT_RESULT : TEXT.RESULT}
-      </Button>
-      <Button
-        variant="secondary"
-        aria-label={`${TEXT.TRANSFER} ${call.customerNumber}`}
-        onClick={() => setDialog({ kind: 'transfer', call })}
-      >
-        {TEXT.TRANSFER}
-      </Button>
-      {call.leadId ? null : (
-        <Button
-          variant="secondary"
-          isBusy={page.makeLead.isBusy}
-          aria-label={`${TEXT.MAKE_LEAD} ${call.customerNumber}`}
-          onClick={() => page.makeLead.run(call.id)}
-        >
-          {TEXT.MAKE_LEAD}
-        </Button>
-      )}
-      {page.hasAiTools ? (
-        <Link
-          href={`/ai/calls/${call.id}`}
-          aria-label={`${TEXT.AI_TOOLS} ${call.customerNumber}`}
-          className="inline-flex min-h-9 items-center rounded-md border border-line px-3 text-sm font-bold whitespace-nowrap focus-visible:outline-2 focus-visible:outline-accent"
-        >
-          {TEXT.AI_TOOLS}
-        </Link>
-      ) : null}
-      {call.hasRecording ? (
-        <Button
-          variant="secondary"
-          aria-label={`${TEXT.RECORDING} ${call.customerNumber}`}
-          onClick={() => page.openRecording.run(call.id)}
-        >
-          {TEXT.RECORDING}
-        </Button>
-      ) : null}
-    </span>
-  );
-
   const actionError =
     page.makeLead.error ?? page.openRecording.error ?? undefined;
 
@@ -117,42 +66,7 @@ export function CallsPage() {
       <PageHeader title={TEXT.TITLE} />
       <DialPanel />
       <div className="flex min-w-0 flex-col gap-4">
-        <div className="flex flex-wrap items-end gap-3">
-          <SelectField
-            label={TEXT.DIRECTION}
-            placeholder={TEXT.ALL}
-            options={toOptions(DIRECTION_LABELS)}
-            value={page.filter.direction ?? ''}
-            onChange={event =>
-              page.set({ direction: event.target.value || undefined })
-            }
-          />
-          <SelectField
-            label={TEXT.STATUS}
-            placeholder={TEXT.ALL}
-            options={toOptions(STATUS_LABELS)}
-            value={page.filter.status ?? ''}
-            onChange={event =>
-              page.set({ status: event.target.value || undefined })
-            }
-          />
-          <SelectField
-            label={TEXT.OUTCOME}
-            placeholder={TEXT.ALL}
-            options={toOptions(OUTCOME_LABELS)}
-            value={page.filter.outcome ?? ''}
-            onChange={event =>
-              page.set({ outcome: event.target.value || undefined })
-            }
-          />
-          <CheckboxField
-            label={TEXT.NEEDS_RESULT}
-            checked={Boolean(page.filter.needsResult)}
-            onChange={isChecked =>
-              page.set({ open: isChecked ? '1' : undefined })
-            }
-          />
-        </div>
+        <CallFilters page={page} />
         {actionError ? (
           <p role="alert" className="text-sm text-danger">
             {actionError}
@@ -196,7 +110,13 @@ export function CallsPage() {
                   </span>,
                   call.userName ?? TEXT.UNASSIGNED,
                   call.outcome ? OUTCOME_LABELS[call.outcome] : TEXT.NO_VALUE,
-                  actions(call),
+                  <CallRowActions
+                    key="actions"
+                    call={call}
+                    page={page}
+                    onResult={() => setDialog({ kind: 'result', call })}
+                    onTransfer={() => setDialog({ kind: 'transfer', call })}
+                  />,
                 ],
               }))}
             />
