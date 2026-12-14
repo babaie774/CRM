@@ -108,6 +108,9 @@ export function CustomFieldSettings() {
                     {field.isArchived ? (
                       <Chip label={CUSTOM_FIELDS_TEXT.ARCHIVED} />
                     ) : null}
+                    {field.isPortalVisible ? (
+                      <Chip label={CUSTOM_FIELDS_TEXT.IN_PORTAL} tone="info" />
+                    ) : null}
                   </td>
                   <td className="px-4 py-2 whitespace-nowrap">
                     {field.section ?? CUSTOM_FIELDS_TEXT.GENERAL_SECTION}
@@ -164,6 +167,7 @@ export function CustomFieldSettings() {
       >
         <CustomFieldForm
           field={current}
+          canPublish={settings.entityType === 'contact'}
           others={settings.fields.filter(field => field.id !== current?.id)}
           isSaving={settings.isSaving}
           error={settings.saveError}

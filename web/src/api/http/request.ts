@@ -38,8 +38,16 @@ interface RequestOptions {
 const NETWORK_ERROR_MESSAGE = 'ارتباط با سرور برقرار نشد';
 const NETWORK_ERROR_CODE = 'NETWORK_ERROR';
 const UNAUTHORIZED = 401;
-const REFRESH_PATH = '/auth/refresh';
-const AUTH_PATH_PREFIX = '/auth/';
+/** Staff and portal customers have separate sessions and refresh routes. */
+const PORTAL_PATH_PREFIX = '/portal/';
+const SESSION_KINDS = {
+  staff: { refreshPath: '/auth/refresh', authPrefix: '/auth/' },
+  portal: { refreshPath: '/portal/auth/refresh', authPrefix: '/portal/auth/' },
+} as const;
+type SessionKind = keyof typeof SESSION_KINDS;
+
+const sessionKind = (path: string): SessionKind =>
+  path.startsWith(PORTAL_PATH_PREFIX) ? 'portal' : 'staff';
 
 const buildUrl = (path: string, query?: QueryParams): string => {
   const params = new URLSearchParams();
@@ -78,17 +86,19 @@ async function send<T>(
   return { response, body };
 }
 
-let refreshing: Promise<boolean> | null = null;
+const refreshing: Partial<Record<SessionKind, Promise<boolean>>> = {};
 
-/** One refresh at a time; parallel 401s wait for the same attempt. */
-const refreshSession = (): Promise<boolean> => {
-  refreshing ??= send<unknown>(REFRESH_PATH, { method: 'POST' })
+/** One refresh at a time per session; parallel 401s wait for the same attempt. */
+const refreshSession = (kind: SessionKind): Promise<boolean> => {
+  refreshing[kind] ??= send<unknown>(SESSION_KINDS[kind].refreshPath, {
+    method: 'POST',
+  })
     .then(({ response }) => response.ok)
     .catch(() => false)
     .finally(() => {
-      refreshing = null;
+      delete refreshing[kind];
     });
-  return refreshing;
+  return refreshing[kind];
 };
 
 async function request<T>(
@@ -96,10 +106,11 @@ async function request<T>(
   options: RequestOptions
 ): Promise<ApiEnvelope<T>> {
   let result = await send<T>(path, options);
+  const kind = sessionKind(path);
   const canRefresh =
     result.response.status === UNAUTHORIZED &&
-    !path.startsWith(AUTH_PATH_PREFIX);
-  if (canRefresh && (await refreshSession())) {
+    !path.startsWith(SESSION_KINDS[kind].authPrefix);
+  if (canRefresh && (await refreshSession(kind))) {
     result = await send<T>(path, options);
   }
   const { response, body } = result;
@@ -151,6 +162,34 @@ export async function apiUpload<T>(
   form.append('file', file);
   const envelope = await request<T>(path, { method: 'POST', form, query });
   return envelope.data as T;
+}
+
+/**
+ * A file answer (for example CSV) of a POST that changes state, so it can't be
+ * a plain link. Errors still come as the JSON envelope.
+ */
+export async function apiDownload(path: string): Promise<Blob> {
+  let response: Response;
+  try {
+    response = await fetch(buildUrl(path), {
+      method: 'POST',
+      credentials: 'include',
+      cache: 'no-store',
+    });
+  } catch {
+    throw new ApiError(NETWORK_ERROR_MESSAGE, 0, NETWORK_ERROR_CODE);
+  }
+  if (!response.ok) {
+    const body = (await response
+      .json()
+      .catch(() => null)) as ApiEnvelope<unknown> | null;
+    throw new ApiError(
+      body?.message ?? NETWORK_ERROR_MESSAGE,
+      response.status,
+      body?.errorCode ?? NETWORK_ERROR_CODE
+    );
+  }
+  return response.blob();
 }
 
 /** A same-origin link the browser opens with the session cookie. */

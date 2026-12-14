@@ -105,6 +105,7 @@ export function AttachmentsPanel({
       </form>
       {files.isLoading ? <LoadingRows /> : null}
       {files.hasError ? <ErrorNote text={ATTACHMENTS_TEXT.LOAD_ERROR} /> : null}
+      {files.publishError ? <ErrorNote text={files.publishError} /> : null}
       {!files.isLoading && files.items.length === 0 ? (
         <EmptyState text={ATTACHMENTS_TEXT.EMPTY} />
       ) : null}
@@ -130,15 +131,36 @@ export function AttachmentsPanel({
                 {item.uploadedByName
                   ? ` · ${ATTACHMENTS_TEXT.BY} ${item.uploadedByName}`
                   : ''}
+                {item.isPortalVisible ? ` · ${ATTACHMENTS_TEXT.IN_PORTAL}` : ''}
               </p>
             </div>
-            <Button
-              variant="ghost"
-              aria-label={ATTACHMENTS_TEXT.DELETE(item.fileName)}
-              onClick={() => setToDelete(item)}
-            >
-              {ATTACHMENTS_TEXT.DELETE_CONFIRM}
-            </Button>
+            <div className="flex flex-wrap gap-1">
+              {files.canPublish ? (
+                <Button
+                  variant="ghost"
+                  aria-label={
+                    item.isPortalVisible
+                      ? ATTACHMENTS_TEXT.UNPUBLISH(item.fileName)
+                      : ATTACHMENTS_TEXT.PUBLISH(item.fileName)
+                  }
+                  isBusy={files.publishingId === item.id}
+                  onClick={() =>
+                    files.setPublished(item.id, !item.isPortalVisible)
+                  }
+                >
+                  {item.isPortalVisible
+                    ? ATTACHMENTS_TEXT.UNPUBLISH_SHORT
+                    : ATTACHMENTS_TEXT.PUBLISH_SHORT}
+                </Button>
+              ) : null}
+              <Button
+                variant="ghost"
+                aria-label={ATTACHMENTS_TEXT.DELETE(item.fileName)}
+                onClick={() => setToDelete(item)}
+              >
+                {ATTACHMENTS_TEXT.DELETE_CONFIRM}
+              </Button>
+            </div>
           </li>
         ))}
       </ul>

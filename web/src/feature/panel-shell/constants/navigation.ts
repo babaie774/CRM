@@ -28,6 +28,30 @@ export const NAVIGATION: NavigationItem[] = [
     access: 'managers',
   },
   {
+    href: '/settings/portal',
+    label: 'پورتال مشتری',
+    packageKey: 'core',
+    access: 'managers',
+  },
+  {
+    href: '/settings/accounting',
+    label: 'اتصال به حسابداری',
+    packageKey: 'core',
+    access: 'managers',
+  },
+  {
+    href: '/settings/automation',
+    label: 'اجرای خودکارها',
+    packageKey: 'core',
+    access: 'managers',
+  },
+  {
+    href: '/settings/trash',
+    label: 'سطل بازیافت',
+    packageKey: 'core',
+    access: 'managers',
+  },
+  {
     href: '/settings/integrations',
     label: 'اتصال‌ها و وب‌هوک',
     packageKey: 'core',

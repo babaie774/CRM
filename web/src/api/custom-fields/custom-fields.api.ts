@@ -35,6 +35,7 @@ export interface CustomField {
   type: CustomFieldType;
   options: string[];
   isRequired: boolean;
+  isPortalVisible: boolean;
   section: string | null;
   sortOrder: number;
   helpText: string | null;
@@ -53,6 +54,7 @@ export interface SaveCustomFieldInput {
   label: string;
   options?: string[];
   isRequired?: boolean;
+  isPortalVisible?: boolean;
   section?: string;
   helpText?: string;
   visibleRoles?: RoleType[];

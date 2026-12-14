@@ -24,6 +24,7 @@ const ROLES: { value: RoleType; label: string }[] = [
   { value: 'AGENT', label: CUSTOM_FIELDS_TEXT.ROLE_AGENT },
 ];
 const KEY_PATTERN = '[a-z][a-z0-9_]*';
+const REFERENCE_TYPES: CustomFieldType[] = ['contact_ref', 'product_ref'];
 
 export interface CustomFieldFormValues {
   key: string;
@@ -34,12 +35,14 @@ export interface CustomFieldFormValues {
   helpText?: string;
   formula?: string;
   isRequired: boolean;
+  isPortalVisible: boolean;
   visibleRoles: RoleType[];
   condition: { fieldKey: string; equals: string } | null;
 }
 
 interface CustomFieldFormProps {
   field?: CustomField;
+  canPublish: boolean;
   others: CustomField[];
   isSaving: boolean;
   error?: string;
@@ -48,6 +51,7 @@ interface CustomFieldFormProps {
 
 export function CustomFieldForm({
   field,
+  canPublish,
   others,
   isSaving,
   error,
@@ -61,6 +65,10 @@ export function CustomFieldForm({
   const [helpText, setHelpText] = useState(field?.helpText ?? '');
   const [formula, setFormula] = useState(field?.formula ?? '');
   const [isRequired, setIsRequired] = useState(field?.isRequired ?? false);
+  const [isPortalVisible, setIsPortalVisible] = useState(
+    field?.isPortalVisible ?? false
+  );
+  const showPortal = canPublish && !REFERENCE_TYPES.includes(type);
   const [roles, setRoles] = useState<RoleType[]>(field?.visibleRoles ?? []);
   const [conditionKey, setConditionKey] = useState(
     field?.condition?.fieldKey ?? ''
@@ -80,6 +88,7 @@ export function CustomFieldForm({
       helpText: helpText.trim() || undefined,
       formula: type === 'computed' ? formula.trim() : undefined,
       isRequired: type === 'computed' ? false : isRequired,
+      isPortalVisible: showPortal && isPortalVisible,
       visibleRoles: roles,
       condition: conditionKey
         ? { fieldKey: conditionKey, equals: conditionValue.trim() }
@@ -210,6 +219,21 @@ export function CustomFieldForm({
             className="size-6 focus-visible:outline-2 focus-visible:outline-accent"
           />
           {CUSTOM_FIELDS_TEXT.IS_REQUIRED}
+        </label>
+      ) : null}
+      {showPortal ? (
+        <label className="flex min-h-6 items-center gap-2 text-sm sm:col-span-2">
+          <input
+            type="checkbox"
+            checked={isPortalVisible}
+            aria-describedby="portal-visible-hint"
+            onChange={event => setIsPortalVisible(event.target.checked)}
+            className="size-6 focus-visible:outline-2 focus-visible:outline-accent"
+          />
+          {CUSTOM_FIELDS_TEXT.IS_PORTAL_VISIBLE}
+          <span id="portal-visible-hint" className="text-xs text-muted">
+            ({CUSTOM_FIELDS_TEXT.PORTAL_HINT})
+          </span>
         </label>
       ) : null}
       {error ? (

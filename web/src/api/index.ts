@@ -17,3 +17,8 @@ export * from './integrations/integrations.api';
 export * from './orders/orders.api';
 export * from './reports/reports.api';
 export * from './search/search.api';
+export * from './trash/trash.api';
+export * from './automation/automation.api';
+export * from './accounting/accounting.api';
+export * from './portal/portal-accounts.api';
+export * from './portal/portal.api';

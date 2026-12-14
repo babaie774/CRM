@@ -9,6 +9,7 @@ const LOGIN_PATH = '/login';
  * convenience: the backend checks every request (panel-security.mdc). The
  * refresh cookie is scoped to /api/auth and never reaches this proxy, so the
  * login page first tries a silent refresh and returns to `next` on success.
+ * The customer portal (`/portal`) has its own session and sign-in pages.
  */
 export function proxy(request: NextRequest) {
   if (request.cookies.has(ACCESS_COOKIE)) return NextResponse.next();
@@ -20,5 +21,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!login|_next/|favicon.ico|fonts/).*)'],
+  matcher: ['/((?!login|portal|_next/|favicon.ico|fonts/).*)'],
 };

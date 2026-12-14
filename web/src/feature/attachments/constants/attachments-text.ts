@@ -16,6 +16,11 @@ export const ATTACHMENTS_TEXT = {
   DELETE_CONFIRM: 'حذف',
   BY: 'بارگذاری:',
   KILOBYTES: 'کیلوبایت',
+  IN_PORTAL: 'در پورتال مشتری',
+  PUBLISH: (name: string) => `نمایش ${name} در پورتال مشتری`,
+  UNPUBLISH: (name: string) => `برداشتن ${name} از پورتال مشتری`,
+  PUBLISH_SHORT: 'نمایش در پورتال',
+  UNPUBLISH_SHORT: 'برداشتن از پورتال',
 } as const;
 
 export const VISIBILITY_LABELS: Record<AttachmentVisibility, string> = {

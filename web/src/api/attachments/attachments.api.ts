@@ -13,6 +13,7 @@ export interface Attachment {
   mimeType: string;
   sizeBytes: number;
   visibility: AttachmentVisibility;
+  isPortalVisible: boolean;
   uploadedByUserId: string;
   uploadedByName: string | null;
   createdAt: string;
@@ -47,6 +48,18 @@ export const useDeleteAttachmentMutation = () => {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => apiSend<null>('DELETE', `/attachments/${id}`),
+    onSuccess: () => invalidateAreas(client, [ATTACHMENTS_AREA]),
+  });
+};
+
+/** Contact files only: the customer sees a published file in the portal. */
+export const usePublishAttachmentMutation = () => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { id: string; isPortalVisible: boolean }) =>
+      apiSend<Attachment>('PATCH', `/attachments/${input.id}/portal`, {
+        isPortalVisible: input.isPortalVisible,
+      }),
     onSuccess: () => invalidateAreas(client, [ATTACHMENTS_AREA]),
   });
 };

@@ -1,6 +1,7 @@
 import { AttachmentsPanel } from '@/feature/attachments/ui/AttachmentsPanel';
 import { ContactProfile } from '@/feature/contacts/ui/ContactProfile';
 import { CustomFieldsPanel } from '@/feature/custom-fields/ui/CustomFieldsPanel';
+import { ContactPortalPanel } from '@/feature/portal-accounts/ui/ContactPortalPanel';
 
 export default async function ContactPage({
   params,
@@ -15,6 +16,7 @@ export default async function ContactPage({
         <>
           <CustomFieldsPanel entityType="contact" entityId={id} />
           <AttachmentsPanel relatedType="contact" relatedId={id} />
+          <ContactPortalPanel contactId={id} />
         </>
       }
     />
