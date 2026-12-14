@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 
 import { Button } from '@/shared/components/base/Button';
 import { Chip } from '@/shared/components/base/Chip';
@@ -25,16 +25,19 @@ import {
 import { useContactList } from '../hooks/useContactList';
 
 import { ContactForm } from './ContactForm';
+import { SendSmsForm } from './SendSmsForm';
 
 const STAGE_OPTIONS = Object.entries(STAGE_LABELS).map(([value, label]) => ({
   value,
   label,
 }));
 
-export function ContactList() {
+export function ContactList({ savedFilters }: { savedFilters?: ReactNode }) {
   const list = useContactList();
   const router = useRouter();
   const [isCreating, setIsCreating] = useState(false);
+  const [isTexting, setIsTexting] = useState(false);
+  const selectedCount = formatNumber(list.selected.length);
   const items = list.result?.items ?? [];
 
   return (
@@ -50,6 +53,7 @@ export function ContactList() {
       <div className="grid grid-cols-1 gap-3 rounded-lg border border-line bg-surface p-4 sm:grid-cols-3">
         <div className="sm:col-span-2">
           <TextField
+            key={list.searchKey}
             label={CONTACTS_TEXT.SEARCH}
             type="search"
             defaultValue={list.search}
@@ -63,7 +67,20 @@ export function ContactList() {
           value={list.stage}
           onChange={event => list.setStage(event.target.value)}
         />
+        {savedFilters ? (
+          <div className="sm:col-span-3">{savedFilters}</div>
+        ) : null}
       </div>
+      {list.selected.length > 0 ? (
+        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-info-soft bg-info-soft p-3">
+          <Button onClick={() => setIsTexting(true)}>
+            {CONTACTS_TEXT.BULK_SMS(selectedCount)}
+          </Button>
+          <Button variant="ghost" onClick={list.clearSelection}>
+            {CONTACTS_TEXT.CLEAR_SELECTION}
+          </Button>
+        </div>
+      ) : null}
       <section
         aria-label={CONTACTS_TEXT.TITLE}
         className="overflow-x-auto rounded-lg border border-line bg-surface"
@@ -77,6 +94,15 @@ export function ContactList() {
           <table className="w-full text-sm">
             <thead className="border-b border-line bg-page text-start text-muted">
               <tr>
+                <th scope="col" className="w-10 px-4 py-2">
+                  <input
+                    type="checkbox"
+                    aria-label={CONTACTS_TEXT.SELECT_ALL}
+                    checked={list.isAllSelected}
+                    onChange={list.toggleAll}
+                    className="size-6 focus-visible:outline-2 focus-visible:outline-accent"
+                  />
+                </th>
                 <th
                   scope="col"
                   className="px-4 py-2 text-start whitespace-nowrap"
@@ -112,10 +138,19 @@ export function ContactList() {
             <tbody className="divide-y divide-line">
               {items.map(contact => (
                 <tr key={contact.id} className="hover:bg-page">
+                  <td className="px-4 py-2">
+                    <input
+                      type="checkbox"
+                      aria-label={CONTACTS_TEXT.SELECT_ONE(contact.name)}
+                      checked={list.selected.includes(contact.id)}
+                      onChange={() => list.toggle(contact.id)}
+                      className="size-6 focus-visible:outline-2 focus-visible:outline-accent"
+                    />
+                  </td>
                   <td className="px-4 py-2 font-bold whitespace-nowrap">
                     <Link
                       href={`/contacts/${contact.id}`}
-                      className="hover:underline focus-visible:outline-2 focus-visible:outline-accent"
+                      className="inline-flex min-h-6 items-center hover:underline focus-visible:outline-2 focus-visible:outline-accent"
                     >
                       {contact.name}
                     </Link>
@@ -154,6 +189,13 @@ export function ContactList() {
           />
         </>
       ) : null}
+      <Modal
+        title={CONTACTS_TEXT.BULK_SMS(selectedCount)}
+        isOpen={isTexting}
+        onClose={() => setIsTexting(false)}
+      >
+        <SendSmsForm target={{ contactIds: list.selected }} />
+      </Modal>
       <Modal
         title={CONTACTS_TEXT.NEW}
         isOpen={isCreating}

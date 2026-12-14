@@ -5,11 +5,11 @@ import { useState, type FormEvent } from 'react';
 import { Button } from '@/shared/components/base/Button';
 import { SelectField, TextField } from '@/shared/components/base/Field';
 
-import { CONTACTS_TEXT, SMS_RESULT_TEXT } from '../constants/contacts-text';
-import { useSendSms } from '../hooks/useSendSms';
+import { CONTACTS_TEXT } from '../constants/contacts-text';
+import { useSendSms, type SmsTarget } from '../hooks/useSendSms';
 
-export function SendSmsForm({ contactId }: { contactId: string }) {
-  const sms = useSendSms(contactId);
+export function SendSmsForm({ target }: { target: SmsTarget }) {
+  const sms = useSendSms(target);
   const [text, setText] = useState('');
   const [variables, setVariables] = useState<Record<string, string>>({});
 
@@ -18,13 +18,15 @@ export function SendSmsForm({ contactId }: { contactId: string }) {
     sms.send(text, variables);
   };
 
-  if (sms.result) {
+  if (sms.resultText) {
     return (
       <div className="flex flex-col gap-3">
         <p role="status" className="text-sm font-bold">
-          {SMS_RESULT_TEXT[sms.result.status]}
+          {sms.resultText}
         </p>
-        <p className="rounded-md bg-page p-3 text-sm">{sms.result.body}</p>
+        {sms.resultBody ? (
+          <p className="rounded-md bg-page p-3 text-sm">{sms.resultBody}</p>
+        ) : null}
         <div className="flex justify-end">
           <Button variant="secondary" onClick={sms.reset}>
             {CONTACTS_TEXT.SMS_AGAIN}

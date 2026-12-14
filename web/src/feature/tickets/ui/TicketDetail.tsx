@@ -41,7 +41,14 @@ function InfoRow({ label, value }: { label: string; value: ReactNode }) {
   );
 }
 
-export function TicketDetail({ id }: { id: string }) {
+export function TicketDetail({
+  id,
+  aside,
+}: {
+  id: string;
+  /** Record panels composed by the route (custom fields, files). */
+  aside?: ReactNode;
+}) {
   const detail = useTicketDetail(id);
   const [reply, setReply] = useState('');
   const [isInternal, setIsInternal] = useState(false);
@@ -294,6 +301,9 @@ export function TicketDetail({ id }: { id: string }) {
           ) : null}
         </Panel>
       </div>
+      {aside ? (
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">{aside}</div>
+      ) : null}
       <Modal
         title={TICKET_DETAIL_TEXT.ESCALATE}
         isOpen={isEscalating}

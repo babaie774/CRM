@@ -13,6 +13,7 @@ export interface Activity {
   outcome: string | null;
   occurredAt: string;
   ownerName: string | null;
+  mentionedUserIds: string[];
 }
 
 export interface SaveActivityInput {
@@ -20,6 +21,7 @@ export interface SaveActivityInput {
   contactId: string;
   subject?: string;
   body?: string;
+  mentionedUserIds?: string[];
 }
 
 export const ACTIVITIES_AREA = 'activities';

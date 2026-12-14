@@ -8,6 +8,14 @@ export const CONTACTS_TEXT = {
   SMS_TEXT: 'متن پیامک',
   SMS_SEND: 'ارسال',
   SMS_AGAIN: 'پیامک دیگر',
+  BULK_SMS: (count: string) => `پیامک به ${count} مخاطب انتخاب‌شده`,
+  BULK_RESULT: (queued: string, skipped: string) =>
+    `${queued} پیامک در صف ارسال قرار گرفت؛ ${skipped} مخاطب بی‌شماره یا لغو اشتراک‌کرده کنار گذاشته شد`,
+  SELECT_ALL: 'انتخاب همه این صفحه',
+  SELECT_ONE: (name: string) => `انتخاب ${name}`,
+  CLEAR_SELECTION: 'لغو انتخاب',
+  MENTION: 'خبر دادن به همکاران',
+  MENTIONED: 'خبر داده شد به',
   TITLE: 'مخاطبان',
   NEW: 'مخاطب تازه',
   SEARCH: 'جستجو در نام، تلفن یا ایمیل',
@@ -74,6 +82,8 @@ export const ACTIVITY_LABELS: Record<ActivityType, string> = {
 };
 
 export const SMS_RESULT_TEXT: Record<MessageStatus, string> = {
+  queued: 'پیامک در صف ارسال است',
+  sending: 'پیامک در حال ارسال است',
   sent: 'پیامک ارسال شد',
   failed: 'ارسال پیامک ناموفق بود؛ در سابقه پیام‌ها ثبت شد',
   skipped: 'سرویس پیامک هنوز تنظیم نشده؛ پیام فقط در سابقه ثبت شد',

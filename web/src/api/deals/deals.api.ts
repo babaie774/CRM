@@ -73,3 +73,13 @@ export const useLoseDealMutation = () =>
   useDealMutation((input: { id: string; reason: string }) =>
     apiSend<Deal>('POST', `/deals/${input.id}/lost`, { reason: input.reason })
   );
+
+/** Idempotent: a won deal has at most one order. */
+export const useDealOrderMutation = () => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) =>
+      apiSend<{ id: string; number: number }>('POST', `/deals/${id}/order`),
+    onSuccess: () => invalidateAreas(client, [DEALS_AREA, 'orders']),
+  });
+};

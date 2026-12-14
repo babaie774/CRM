@@ -1,4 +1,6 @@
+import { AttachmentsPanel } from '@/feature/attachments/ui/AttachmentsPanel';
 import { ContactProfile } from '@/feature/contacts/ui/ContactProfile';
+import { CustomFieldsPanel } from '@/feature/custom-fields/ui/CustomFieldsPanel';
 
 export default async function ContactPage({
   params,
@@ -6,5 +8,15 @@ export default async function ContactPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  return <ContactProfile id={id} />;
+  return (
+    <ContactProfile
+      id={id}
+      aside={
+        <>
+          <CustomFieldsPanel entityType="contact" entityId={id} />
+          <AttachmentsPanel relatedType="contact" relatedId={id} />
+        </>
+      }
+    />
+  );
 }

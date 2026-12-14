@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useEffect, useRef } from 'react';
 
 import type { BoardColumn, Deal } from '../hooks/types';
 import { Button } from '@/shared/components/base/Button';
@@ -12,6 +13,7 @@ interface DealCardProps {
   deal: Deal;
   columns: BoardColumn[];
   isBusy: boolean;
+  isFocused: boolean;
   onMove: (stageId: string) => void;
   onWin: () => void;
   onLose: () => void;
@@ -21,14 +23,22 @@ export function DealCard({
   deal,
   columns,
   isBusy,
+  isFocused,
   onMove,
   onWin,
   onLose,
 }: DealCardProps) {
+  const cardRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (isFocused) cardRef.current?.scrollIntoView({ block: 'center' });
+  }, [isFocused]);
+
   return (
     <article
+      ref={cardRef}
       aria-busy={isBusy}
-      className={`rounded-md border bg-surface p-3 text-sm ${deal.isStale ? 'border-danger' : 'border-line'}`}
+      aria-current={isFocused ? 'true' : undefined}
+      className={`rounded-md border bg-surface p-3 text-sm ${deal.isStale ? 'border-danger' : 'border-line'} ${isFocused ? 'ring-2 ring-accent' : ''}`}
     >
       {deal.isStale ? (
         <p className="mb-2 rounded bg-danger-soft px-2 py-1 text-xs font-bold text-danger">
@@ -38,7 +48,7 @@ export function DealCard({
       <h3 className="font-bold">{deal.title}</h3>
       <Link
         href={`/contacts/${deal.contactId}`}
-        className="text-xs text-muted hover:underline"
+        className="inline-flex min-h-6 items-center text-xs text-muted hover:underline"
       >
         {deal.contactName ?? '—'}
       </Link>

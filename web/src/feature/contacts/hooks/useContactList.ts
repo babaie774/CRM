@@ -1,9 +1,13 @@
 'use client';
 
+import { useState } from 'react';
+
 import { useContactListQuery, type LifecycleStage } from '@/api';
 import { useUrlState } from '@/shared/hooks/useUrlState';
 
 import { STAGE_LABELS } from '../constants/contacts-text';
+
+const TYPED_MEMORY = 20;
 
 const isStage = (value: string): value is LifecycleStage =>
   value in STAGE_LABELS;
@@ -20,14 +24,49 @@ export function useContactList() {
     page,
   });
 
+  const [selected, setSelected] = useState<string[]>([]);
+  const [typed, setTyped] = useState<string[]>([search]);
+  const [seen, setSeen] = useState(search);
+  const [searchKey, setSearchKey] = useState(0);
+  if (seen !== search) {
+    setSeen(search);
+    if (!typed.includes(search)) {
+      setTyped([search]);
+      setSearchKey(key => key + 1);
+    }
+  }
+  const pageIds = (query.data?.items ?? []).map(contact => contact.id);
+  const isAllSelected =
+    pageIds.length > 0 && pageIds.every(id => selected.includes(id));
+
   return {
+    selected,
+    isAllSelected,
+    toggle: (id: string) =>
+      setSelected(current =>
+        current.includes(id)
+          ? current.filter(item => item !== id)
+          : [...current, id]
+      ),
+    toggleAll: () =>
+      setSelected(current =>
+        isAllSelected
+          ? current.filter(id => !pageIds.includes(id))
+          : [...new Set([...current, ...pageIds])]
+      ),
+    clearSelection: () => setSelected([]),
     search,
     stage: stage ?? '',
     page,
     result: query.data,
     isLoading: query.isPending,
     hasError: query.isError,
-    setSearch: (value: string) => url.set({ search: value, page: undefined }),
+    /** Changes when the search is set from outside the box (a saved filter). */
+    searchKey,
+    setSearch: (value: string) => {
+      setTyped(current => [...current.slice(-TYPED_MEMORY), value]);
+      url.set({ search: value, page: undefined });
+    },
     setStage: (value: string) => url.set({ stage: value, page: undefined }),
     setPage: (value: number) => url.set({ page: value }),
   };

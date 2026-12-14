@@ -14,5 +14,6 @@ export function useSession() {
     isSignedOut: profile.isError,
     hasPackage: (key: PackageKey) => Boolean(data?.packages.includes(key)),
     isManager: Boolean(data && MANAGER_ROLES.includes(data.role)),
+    isOwner: data?.role === 'OWNER',
   };
 }

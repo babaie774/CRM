@@ -65,6 +65,29 @@ export function PipelineBoard() {
       {pipeline.isLoading ? <LoadingRows /> : null}
       {pipeline.hasError ? <ErrorNote text={PIPELINE_TEXT.LOAD_ERROR} /> : null}
       {pipeline.actionError ? <ErrorNote text={pipeline.actionError} /> : null}
+      {pipeline.wonDeal ? (
+        <div
+          role="status"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-good-soft bg-good-soft p-3 text-sm"
+        >
+          <p className="font-bold">
+            {PIPELINE_TEXT.WON_NOTE(pipeline.wonDeal.title)}
+          </p>
+          <div className="flex gap-2">
+            <Button
+              isBusy={pipeline.isOrdering}
+              onClick={() =>
+                pipeline.wonDeal && pipeline.createOrder(pipeline.wonDeal.id)
+              }
+            >
+              {PIPELINE_TEXT.CREATE_ORDER}
+            </Button>
+            <Button variant="ghost" onClick={pipeline.dismissWon}>
+              {PIPELINE_TEXT.LATER}
+            </Button>
+          </div>
+        </div>
+      ) : null}
       <div
         className="grid grid-cols-1 gap-3 md:grid-cols-[repeat(var(--columns),minmax(0,1fr))]"
         style={{
@@ -96,7 +119,8 @@ export function PipelineBoard() {
                 columns={pipeline.columns}
                 isBusy={pipeline.busyDealId === deal.id}
                 onMove={stageId => pipeline.moveDeal(deal.id, stageId)}
-                onWin={() => pipeline.winDeal(deal.id)}
+                onWin={() => pipeline.winDeal(deal.id, deal.title)}
+                isFocused={pipeline.focusedDealId === deal.id}
                 onLose={() => setLosingId(deal.id)}
               />
             ))}

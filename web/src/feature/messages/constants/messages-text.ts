@@ -34,12 +34,16 @@ export const CHANNEL_LABELS: Record<MessageChannel, string> = {
 };
 
 export const STATUS_LABELS: Record<MessageStatus, string> = {
+  queued: 'در صف ارسال',
+  sending: 'در حال ارسال',
   sent: 'ارسال شد',
   failed: 'ناموفق',
   skipped: 'فقط ثبت شد',
 };
 
 export const STATUS_TONES: Record<MessageStatus, ChipTone> = {
+  queued: 'info',
+  sending: 'info',
   sent: 'good',
   failed: 'bad',
   skipped: 'neutral',

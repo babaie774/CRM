@@ -31,6 +31,7 @@ type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 interface RequestOptions {
   method?: HttpMethod;
   body?: unknown;
+  form?: FormData;
   query?: QueryParams;
 }
 
@@ -63,7 +64,8 @@ async function send<T>(
         Accept: 'application/json',
         ...(hasBody ? { 'Content-Type': 'application/json' } : {}),
       },
-      body: hasBody ? JSON.stringify(options.body) : undefined,
+      body:
+        options.form ?? (hasBody ? JSON.stringify(options.body) : undefined),
       credentials: 'include',
       cache: 'no-store',
     });
@@ -138,3 +140,19 @@ export async function apiSend<T>(
   const envelope = await request<T>(path, { method, body });
   return envelope.data as T;
 }
+
+/** Sends one file as multipart; the browser sets the boundary header. */
+export async function apiUpload<T>(
+  path: string,
+  file: File,
+  query?: QueryParams
+): Promise<T> {
+  const form = new FormData();
+  form.append('file', file);
+  const envelope = await request<T>(path, { method: 'POST', form, query });
+  return envelope.data as T;
+}
+
+/** A same-origin link the browser opens with the session cookie. */
+export const apiUrl = (path: string, query?: QueryParams): string =>
+  buildUrl(path, query);

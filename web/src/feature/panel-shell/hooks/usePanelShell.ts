@@ -5,7 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useLogoutMutation } from '@/api';
 import { useSession } from '@/shared/hooks/auth/useSession';
 
-import { NAVIGATION } from '../constants/navigation';
+import { NAVIGATION, type NavigationAccess } from '../constants/navigation';
 
 const LOGIN_PATH = '/login';
 
@@ -18,8 +18,13 @@ export function usePanelShell() {
   const router = useRouter();
   const logout = useLogoutMutation();
 
-  const items = NAVIGATION.filter(item =>
-    session.hasPackage(item.packageKey)
+  const canOpen: Record<NavigationAccess, boolean> = {
+    all: true,
+    managers: session.isManager,
+    owner: session.isOwner,
+  };
+  const items = NAVIGATION.filter(
+    item => session.hasPackage(item.packageKey) && canOpen[item.access ?? 'all']
   ).map(item => ({ ...item, isActive: isActivePath(pathname, item.href) }));
 
   const signOut = () =>

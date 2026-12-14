@@ -4,7 +4,8 @@ import { apiGet, apiPage, apiSend } from '../http/request';
 import { invalidateAreas, useTenantQuery } from '../shared/tenant-query';
 
 export type MessageChannel = 'sms' | 'email';
-export type MessageStatus = 'sent' | 'failed' | 'skipped';
+export type MessageStatus =
+  'queued' | 'sending' | 'sent' | 'failed' | 'skipped';
 
 export interface MessageTemplate {
   id: string;
@@ -89,6 +90,27 @@ export const useSendSmsMutation = () => {
   return useMutation({
     mutationFn: (input: SendSmsInput) =>
       apiSend<MessageLogEntry>('POST', '/messages/sms', input),
+    onSuccess: () => invalidateAreas(client, [MESSAGES_AREA]),
+  });
+};
+
+export interface BulkSmsInput {
+  contactIds: string[];
+  templateId?: string;
+  text?: string;
+  variables?: Record<string, string>;
+}
+
+/** The worker sends the queue; contacts without a phone or opted out are skipped. */
+export const useBulkSmsMutation = () => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (input: BulkSmsInput) =>
+      apiSend<{ queuedCount: number; skippedCount: number }>(
+        'POST',
+        '/messages/sms/bulk',
+        input
+      ),
     onSuccess: () => invalidateAreas(client, [MESSAGES_AREA]),
   });
 };

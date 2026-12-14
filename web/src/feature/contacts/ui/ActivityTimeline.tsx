@@ -4,7 +4,11 @@ import { useState, type FormEvent } from 'react';
 
 import type { Activity, ActivityType } from '../hooks/types';
 import { Button } from '@/shared/components/base/Button';
-import { SelectField, TextField } from '@/shared/components/base/Field';
+import {
+  SelectField,
+  TextField,
+  type SelectOption,
+} from '@/shared/components/base/Field';
 import { Panel } from '@/shared/components/base/Panel';
 import { EmptyState } from '@/shared/components/base/StateViews';
 import { formatDateTime } from '@/shared/utils/format';
@@ -16,18 +20,24 @@ const TYPE_OPTIONS = Object.entries(ACTIVITY_LABELS).map(([value, label]) => ({
   label,
 }));
 
+interface ActivityInput {
+  type: ActivityType;
+  subject: string;
+  body: string;
+  mentionedUserIds: string[];
+}
+
 interface ActivityTimelineProps {
   activities: Activity[];
+  users: SelectOption[];
   isLogging: boolean;
   error?: string;
-  onLog: (
-    input: { type: ActivityType; subject: string; body: string },
-    onDone: () => void
-  ) => void;
+  onLog: (input: ActivityInput, onDone: () => void) => void;
 }
 
 export function ActivityTimeline({
   activities,
+  users,
   isLogging,
   error,
   onLog,
@@ -35,13 +45,25 @@ export function ActivityTimeline({
   const [type, setType] = useState<ActivityType>('call');
   const [subject, setSubject] = useState('');
   const [body, setBody] = useState('');
+  const [mentions, setMentions] = useState<string[]>([]);
+  const userName = (id: string) =>
+    users.find(user => user.value === id)?.label ?? '';
 
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();
-    onLog({ type, subject, body }, () => {
-      setSubject('');
-      setBody('');
-    });
+    onLog(
+      {
+        type,
+        subject,
+        body,
+        mentionedUserIds: type === 'note' ? mentions : [],
+      },
+      () => {
+        setSubject('');
+        setBody('');
+        setMentions([]);
+      }
+    );
   };
 
   return (
@@ -71,6 +93,35 @@ export function ActivityTimeline({
             onChange={event => setBody(event.target.value)}
           />
         </div>
+        {type === 'note' && users.length > 0 ? (
+          <fieldset className="flex flex-col gap-1 sm:col-span-3">
+            <legend className="text-sm font-bold">
+              {CONTACTS_TEXT.MENTION}
+            </legend>
+            <div className="flex flex-wrap gap-x-4">
+              {users.map(user => (
+                <label
+                  key={user.value}
+                  className="flex min-h-6 items-center gap-2 text-sm"
+                >
+                  <input
+                    type="checkbox"
+                    checked={mentions.includes(user.value)}
+                    onChange={event =>
+                      setMentions(current =>
+                        event.target.checked
+                          ? [...current, user.value]
+                          : current.filter(id => id !== user.value)
+                      )
+                    }
+                    className="size-6 focus-visible:outline-2 focus-visible:outline-accent"
+                  />
+                  {user.label}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        ) : null}
         {error ? (
           <p role="alert" className="text-sm text-danger sm:col-span-3">
             {error}
@@ -98,6 +149,12 @@ export function ActivityTimeline({
               ) : null}
               {activity.body ? (
                 <p className="text-sm">{activity.body}</p>
+              ) : null}
+              {activity.mentionedUserIds.length > 0 ? (
+                <p className="text-xs text-muted">
+                  {CONTACTS_TEXT.MENTIONED}{' '}
+                  {activity.mentionedUserIds.map(userName).join('، ')}
+                </p>
               ) : null}
             </li>
           ))}

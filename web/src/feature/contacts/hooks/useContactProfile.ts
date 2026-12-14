@@ -12,6 +12,8 @@ import {
   type ActivityType,
 } from '@/api';
 
+import { useUserOptions } from '@/shared/hooks/useUserOptions';
+
 const CONTACTS_PATH = '/contacts';
 
 export function useContactProfile(id: string) {
@@ -22,12 +24,14 @@ export function useContactProfile(id: string) {
   const invoices = useInvoiceListQuery({ contactId: id, page: 1 });
   const remove = useDeleteContactMutation();
   const logActivity = useLogActivityMutation();
+  const users = useUserOptions();
 
   return {
     contact: contact.data,
     isLoading: contact.isPending,
     hasError: contact.isError,
     activities: activities.data?.items ?? [],
+    users,
     tasks: tasks.data?.items ?? [],
     invoices: invoices.data?.items ?? [],
     isDeleting: remove.isPending,
@@ -37,7 +41,12 @@ export function useContactProfile(id: string) {
     isLogging: logActivity.isPending,
     logError: logActivity.error?.message,
     logActivity: (
-      input: { type: ActivityType; subject: string; body: string },
+      input: {
+        type: ActivityType;
+        subject: string;
+        body: string;
+        mentionedUserIds: string[];
+      },
       onDone: () => void
     ) =>
       logActivity.mutate(
@@ -46,6 +55,9 @@ export function useContactProfile(id: string) {
           contactId: id,
           subject: input.subject.trim() || undefined,
           body: input.body.trim() || undefined,
+          mentionedUserIds: input.mentionedUserIds.length
+            ? input.mentionedUserIds
+            : undefined,
         },
         { onSuccess: onDone }
       ),

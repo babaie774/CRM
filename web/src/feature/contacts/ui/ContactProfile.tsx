@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 
 import { Button } from '@/shared/components/base/Button';
 import { Chip } from '@/shared/components/base/Chip';
@@ -31,7 +31,13 @@ import { ActivityTimeline } from './ActivityTimeline';
 import { ContactForm } from './ContactForm';
 import { SendSmsForm } from './SendSmsForm';
 
-export function ContactProfile({ id }: { id: string }) {
+interface ContactProfileProps {
+  id: string;
+  /** Record panels composed by the route (custom fields, files). */
+  aside?: ReactNode;
+}
+
+export function ContactProfile({ id, aside }: ContactProfileProps) {
   const profile = useContactProfile(id);
   const [isEditing, setIsEditing] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -136,13 +142,15 @@ export function ContactProfile({ id }: { id: string }) {
             )}
           </Panel>
         </div>
-        <div className="lg:col-span-2">
+        <div className="flex flex-col gap-4 lg:col-span-2">
           <ActivityTimeline
             activities={profile.activities}
+            users={profile.users}
             isLogging={profile.isLogging}
             error={profile.logError}
             onLog={profile.logActivity}
           />
+          {aside}
         </div>
       </div>
       <Modal
@@ -167,7 +175,7 @@ export function ContactProfile({ id }: { id: string }) {
         isOpen={isTexting}
         onClose={() => setIsTexting(false)}
       >
-        {isTexting ? <SendSmsForm contactId={contact.id} /> : null}
+        {isTexting ? <SendSmsForm target={{ contactId: contact.id }} /> : null}
       </Modal>
     </div>
   );
