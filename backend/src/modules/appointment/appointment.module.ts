@@ -18,7 +18,9 @@ import {
 } from './infra/repository';
 import { AppointmentController } from './presentation/controller';
 import { AppointmentReminderJob } from './presentation/job';
+import { APPOINTMENT_BOOKING_PORT } from './use-case/port';
 import {
+  AppointmentBookingService,
   AppointmentReminderService,
   AppointmentService,
 } from './use-case/service';
@@ -36,6 +38,11 @@ import {
   providers: [
     AppointmentTrashProvider,
     AppointmentService,
+    AppointmentBookingService,
+    {
+      provide: APPOINTMENT_BOOKING_PORT,
+      useExisting: AppointmentBookingService,
+    },
     AppointmentReminderService,
     AppointmentReminderJob,
     AppointmentRepository,
@@ -49,5 +56,6 @@ import {
       useExisting: AppointmentJobRepository,
     },
   ],
+  exports: [APPOINTMENT_BOOKING_PORT],
 })
 export class AppointmentModule {}

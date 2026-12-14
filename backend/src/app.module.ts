@@ -15,6 +15,7 @@ import { TrashRegistryModule } from '@modules/base/trash/trash.module';
 import { CallCenterModule } from '@modules/call-center';
 import { CampaignModule } from '@modules/campaign';
 import { CatalogModule } from '@modules/catalog';
+import { ClinicModule } from '@modules/clinic';
 import { CommunicationModule } from '@modules/communication';
 import { ContactModule } from '@modules/contact';
 import { CustomFieldModule } from '@modules/custom-field';
@@ -93,6 +94,7 @@ const EVENT_MAX_LISTENERS = 50;
     DealModule,
     CallCenterModule,
     EducationModule,
+    ClinicModule,
     CampaignModule,
     LeadCaptureModule,
     LeadRoutingModule,
