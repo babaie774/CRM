@@ -41,10 +41,10 @@ Counts are items per package in the master sheet. "Main package" is where most i
 | 03 | تخصیص و توزیع لید | 3 / 7 / – / – | `lead`, `lead-routing` (marketing) |
 | 04 | مدیریت لید و ارزیابی اولیه | 3 / 9 / – / – | `lead`, `lead-scoring` (marketing) |
 | 05 | قیف فروش و فرصت‌های تجاری | – / 14 / – / – | `deal` (marketing) |
-| 06 | تماس‌ها و مرکز ارتباطات | 13 / 2 / – / – | `communication` |
-| 07 | وظایف، یادآوری و پیگیری فروش | 12 / 1 / – / – | `task` |
+| 06 | تماس‌ها و مرکز ارتباطات | 13 / 2 / – / – | `activity` (call, meeting and note log), `communication` |
+| 07 | وظایف، یادآوری و پیگیری فروش | 12 / 1 / – / – | `task`, `notification` (in-panel alerts) |
 | 08 | بازاریابی و کمپین‌ها | – / 14 / – / – | `campaign` (marketing) |
-| 09 | محصولات، پیشنهاد فروش و ثبت سفارش | 10 / – / – / – | `catalog`, `order` |
+| 09 | محصولات، پیشنهاد فروش و ثبت سفارش | 10 / – / – / – | `catalog`, `order` (quotes live in `invoice`) |
 | 10 | اتوماسیون و موتور گردش کار | 3 / 8 / – / – | `workflow` (core engine), `automation` (marketing) |
 | 11 | فرم‌ساز و شخصی‌سازی | 10 / 1 / 1 / – | `form-builder`, `custom-field` |
 | 12 | کاربران، تیم‌ها و کنترل دسترسی | 11 / – / – / – | `identity` (users, teams, roles) |
@@ -66,6 +66,10 @@ Counts are items per package in the master sheet. "Main package" is where most i
 | 28 | بسته تخصصی پزشکان و کلینیک | – / – / – / 12 | `clinic` |
 
 Module names are a starting proposal. Fix a name when the module is created (`new-module` skill) and update this table in the same commit.
+
+## Cross-module links
+
+A module reaches another only through a port exported by its module (`CONTACT_REFERENCE_PORT`, `USER_DIRECTORY_PORT`, `TENANT_LOOKUP_PORT`, `PRODUCT_LOOKUP_PORT`, `NOTIFIER_PORT`) or through an event (`contact.merged`, `activity.logged`). Core modules emit events; add-ons listen. Scheduled jobs are `@Cron` classes in each module's `presentation/job`; they run only in the worker process (`src/worker.ts`), which adds `ScheduleModule` on top of `AppModule`.
 
 ## Build order (proposal)
 
