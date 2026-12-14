@@ -91,3 +91,10 @@ export const portalResellerInvoicesEndpoint = () =>
     okResponse('A page of invoices.'),
     forbiddenResponse('Not an active reseller.'),
   ]);
+
+export const portalResellerStatusEndpoint = () =>
+  describeEndpoint(
+    'Am I a reseller',
+    'Portal session. True for an active reseller of a business with the marketing add-on; the portal home shows the reseller page only then.',
+    [okResponse('The status.')]
+  );

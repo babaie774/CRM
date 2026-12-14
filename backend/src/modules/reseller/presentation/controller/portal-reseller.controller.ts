@@ -10,6 +10,7 @@ import { RESELLER_MESSAGES as M } from '../../domain/constant';
 import {
   portalResellerCustomersEndpoint,
   portalResellerInvoicesEndpoint,
+  portalResellerStatusEndpoint,
   portalResellerSummaryEndpoint,
 } from '../../use-case/config';
 import {
@@ -17,6 +18,7 @@ import {
   ResellerInvoiceQueryRequestDto,
   ResellerInvoiceResponseDto,
   ResellerRangeRequestDto,
+  ResellerStatusResponseDto,
   ResellerSummaryResponseDto,
 } from '../../use-case/dto';
 import { ResellerPortalService } from '../../use-case/service';
@@ -28,6 +30,12 @@ import { ResellerPortalService } from '../../use-case/service';
 @UseGuards(PortalAuthGuard)
 export class PortalResellerController {
   constructor(private readonly portal: ResellerPortalService) {}
+
+  @Get('status')
+  @ApiEndpoint(portalResellerStatusEndpoint())
+  async status(): One<ResellerStatusResponseDto> {
+    return ok({ isReseller: await this.portal.isReseller() }, M.STATUS_LOADED);
+  }
 
   @Get('summary')
   @ApiEndpoint(portalResellerSummaryEndpoint())

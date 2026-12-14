@@ -40,6 +40,16 @@ export class ResellerPortalService {
     private readonly context: RequestContextService
   ) {}
 
+  /** Whether the signed-in customer is an active reseller, without a 403. */
+  async isReseller(): Promise<boolean> {
+    const actor = this.actor.current();
+    if (!(await this.hasMarketing(actor.tenantId))) return false;
+    const reseller = await this.context.runAsTenantSystem(actor.tenantId, () =>
+      this.findActive(actor.contactId)
+    );
+    return reseller !== null;
+  }
+
   summary(range: ResellerRangeRequestDto): Promise<ResellerSummaryResponseDto> {
     return this.run(reseller => this.figures.summary(reseller, range));
   }
@@ -56,15 +66,21 @@ export class ResellerPortalService {
 
   private async run<T>(work: (reseller: Reseller) => Promise<T>): Promise<T> {
     const actor = this.actor.current();
-    const access = await this.tenants.findAccessById(actor.tenantId);
-    if (!access?.packages.includes(PackageKey.MARKETING))
+    if (!(await this.hasMarketing(actor.tenantId)))
       throw AppException.forbidden(M.NOT_RESELLER);
     return this.context.runAsTenantSystem(actor.tenantId, async () => {
-      const reseller = await this.store
-        .of(Reseller)
-        .findOne({ contactId: actor.contactId, isActive: true });
+      const reseller = await this.findActive(actor.contactId);
       if (!reseller) throw AppException.forbidden(M.NOT_RESELLER);
       return work(reseller);
     });
+  }
+
+  private async hasMarketing(tenantId: string): Promise<boolean> {
+    const access = await this.tenants.findAccessById(tenantId);
+    return access?.packages.includes(PackageKey.MARKETING) ?? false;
+  }
+
+  private findActive(contactId: string): Promise<Reseller | null> {
+    return this.store.of(Reseller).findOne({ contactId, isActive: true });
   }
 }

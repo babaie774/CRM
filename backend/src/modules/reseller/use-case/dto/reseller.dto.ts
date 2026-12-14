@@ -126,3 +126,7 @@ export class ContactResellerResponseDto {
   @Type(() => ResellerResponseDto)
   servedBy!: ResellerResponseDto | null;
 }
+
+export class ResellerStatusResponseDto {
+  @ApiProperty() isReseller!: boolean;
+}

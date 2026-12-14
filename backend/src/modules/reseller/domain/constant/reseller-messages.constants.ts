@@ -14,5 +14,6 @@ export const RESELLER_MESSAGES = {
   INVOICES_LOADED: 'فاکتورهای مشتریان دریافت شد',
   LINK_LOADED: 'نماینده این مخاطب دریافت شد',
   RANGE_INVALID: 'بازه تاریخ درست نیست؛ حداکثر یک سال',
+  STATUS_LOADED: 'وضعیت نمایندگی دریافت شد',
   NOT_RESELLER: 'این بخش فقط برای نمایندگان فروش فعال است',
 } as const;
