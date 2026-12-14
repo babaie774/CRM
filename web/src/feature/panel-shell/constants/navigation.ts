@@ -161,6 +161,12 @@ export const NAVIGATION: NavigationItem[] = [
     access: 'managers',
   },
   {
+    href: '/settings/document-templates',
+    label: 'قالب‌های سند',
+    packageKey: 'core',
+    access: 'managers',
+  },
+  {
     href: '/settings/inbox',
     label: 'کانال‌های پیام',
     packageKey: 'core',

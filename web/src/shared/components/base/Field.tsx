@@ -2,6 +2,7 @@ import {
   useId,
   type InputHTMLAttributes,
   type ReactNode,
+  type Ref,
   type SelectHTMLAttributes,
   type TextareaHTMLAttributes,
 } from 'react';
@@ -62,6 +63,7 @@ export function TextField({ label, error, hint, ...rest }: TextFieldProps) {
 
 interface TextAreaFieldProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
   label: string;
+  ref?: Ref<HTMLTextAreaElement>;
   error?: string;
   hint?: string;
 }

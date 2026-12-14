@@ -2,6 +2,7 @@ import { AttachmentsPanel } from '@/feature/attachments/ui/AttachmentsPanel';
 import { ContactClinicLink } from '@/feature/clinic/ui/ContactClinicLink';
 import { ContactProfile } from '@/feature/contacts/ui/ContactProfile';
 import { ContactEducationLink } from '@/feature/education/ui/ContactEducationLink';
+import { PrintMenuPanel } from '@/feature/doc-templates/ui/PrintMenuPanel';
 import { CustomFieldsPanel } from '@/feature/custom-fields/ui/CustomFieldsPanel';
 import { ContactConversationsPanel } from '@/feature/inbox/ui/ContactConversationsPanel';
 import { ContactServicesPanel } from '@/feature/services/ui/ContactServicesPanel';
@@ -25,6 +26,7 @@ export default async function ContactPage({
           <ContactPortalPanel contactId={id} />
           <ContactEducationLink contactId={id} />
           <ContactClinicLink contactId={id} />
+          <PrintMenuPanel kind="contact" recordId={id} />
         </>
       }
     />

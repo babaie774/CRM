@@ -24,7 +24,13 @@ import { useContractDetail } from '../hooks/useContractDetail';
 import { ContractForm } from './ContractForm';
 import { ErrorLine, Facts, linkClass } from './finance-ui';
 
-export function ContractDetail({ id }: { id: string }) {
+export function ContractDetail({
+  id,
+  aside,
+}: {
+  id: string;
+  aside?: ReactNode;
+}) {
   const detail = useContractDetail(id);
   const [isEditing, setIsEditing] = useState(false);
   const [isCancelling, setIsCancelling] = useState(false);
@@ -163,6 +169,7 @@ export function ContractDetail({ id }: { id: string }) {
           </div>
         </div>
       )}
+      {aside}
       <ConfirmModal
         title={TEXT.CANCEL_CONTRACT}
         message={TEXT.CANCEL_CONFIRM}
