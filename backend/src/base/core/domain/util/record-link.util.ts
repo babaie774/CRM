@@ -1,7 +1,8 @@
 /** Panel path of each record type that notes and files can hang on. */
 const RECORD_PATHS: Record<string, (id: string) => string> = {
   contact: id => `/contacts/${id}`,
-  deal: id => `/pipeline?deal=${id}`,
+  deal: id => `/deals/${id}`,
+  task: id => `/tasks/${id}`,
   invoice: id => `/invoices/${id}`,
   ticket: id => `/tickets/${id}`,
   order: id => `/orders/${id}`,
