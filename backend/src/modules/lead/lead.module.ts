@@ -12,7 +12,7 @@ import {
   LEAD_LOST_REASON_REPOSITORY_TOKEN,
   LEAD_REPOSITORY_TOKEN,
 } from './domain/interface';
-import { LeadContactPurgeGuard } from './infra/provider';
+import { LeadContactPurgeGuard, LeadImportTarget } from './infra/provider';
 import {
   LeadHistoryRepository,
   LeadLostReasonRepository,
@@ -58,6 +58,7 @@ import {
     LeadLostReasonService,
     LeadManagementService,
     LeadActivityListener,
+    LeadImportTarget,
     LeadContactPurgeGuard,
     LeadRepository,
     LeadHistoryRepository,

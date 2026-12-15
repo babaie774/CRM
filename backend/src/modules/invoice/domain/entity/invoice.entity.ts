@@ -99,4 +99,15 @@ export class Invoice extends TenantOwnedEntity {
 
   @Column({ name: 'cancelled_at', type: 'timestamptz', nullable: true })
   cancelledAt!: Date | null;
+
+  /** An expert gave more discount than the limit: a manager approves first (09.04). */
+  @Column({
+    name: 'needs_discount_approval',
+    type: 'boolean',
+    default: false,
+  })
+  needsDiscountApproval!: boolean;
+
+  @Column({ name: 'discount_approved_by', type: 'uuid', nullable: true })
+  discountApprovedBy!: string | null;
 }

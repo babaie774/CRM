@@ -4,6 +4,7 @@ import { promisify } from 'node:util';
 import { Injectable } from '@nestjs/common';
 
 import { SCRYPT_KEY_LENGTH, SCRYPT_SALT_BYTES } from '../../domain/constant';
+import { verifyTotp } from '../../domain/util';
 
 const scryptAsync = promisify(scrypt) as (
   password: string,
@@ -13,7 +14,10 @@ const scryptAsync = promisify(scrypt) as (
 
 const HASH_PREFIX = 'scrypt';
 
-/** Password hashing with scrypt (async, no native module). Format: scrypt$salt$hash. */
+/**
+ * Credential checks: password hashing with scrypt (async, no native module;
+ * format scrypt$salt$hash) and the authenticator-app code (12.09).
+ */
 @Injectable()
 export class PasswordService {
   async hash(password: string): Promise<string> {
@@ -39,5 +43,10 @@ export class PasswordService {
       expected.length
     );
     return timingSafeEqual(expected, actual);
+  }
+
+  /** True when the code matches the secret now (one 30 s step of drift allowed). */
+  verifyOneTimeCode(secret: string | null | undefined, code: string): boolean {
+    return Boolean(secret) && verifyTotp(secret as string, code);
   }
 }

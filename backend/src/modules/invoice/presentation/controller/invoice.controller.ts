@@ -34,6 +34,7 @@ import {
   invoicePaymentsEndpoint,
   invoiceSummaryEndpoint,
   issueInvoiceEndpoint,
+  approveDiscountEndpoint,
   listInstallmentsEndpoint,
   listInvoicesEndpoint,
   planInstallmentsEndpoint,
@@ -170,6 +171,19 @@ export class InvoiceController {
   @ApiEndpoint(issueInvoiceEndpoint())
   async issue(@Param('id', ParseUUIDPipe) id: string): InvoiceResponse {
     return this.respond(await this.invoices.issue(id), INVOICE_MESSAGES.ISSUED);
+  }
+
+  @Post(':id/approve-discount')
+  @HttpCode(HttpStatus.OK)
+  @Roles(RoleType.OWNER, RoleType.MANAGER)
+  @ApiEndpoint(approveDiscountEndpoint())
+  async approveDiscount(
+    @Param('id', ParseUUIDPipe) id: string
+  ): InvoiceResponse {
+    return this.respond(
+      await this.invoices.approveDiscount(id),
+      INVOICE_MESSAGES.DISCOUNT_APPROVED
+    );
   }
 
   @Patch(':id/quote-status')

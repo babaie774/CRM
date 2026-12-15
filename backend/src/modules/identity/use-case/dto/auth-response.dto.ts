@@ -39,3 +39,16 @@ export class SessionResponseDto {
     };
   }
 }
+
+export class TwoFactorStatusResponseDto {
+  @ApiProperty() isEnabled!: boolean;
+  /** The organization requires it for this user's role (12.11 policy). */
+  @ApiProperty() isRequired!: boolean;
+}
+
+export class TwoFactorSetupResponseDto {
+  @ApiProperty({ description: 'Base32 secret to type into the app.' })
+  secret!: string;
+  @ApiProperty({ description: 'otpauth:// link for a QR code.' })
+  otpauthUrl!: string;
+}

@@ -74,4 +74,13 @@ export class CustomFieldDefinition extends TenantOwnedEntity {
 
   @Column({ name: 'is_archived', type: 'boolean', default: false })
   isArchived!: boolean;
+
+  /** Deal fields: a deal can't enter these pipeline stages while it is empty (11.08). */
+  @Column({
+    name: 'required_stage_ids',
+    type: 'uuid',
+    array: true,
+    default: () => "'{}'",
+  })
+  requiredStageIds!: string[];
 }

@@ -134,3 +134,16 @@ export const portalChangePasswordEndpoint = () =>
     `${CUSTOMER} Ends my other sessions.`,
     [okResponse('Done.'), badRequestResponse('Current password wrong.')]
   );
+
+export const portalNoticesEndpoint = () =>
+  describeEndpoint(
+    'My notices',
+    `${CUSTOMER} The last 50: a new study plan, an upcoming session, a counselor's reply (21.08).`,
+    [okResponse('The notices.'), unauthorizedResponse()]
+  );
+
+export const portalNoticesReadEndpoint = () =>
+  describeEndpoint('Mark my notices read', CUSTOMER, [
+    okResponse('Marked.'),
+    unauthorizedResponse(),
+  ]);

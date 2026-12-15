@@ -1,9 +1,11 @@
 import { AuditAction } from '@modules/base/audit/domain/enum';
 import { AuditService } from '@modules/base/audit/use-case/service';
+import { TENANT_WIDE_ROLES } from '@modules/base/auth/domain/constant';
 import { todayDateOnly } from '@modules/base/core/domain/util';
 import { AppException } from '@modules/base/error-monitoring/domain/exception';
 import { Page } from '@modules/base/repository/domain/interface';
 import { RequestContextService } from '@modules/base/request-context/use-case/service';
+import { discountPercent } from '@modules/catalog/domain/util';
 import {
   PRODUCT_LOOKUP_PORT,
   ProductLookupPort,
@@ -103,11 +105,12 @@ export class InvoiceService {
 
   async create(input: SaveInvoiceRequestDto): Promise<InvoiceResponseDto> {
     await this.checkContacts(input);
-    const items = await this.buildItems(input.items);
+    const items = await this.buildItems(input.items, input.contactId);
     const invoice = await this.invoices.saveWithItems(
       {
         ...this.header(input),
         ...computeTotals(items),
+        ...(await this.discountCheck(items)),
         status: InvoiceStatus.DRAFT,
         version: 1,
         paidTotal: 0,
@@ -133,10 +136,15 @@ export class InvoiceService {
       throw AppException.badRequest(INVOICE_MESSAGES.ONLY_DRAFT_EDITABLE);
     }
     await this.checkContacts(input);
-    const items = await this.buildItems(input.items);
+    const items = await this.buildItems(input.items, input.contactId);
     const before = { ...invoice };
     const saved = await this.invoices.saveWithItems(
-      { ...invoice, ...this.header(input), ...computeTotals(items) },
+      {
+        ...invoice,
+        ...this.header(input),
+        ...computeTotals(items),
+        ...(await this.discountCheck(items)),
+      },
       items
     );
     await this.audit.recordChanges(INVOICE_AUDIT_ENTITY, before, saved);
@@ -148,6 +156,9 @@ export class InvoiceService {
     if (invoice.status !== InvoiceStatus.DRAFT) {
       throw AppException.badRequest(INVOICE_MESSAGES.WRONG_STATUS);
     }
+    if (invoice.needsDiscountApproval) {
+      throw AppException.conflict(INVOICE_MESSAGES.DISCOUNT_NEEDS_APPROVAL);
+    }
     invoice.status =
       invoice.kind === InvoiceKind.QUOTE
         ? InvoiceStatus.SENT
@@ -157,6 +168,19 @@ export class InvoiceService {
       ...invoice,
       status: InvoiceStatus.DRAFT,
     });
+    return this.getOne(id);
+  }
+
+  /** A manager accepts the discount an expert gave above the limit (09.04, 12.06). */
+  async approveDiscount(id: string): Promise<InvoiceResponseDto> {
+    const invoice = await this.getById(id);
+    if (!invoice.needsDiscountApproval) {
+      throw AppException.badRequest(INVOICE_MESSAGES.NO_DISCOUNT_TO_APPROVE);
+    }
+    const before = { ...invoice };
+    invoice.needsDiscountApproval = false;
+    invoice.discountApprovedBy = this.context.getUserId();
+    await this.saveWithTrail(invoice, before);
     return this.getOne(id);
   }
 
@@ -319,13 +343,38 @@ export class InvoiceService {
     }
   }
 
+  /** Over the limit, an expert's document waits for a manager; a manager's never does. */
+  private async discountCheck(
+    items: LineInput[]
+  ): Promise<Pick<Invoice, 'needsDiscountApproval' | 'discountApprovedBy'>> {
+    const isManager = TENANT_WIDE_ROLES.includes(this.context.getActor().role);
+    const limit = isManager
+      ? null
+      : await this.products.findMaxDiscountPercent();
+    const isOver =
+      limit !== null &&
+      items.some(
+        item =>
+          discountPercent(item.quantity, item.unitPrice, item.discountAmount) >
+          limit
+      );
+    return { needsDiscountApproval: isOver, discountApprovedBy: null };
+  }
+
   private async buildItems(
-    inputs: InvoiceItemRequestDto[]
+    inputs: InvoiceItemRequestDto[],
+    contactId: string
   ): Promise<Array<LineInput & Partial<InvoiceItem>>> {
     const productIds = inputs
       .map(input => input.productId)
       .filter((id): id is string => Boolean(id));
-    const products = await this.products.findSnapshots(productIds);
+    const billing = productIds.length
+      ? await this.contacts.findBillingInfo(contactId)
+      : null;
+    const products = await this.products.findSnapshots(
+      productIds,
+      billing ? { contactId, tags: billing.tags } : null
+    );
     return inputs.map(input => this.buildItem(input, products));
   }
 

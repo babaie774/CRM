@@ -12,6 +12,7 @@ import {
   PASSWORD_MIN_LENGTH,
   PHONE_PATTERN,
   TENANT_SLUG_MAX_LENGTH,
+  TOTP_CODE_PATTERN,
 } from '../../domain/constant';
 
 export class LoginRequestDto {
@@ -29,6 +30,28 @@ export class LoginRequestDto {
   @Matches(PHONE_PATTERN)
   phone!: string;
 
+  @ApiProperty()
+  @IsString()
+  @MaxLength(PASSWORD_MAX_LENGTH)
+  password!: string;
+
+  @ApiPropertyOptional({
+    example: '123456',
+    description:
+      'Code of the authenticator app. Needed only when the user turned on two-step sign-in (12.09).',
+  })
+  @IsOptional()
+  @Matches(TOTP_CODE_PATTERN)
+  otp?: string;
+}
+
+export class TwoFactorCodeRequestDto {
+  @ApiProperty({ example: '123456' })
+  @Matches(TOTP_CODE_PATTERN)
+  code!: string;
+}
+
+export class TwoFactorDisableRequestDto {
   @ApiProperty()
   @IsString()
   @MaxLength(PASSWORD_MAX_LENGTH)

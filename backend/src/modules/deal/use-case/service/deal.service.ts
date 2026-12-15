@@ -16,6 +16,10 @@ import {
   ContactReferencePort,
 } from '@modules/contact/use-case/port';
 import {
+  CUSTOM_FIELD_STAGE_PORT,
+  CustomFieldStagePort,
+} from '@modules/custom-field/use-case/port';
+import {
   USER_DIRECTORY_PORT,
   UserDirectoryPort,
 } from '@modules/identity/use-case/port';
@@ -51,7 +55,9 @@ export class DealService {
     @Inject(USER_DIRECTORY_PORT) private readonly users: UserDirectoryPort,
     private readonly pipelines: PipelineService,
     private readonly context: RequestContextService,
-    private readonly audit: AuditService
+    private readonly audit: AuditService,
+    @Inject(CUSTOM_FIELD_STAGE_PORT)
+    private readonly customFields: CustomFieldStagePort
   ) {}
 
   async getById(id: string): Promise<Deal> {
@@ -123,6 +129,12 @@ export class DealService {
     if (deal.stageId === stageId) return deal;
     const stage = await this.getStageOf(deal.pipelineId, stageId);
     this.checkRequired(deal, stage);
+    const missing = await this.customFields.missingForStage(deal.id, stage.id);
+    if (missing.length) {
+      throw AppException.badRequest(
+        `${DEAL_MESSAGES.REQUIRED_FIELDS_MISSING}: ${missing.join(', ')}`
+      );
+    }
     return this.enterStage(deal, stage.id, { action: DealHistoryAction.MOVED });
   }
 

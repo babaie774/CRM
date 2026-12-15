@@ -65,8 +65,10 @@ function setup(current = invoice()) {
   const contacts = {
     exists: jest.fn().mockResolvedValue(true),
     findNames: jest.fn().mockResolvedValue(new Map()),
+    findBillingInfo: jest.fn().mockResolvedValue({ tags: [] }),
   };
   const products = {
+    findMaxDiscountPercent: jest.fn().mockResolvedValue(null),
     findSnapshots: jest.fn().mockResolvedValue(
       new Map([
         [
@@ -82,7 +84,10 @@ function setup(current = invoice()) {
       ])
     ),
   };
-  const context = { getUserId: () => ACTOR_ID };
+  const context = {
+    getUserId: () => ACTOR_ID,
+    getActor: () => ({ userId: ACTOR_ID, role: 'AGENT' }),
+  };
   const audit = { recordEvent: jest.fn(), recordChanges: jest.fn() };
   const service = new InvoiceService(
     invoices as unknown as InvoiceRepositoryPort,

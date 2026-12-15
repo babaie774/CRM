@@ -41,6 +41,8 @@ export enum LeadChannel {
   CALL = 'call',
   /** A chat on the website or a messenger, after the chatbot (02.06, 25.03). */
   CHAT = 'chat',
+  /** A row of an imported file (02.02). */
+  IMPORT = 'import',
 }
 
 export enum LeadHistoryKind {

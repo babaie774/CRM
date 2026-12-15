@@ -42,6 +42,7 @@ import { InboxModule } from '@modules/inbox';
 import { InstallationModule } from '@modules/installation';
 import { IntegrationModule } from '@modules/integration';
 import { InvoiceModule } from '@modules/invoice';
+import { KnowledgeBaseModule } from '@modules/knowledge-base';
 import { LeadModule } from '@modules/lead';
 import { LeadCaptureModule } from '@modules/lead-capture';
 import { LeadRoutingModule } from '@modules/lead-routing';
@@ -54,15 +55,18 @@ import { OrderModule } from '@modules/order';
 import { OrgTransferModule } from '@modules/org-transfer';
 import { PortalModule } from '@modules/portal';
 import { ReportModule } from '@modules/report';
+import { ReportBuilderModule } from '@modules/report-builder';
 import { ResellerModule } from '@modules/reseller';
 import { SalesGrowthModule } from '@modules/sales-growth';
 import { SalesInsightModule } from '@modules/sales-insight';
 import { SearchModule } from '@modules/search';
+import { SecurityPolicyModule } from '@modules/security-policy';
 import { ServiceDeliveryModule } from '@modules/service-delivery';
 import { ServiceHealthModule } from '@modules/service-health';
 import { SetupTemplateModule } from '@modules/setup-template';
 import { SubscriptionModule } from '@modules/subscription';
 import { SupportChatModule } from '@modules/support-chat';
+import { SurveyModule } from '@modules/survey';
 import { TaskModule } from '@modules/task';
 import { TenantModule } from '@modules/tenant';
 import { TicketModule } from '@modules/ticket';
@@ -107,6 +111,10 @@ const EVENT_MAX_LISTENERS = 50;
     IdentityModule,
     AccessModule,
     LocalizationModule,
+    SecurityPolicyModule,
+    ReportBuilderModule,
+    SurveyModule,
+    KnowledgeBaseModule,
     OrgTransferModule,
     ContactModule,
     ActivityModule,

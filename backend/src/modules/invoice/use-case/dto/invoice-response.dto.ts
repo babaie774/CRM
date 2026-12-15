@@ -41,6 +41,11 @@ export class InvoiceResponseDto {
   @ApiProperty({ nullable: true }) notes!: string | null;
   @ApiProperty({ nullable: true }) cancelReason!: string | null;
   @ApiProperty() ownerUserId!: string;
+  @ApiProperty({
+    description: 'Waits for a manager to approve the discount (09.04).',
+  })
+  needsDiscountApproval!: boolean;
+  @ApiProperty({ nullable: true }) discountApprovedBy!: string | null;
   @ApiProperty({ nullable: true }) issuedAt!: string | null;
   @ApiProperty() createdAt!: string;
 
@@ -79,6 +84,8 @@ export class InvoiceResponseDto {
       notes: invoice.notes,
       cancelReason: invoice.cancelReason,
       ownerUserId: invoice.ownerUserId,
+      needsDiscountApproval: invoice.needsDiscountApproval,
+      discountApprovedBy: invoice.discountApprovedBy,
       issuedAt: invoice.issuedAt?.toISOString() ?? null,
       createdAt: invoice.createdAt.toISOString(),
     };

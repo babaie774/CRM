@@ -23,3 +23,14 @@ export const PORTAL_SLUG_MAX_LENGTH = 60;
 export const PORTAL_PHONE_MAX_LENGTH = 20;
 export const PORTAL_CODE_PLACEHOLDER = '{code}';
 export const PORTAL_LINK_PLACEHOLDER = '{link}';
+
+/** What a portal notice is about (21.08). */
+export enum PortalNoticeKind {
+  NEW_PLAN = 'new_plan',
+  UPCOMING_SESSION = 'upcoming_session',
+  REPLY = 'reply',
+}
+
+export const PORTAL_NOTICE_TITLE_MAX_LENGTH = 160;
+export const PORTAL_NOTICE_BODY_MAX_LENGTH = 500;
+export const PORTAL_NOTICE_LIST_LIMIT = 50;

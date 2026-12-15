@@ -1,7 +1,17 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 import { Contact, ContactRelation } from '../../domain/entity';
-import { ContactType, LifecycleStage } from '../../domain/enum';
+import {
+  ContactRole,
+  ContactType,
+  LifecycleStage,
+  MessengerApp,
+} from '../../domain/enum';
+
+export class ContactMessengerResponseDto {
+  @ApiProperty({ enum: MessengerApp }) app!: MessengerApp;
+  @ApiProperty() handle!: string;
+}
 
 export class ContactResponseDto {
   @ApiProperty() id!: string;
@@ -19,6 +29,9 @@ export class ContactResponseDto {
   @ApiProperty({ nullable: true }) source!: string | null;
   @ApiProperty({ enum: LifecycleStage }) lifecycleStage!: LifecycleStage;
   @ApiProperty({ type: [String] }) tags!: string[];
+  @ApiProperty({ enum: ContactRole, isArray: true }) roles!: ContactRole[];
+  @ApiProperty({ type: [ContactMessengerResponseDto] })
+  messengers!: ContactMessengerResponseDto[];
   @ApiProperty({ nullable: true }) ownerUserId!: string | null;
   @ApiProperty({ nullable: true }) ownerName!: string | null;
   @ApiProperty({ nullable: true }) description!: string | null;
@@ -49,6 +62,8 @@ export class ContactResponseDto {
       source: contact.source,
       lifecycleStage: contact.lifecycleStage,
       tags: contact.tags,
+      roles: contact.roles,
+      messengers: contact.messengers,
       ownerUserId: contact.ownerUserId,
       ownerName: names.ownerName ?? null,
       description: contact.description,

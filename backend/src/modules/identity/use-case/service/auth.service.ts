@@ -18,7 +18,7 @@ import {
   IDENTITY_MESSAGES,
   REFRESH_TOKEN_BYTES,
 } from '../../domain/constant';
-import { AuthSession } from '../../domain/entity';
+import { AuthSession, User } from '../../domain/entity';
 import { SupportAccessStatus } from '../../domain/enum';
 import {
   PLATFORM_STAFF_REPOSITORY_TOKEN,
@@ -95,12 +95,7 @@ export class AuthService {
     client: ClientInfo
   ): Promise<IssuedTokens> {
     const subject = input.tenantSlug
-      ? await this.checkTenantUser(
-          input.tenantSlug,
-          input.phone,
-          input.password,
-          client
-        )
+      ? await this.checkTenantUser(input, input.tenantSlug, client)
       : await this.checkPlatformStaff(input.phone, input.password, client);
     const issued = await this.openSession(subject, client);
     await this.audit.recordEvent({
@@ -203,19 +198,18 @@ export class AuthService {
   }
 
   private async checkTenantUser(
+    input: LoginRequestDto,
     slug: string,
-    phone: string,
-    password: string,
     client: ClientInfo
   ): Promise<Subject> {
     const tenant = await this.tenants.findAccessBySlug(
       slug.trim().toLowerCase()
     );
     const user = tenant
-      ? await this.users.findForLogin(tenant.tenantId, phone)
+      ? await this.users.findForLogin(tenant.tenantId, input.phone)
       : null;
     const isValid = user
-      ? await this.passwords.verify(password, user.passwordHash)
+      ? await this.passwords.verify(input.password, user.passwordHash)
       : false;
     if (!tenant || !user || !isValid || !user.isActive) {
       await this.recordFailedLogin(
@@ -228,6 +222,9 @@ export class AuthService {
     if (!tenant.isActive) {
       throw AppException.forbidden(IDENTITY_MESSAGES.TENANT_INACTIVE);
     }
+    if (user.isTwoFactorEnabled) {
+      await this.checkSecondStep(user, input.otp, client);
+    }
     await this.users.markLoggedIn(user.id);
     return {
       id: user.id,
@@ -237,6 +234,23 @@ export class AuthService {
       tenant,
       supportAccessId: null,
     };
+  }
+
+  /** Second step of sign-in (12.09): the code of the authenticator app. */
+  private async checkSecondStep(
+    user: User,
+    otp: string | undefined,
+    client: ClientInfo
+  ): Promise<void> {
+    if (!otp) {
+      throw AppException.twoFactorRequired(
+        IDENTITY_MESSAGES.TWO_FACTOR_REQUIRED
+      );
+    }
+    if (!this.passwords.verifyOneTimeCode(user.twoFactorSecret, otp)) {
+      await this.recordFailedLogin(user.tenantId, user.id, client);
+      throw AppException.unauthorized(IDENTITY_MESSAGES.TWO_FACTOR_CODE_WRONG);
+    }
   }
 
   private async checkPlatformStaff(

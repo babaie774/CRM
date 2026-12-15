@@ -34,6 +34,8 @@ export const EDUCATION_MESSAGES = {
   GUARDIAN_NOT_FOUND: 'ارتباط والد پیدا نشد',
   GUARDIAN_SELF: 'والد و دانش‌آموز نمی‌توانند یک نفر باشند',
   PLANS_LOADED: 'برنامه‌ها دریافت شد',
+  PORTAL_NEW_PLAN_TITLE: 'برنامه‌ی تازه',
+  PORTAL_REPLY_TITLE: 'پاسخ مشاور',
   PLAN_LOADED: 'برنامه دریافت شد',
   PLAN_SAVED: 'برنامه ذخیره شد',
   PLAN_NOT_FOUND: 'برنامه پیدا نشد',

@@ -1,5 +1,10 @@
 import { AppException } from '@modules/base/error-monitoring/domain/exception';
 import { Page } from '@modules/base/repository/domain/interface';
+import { PortalNoticeKind } from '@modules/portal/domain/constant';
+import {
+  PORTAL_NOTICE_PORT,
+  PortalNoticePort,
+} from '@modules/portal/use-case/port';
 
 import { Inject, Injectable } from '@nestjs/common';
 
@@ -7,7 +12,9 @@ import { EDUCATION_MESSAGES } from '../../domain/constant';
 import { StudyPlan } from '../../domain/entity';
 import { ChangeRequestStatus, PlanStatus } from '../../domain/enum';
 import {
+  STUDENT_RECORD_REPOSITORY_TOKEN,
   STUDY_PLAN_REPOSITORY_TOKEN,
+  StudentRecordRepositoryPort,
   StudyPlanRepositoryPort,
 } from '../../domain/interface';
 import { isSaturday } from '../../domain/util';
@@ -26,6 +33,8 @@ import {
 import { CaseAccessService } from './case-access.service';
 import { EducationSettingsService } from './education-settings.service';
 
+const PORTAL_EDUCATION_LINK = '/portal/education';
+
 /**
  * Weekly study plans: draft, manager review (25.19), publishing now or at a
  * set time (25.28), new versions instead of edits (22.05), and the
@@ -37,7 +46,10 @@ export class StudyPlanService {
     @Inject(STUDY_PLAN_REPOSITORY_TOKEN)
     private readonly plans: StudyPlanRepositoryPort,
     private readonly settings: EducationSettingsService,
-    private readonly access: CaseAccessService
+    private readonly access: CaseAccessService,
+    @Inject(STUDENT_RECORD_REPOSITORY_TOKEN)
+    private readonly records: StudentRecordRepositoryPort,
+    @Inject(PORTAL_NOTICE_PORT) private readonly notices: PortalNoticePort
   ) {}
 
   async list(
@@ -167,7 +179,33 @@ export class StudyPlanService {
     plan.acknowledgedAt = null;
     const saved = await this.plans.save(plan);
     await this.plans.supersede(saved);
+    await this.notifyPortal(
+      saved.contactId,
+      PortalNoticeKind.NEW_PLAN,
+      EDUCATION_MESSAGES.PORTAL_NEW_PLAN_TITLE,
+      saved.title
+    );
     return saved;
+  }
+
+  /** The student and their parents see it in the portal (21.08). */
+  private async notifyPortal(
+    studentContactId: string,
+    kind: PortalNoticeKind,
+    title: string,
+    body: string
+  ): Promise<void> {
+    const guardians = await this.records.listGuardians({ studentContactId });
+    await this.notices.notify({
+      contactIds: [
+        studentContactId,
+        ...guardians.map(link => link.parentContactId),
+      ],
+      kind,
+      title,
+      body,
+      link: PORTAL_EDUCATION_LINK,
+    });
   }
 
   async requests(
@@ -202,6 +240,12 @@ export class StudyPlanService {
       answeredByUserId: this.access.userId(),
       answeredAt: new Date(),
     });
+    await this.notifyPortal(
+      saved.contactId,
+      PortalNoticeKind.REPLY,
+      EDUCATION_MESSAGES.PORTAL_REPLY_TITLE,
+      saved.answer ?? ''
+    );
     const contactName = await this.access.contactNames([saved.contactId]);
     return ChangeRequestResponseDto.fromEntity(
       saved,

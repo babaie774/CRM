@@ -32,6 +32,10 @@ export class Product extends TenantOwnedEntity {
   })
   unitPrice!: number;
 
+  /** The base price holds until this day; after it the price needs a check (09.02). */
+  @Column({ name: 'price_valid_until', type: 'date', nullable: true })
+  priceValidUntil!: string | null;
+
   /** VAT percent applied by default on invoice lines. */
   @Column({ name: 'tax_rate', type: 'smallint', default: 0 })
   taxRate!: number;

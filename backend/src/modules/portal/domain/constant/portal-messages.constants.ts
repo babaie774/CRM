@@ -1,4 +1,6 @@
 export const PORTAL_MESSAGES = {
+  NOTICES_LOADED: 'اعلان‌های شما',
+  NOTICES_READ: 'اعلان‌ها خوانده شدند',
   ACCOUNTS_LOADED: 'فهرست حساب‌های پورتال دریافت شد',
   ACCOUNT_INVITED: 'دعوت‌نامه پورتال ساخته و پیامک شد',
   ACCOUNT_UPDATED: 'حساب پورتال به‌روز شد',

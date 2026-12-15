@@ -15,3 +15,8 @@ export const AUDIT_ENTITY_USER = 'user';
 export const AUDIT_ENTITY_SUPPORT_ACCESS = 'support_access';
 export const SUPPORT_ACCESS_MAX_HOURS = 72;
 export const SUPPORT_ACCESS_REASON_MAX_LENGTH = 300;
+
+/** Six digits of an authenticator app (12.09). */
+export const TOTP_CODE_PATTERN = /^\d{6}$/;
+/** Name shown in the authenticator app next to the account. */
+export const TOTP_ISSUER = 'CRM';

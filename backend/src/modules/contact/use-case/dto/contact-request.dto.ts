@@ -23,7 +23,9 @@ import {
   CONTACT_IMPORT_MAX_ROWS,
   CONTACT_MAX_EMAILS,
   CONTACT_MAX_PHONES,
+  CONTACT_MAX_MESSENGERS,
   CONTACT_MAX_TAGS,
+  CONTACT_MESSENGER_MAX_LENGTH,
   CONTACT_NAME_MAX_LENGTH,
   CONTACT_PHONE_MAX_LENGTH,
   CONTACT_SHORT_TEXT_MAX_LENGTH,
@@ -32,12 +34,26 @@ import {
 } from '../../domain/constant';
 import {
   ContactBulkAction,
+  ContactRole,
   ContactType,
   LifecycleStage,
+  MessengerApp,
 } from '../../domain/enum';
 
 const toBoolean = ({ value }: { value: unknown }): unknown =>
   value === 'true' ? true : value === 'false' ? false : value;
+
+/** A messenger user name or ID (01.03). */
+export class ContactMessengerRequestDto {
+  @ApiProperty({ enum: MessengerApp })
+  @IsEnum(MessengerApp)
+  app!: MessengerApp;
+
+  @ApiProperty({ example: '@sara_ahmadi' })
+  @IsString()
+  @MaxLength(CONTACT_MESSENGER_MAX_LENGTH)
+  handle!: string;
+}
 
 export class SaveContactRequestDto {
   @ApiProperty({ enum: ContactType })
@@ -117,6 +133,26 @@ export class SaveContactRequestDto {
   @MaxLength(CONTACT_TAG_MAX_LENGTH, { each: true })
   tags?: string[];
 
+  @ApiPropertyOptional({
+    enum: ContactRole,
+    isArray: true,
+    description:
+      'Customer, employee, supplier, partner (23.06). Default customer.',
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(Object.values(ContactRole).length)
+  @IsEnum(ContactRole, { each: true })
+  roles?: ContactRole[];
+
+  @ApiPropertyOptional({ type: () => [ContactMessengerRequestDto] })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(CONTACT_MAX_MESSENGERS)
+  @ValidateNested({ each: true })
+  @Type(() => ContactMessengerRequestDto)
+  messengers?: ContactMessengerRequestDto[];
+
   @ApiPropertyOptional({ nullable: true })
   @IsOptional()
   @IsUUID()
@@ -171,6 +207,11 @@ export class ContactListQueryRequestDto extends PageQueryRequestDto {
   @IsString()
   @MaxLength(CONTACT_TAG_MAX_LENGTH)
   tag?: string;
+
+  @ApiPropertyOptional({ enum: ContactRole })
+  @IsOptional()
+  @IsEnum(ContactRole)
+  role?: ContactRole;
 
   @ApiPropertyOptional()
   @IsOptional()

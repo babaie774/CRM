@@ -1176,6 +1176,30 @@
         ],
         "type": "object"
       },
+      "ContactMessengerRequestDto": {
+        "properties": {
+          "app": {
+            "enum": [
+              "telegram",
+              "bale",
+              "eitaa",
+              "rubika",
+              "whatsapp",
+              "instagram"
+            ],
+            "type": "string"
+          },
+          "handle": {
+            "example": "@sara_ahmadi",
+            "type": "string"
+          }
+        },
+        "required": [
+          "app",
+          "handle"
+        ],
+        "type": "object"
+      },
       "ContractLineRequestDto": {
         "properties": {
           "description": {
@@ -1457,6 +1481,12 @@
             ],
             "type": "string"
           },
+          "messengers": {
+            "items": {
+              "$ref": "#/components/schemas/ContactMessengerRequestDto"
+            },
+            "type": "array"
+          },
           "name": {
             "example": "علی رضایی",
             "type": "string"
@@ -1477,6 +1507,19 @@
               "09121234567"
             ],
             "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "roles": {
+            "description": "Customer, employee, supplier, partner (23.06). Default customer.",
+            "items": {
+              "enum": [
+                "customer",
+                "employee",
+                "supplier",
+                "partner"
+              ],
               "type": "string"
             },
             "type": "array"
@@ -1555,6 +1598,13 @@
               "کلاس آنلاین",
               "آزمون"
             ],
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "requiredStageIds": {
+            "description": "Deal fields: pipeline stages that need this field filled (11.08).",
             "items": {
               "type": "string"
             },
@@ -3006,6 +3056,11 @@
       },
       "LoginRequestDto": {
         "properties": {
+          "otp": {
+            "description": "Code of the authenticator app. Needed only when the user turned on two-step sign-in (12.09).",
+            "example": "123456",
+            "type": "string"
+          },
           "password": {
             "type": "string"
           },
@@ -3588,6 +3643,22 @@
         ],
         "type": "object"
       },
+      "PriceListItemRequestDto": {
+        "properties": {
+          "productId": {
+            "type": "string"
+          },
+          "unitPrice": {
+            "description": "Rials.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "productId",
+          "unitPrice"
+        ],
+        "type": "object"
+      },
       "PublishAttachmentRequestDto": {
         "properties": {
           "isPortalVisible": {
@@ -3793,6 +3864,40 @@
         ],
         "type": "object"
       },
+      "ReportFilterRequestDto": {
+        "properties": {
+          "field": {
+            "example": "type",
+            "type": "string"
+          },
+          "op": {
+            "enum": [
+              "eq",
+              "neq",
+              "contains",
+              "gt",
+              "gte",
+              "lt",
+              "lte",
+              "last_days",
+              "empty",
+              "not_empty",
+              "has"
+            ],
+            "type": "string"
+          },
+          "value": {
+            "description": "Text, number, YYYY-MM-DD date, user id, true/false, or days for last_days. Empty for empty / not_empty.",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "field",
+          "op"
+        ],
+        "type": "object"
+      },
       "ReportQuestionRequestDto": {
         "properties": {
           "from": {
@@ -3810,6 +3915,59 @@
         },
         "required": [
           "question"
+        ],
+        "type": "object"
+      },
+      "ReportShapeRequestDto": {
+        "properties": {
+          "columns": {
+            "description": "Field keys of the source.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "filters": {
+            "items": {
+              "$ref": "#/components/schemas/ReportFilterRequestDto"
+            },
+            "type": "array"
+          },
+          "groupBy": {
+            "description": "Field to group by.",
+            "nullable": true,
+            "type": "object"
+          },
+          "measure": {
+            "enum": [
+              "count",
+              "sum",
+              "avg"
+            ],
+            "type": "string"
+          },
+          "measureField": {
+            "nullable": true,
+            "type": "object"
+          },
+          "source": {
+            "enum": [
+              "contacts",
+              "invoices",
+              "activities",
+              "tickets",
+              "tasks",
+              "deals",
+              "leads"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "columns",
+          "filters",
+          "measure"
         ],
         "type": "object"
       },
@@ -4699,6 +4857,12 @@
             ],
             "type": "string"
           },
+          "messengers": {
+            "items": {
+              "$ref": "#/components/schemas/ContactMessengerRequestDto"
+            },
+            "type": "array"
+          },
           "name": {
             "example": "علی رضایی",
             "type": "string"
@@ -4719,6 +4883,19 @@
               "09121234567"
             ],
             "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "roles": {
+            "description": "Customer, employee, supplier, partner (23.06). Default customer.",
+            "items": {
+              "enum": [
+                "customer",
+                "employee",
+                "supplier",
+                "partner"
+              ],
               "type": "string"
             },
             "type": "array"
@@ -5312,6 +5489,53 @@
         ],
         "type": "object"
       },
+      "SaveKbArticleRequestDto": {
+        "properties": {
+          "body": {
+            "description": "Plain text; line breaks are kept.",
+            "type": "string"
+          },
+          "categoryId": {
+            "nullable": true,
+            "type": "object"
+          },
+          "isPublished": {
+            "description": "Customers find it in the portal.",
+            "type": "boolean"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "body",
+          "tags",
+          "isPublished"
+        ],
+        "type": "object"
+      },
+      "SaveKbCategoryRequestDto": {
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "sortOrder": {
+            "default": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
       "SaveLayoutRequestDto": {
         "properties": {
           "isSummary": {
@@ -5590,6 +5814,60 @@
         ],
         "type": "object"
       },
+      "SaveMetricRequestDto": {
+        "properties": {
+          "dateField": {
+            "description": "Date field the period applies to.",
+            "nullable": true,
+            "type": "object"
+          },
+          "description": {
+            "nullable": true,
+            "type": "object"
+          },
+          "filters": {
+            "items": {
+              "$ref": "#/components/schemas/ReportFilterRequestDto"
+            },
+            "type": "array"
+          },
+          "measure": {
+            "enum": [
+              "count",
+              "sum",
+              "avg"
+            ],
+            "type": "string"
+          },
+          "measureField": {
+            "nullable": true,
+            "type": "object"
+          },
+          "name": {
+            "example": "Effective call",
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "contacts",
+              "invoices",
+              "activities",
+              "tickets",
+              "tasks",
+              "deals",
+              "leads"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "source",
+          "filters",
+          "measure"
+        ],
+        "type": "object"
+      },
       "SaveMyLocaleRequestDto": {
         "properties": {
           "locale": {
@@ -5607,6 +5885,39 @@
             "type": "object"
           }
         },
+        "type": "object"
+      },
+      "SaveNotificationSettingsRequestDto": {
+        "properties": {
+          "mutedCategories": {
+            "items": {
+              "enum": [
+                "tasks",
+                "appointments",
+                "tickets",
+                "invoices",
+                "cheques",
+                "pipeline",
+                "leads",
+                "calls",
+                "contacts",
+                "documents",
+                "orders",
+                "services",
+                "upsell",
+                "clinic",
+                "reports",
+                "settings",
+                "other"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "mutedCategories"
+        ],
         "type": "object"
       },
       "SaveObjectTypeRequestDto": {
@@ -5857,6 +6168,64 @@
         ],
         "type": "object"
       },
+      "SavePriceListRequestDto": {
+        "properties": {
+          "contactIds": {
+            "description": "Contacts of a contract.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "contactTag": {
+            "description": "Contacts with this tag (customer group).",
+            "nullable": true,
+            "type": "object"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PriceListItemRequestDto"
+            },
+            "type": "array"
+          },
+          "name": {
+            "example": "VIP customers",
+            "type": "string"
+          },
+          "priority": {
+            "description": "Higher wins when lists overlap.",
+            "type": "number"
+          },
+          "validFrom": {
+            "example": "2026-12-01",
+            "nullable": true,
+            "type": "object"
+          },
+          "validTo": {
+            "example": "2026-12-31",
+            "nullable": true,
+            "type": "object"
+          }
+        },
+        "required": [
+          "name",
+          "items"
+        ],
+        "type": "object"
+      },
+      "SavePricingSettingsRequestDto": {
+        "properties": {
+          "maxDiscountPercent": {
+            "description": "Line discount percent an expert may give alone; null = no limit.",
+            "nullable": true,
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
       "SaveProductRequestDto": {
         "properties": {
           "category": {
@@ -5871,6 +6240,12 @@
           "name": {
             "example": "دوره مکالمه سطح ۱",
             "type": "string"
+          },
+          "priceValidUntil": {
+            "description": "The base price holds until this day (09.02).",
+            "example": "2027-03-20",
+            "nullable": true,
+            "type": "object"
           },
           "sku": {
             "type": "string"
@@ -5974,6 +6349,85 @@
           "fromSide",
           "toSide",
           "cardinality"
+        ],
+        "type": "object"
+      },
+      "SaveReportRequestDto": {
+        "properties": {
+          "columns": {
+            "description": "Field keys of the source.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "description": {
+            "nullable": true,
+            "type": "object"
+          },
+          "filters": {
+            "items": {
+              "$ref": "#/components/schemas/ReportFilterRequestDto"
+            },
+            "type": "array"
+          },
+          "frequency": {
+            "enum": [
+              "none",
+              "daily",
+              "weekly",
+              "monthly"
+            ],
+            "type": "string"
+          },
+          "groupBy": {
+            "description": "Field to group by.",
+            "nullable": true,
+            "type": "object"
+          },
+          "measure": {
+            "enum": [
+              "count",
+              "sum",
+              "avg"
+            ],
+            "type": "string"
+          },
+          "measureField": {
+            "nullable": true,
+            "type": "object"
+          },
+          "name": {
+            "type": "string"
+          },
+          "recipientUserIds": {
+            "description": "Users told when it is due.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "source": {
+            "enum": [
+              "contacts",
+              "invoices",
+              "activities",
+              "tickets",
+              "tasks",
+              "deals",
+              "leads"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "columns",
+          "filters",
+          "measure",
+          "name",
+          "frequency",
+          "recipientUserIds"
         ],
         "type": "object"
       },
@@ -6291,6 +6745,33 @@
         ],
         "type": "object"
       },
+      "SaveSecurityPolicyRequestDto": {
+        "properties": {
+          "auditKeepDays": {
+            "description": "Days to keep the security and change log. Null keeps it all.",
+            "maximum": 3650,
+            "minimum": 30,
+            "nullable": true,
+            "type": "object"
+          },
+          "messageKeepDays": {
+            "description": "Days to keep the sent message log. Null keeps it all.",
+            "maximum": 3650,
+            "minimum": 30,
+            "nullable": true,
+            "type": "object"
+          },
+          "requireTwoFactorForManagers": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "requireTwoFactorForManagers",
+          "auditKeepDays",
+          "messageKeepDays"
+        ],
+        "type": "object"
+      },
       "SaveSegmentRequestDto": {
         "properties": {
           "conditions": {
@@ -6452,6 +6933,34 @@
             "type": "object"
           }
         },
+        "type": "object"
+      },
+      "SaveSurveySettingsRequestDto": {
+        "properties": {
+          "afterAppointmentAttended": {
+            "type": "boolean"
+          },
+          "afterInvoicePaid": {
+            "type": "boolean"
+          },
+          "afterTicketClosed": {
+            "type": "boolean"
+          },
+          "afterVisitClosed": {
+            "type": "boolean"
+          },
+          "messageText": {
+            "description": "SMS text; must contain {link}.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "afterInvoicePaid",
+          "afterVisitClosed",
+          "afterTicketClosed",
+          "afterAppointmentAttended",
+          "messageText"
+        ],
         "type": "object"
       },
       "SaveTaskRequestDto": {
@@ -7039,6 +7548,23 @@
         ],
         "type": "object"
       },
+      "SurveyAnswerRequestDto": {
+        "properties": {
+          "comment": {
+            "nullable": true,
+            "type": "object"
+          },
+          "score": {
+            "maximum": 5,
+            "minimum": 1,
+            "type": "number"
+          }
+        },
+        "required": [
+          "score"
+        ],
+        "type": "object"
+      },
       "SuspendCaseRequestDto": {
         "properties": {
           "note": {
@@ -7163,6 +7689,29 @@
         ],
         "type": "object"
       },
+      "TwoFactorCodeRequestDto": {
+        "properties": {
+          "code": {
+            "example": "123456",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "type": "object"
+      },
+      "TwoFactorDisableRequestDto": {
+        "properties": {
+          "password": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "password"
+        ],
+        "type": "object"
+      },
       "UpdateAutoRenewRequestDto": {
         "properties": {
           "isAutoRenew": {
@@ -7237,6 +7786,13 @@
               "کلاس آنلاین",
               "آزمون"
             ],
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "requiredStageIds": {
+            "description": "Deal fields: pipeline stages that need this field filled (11.08).",
             "items": {
               "type": "string"
             },
@@ -9671,6 +10227,102 @@
           }
         },
         "summary": "Log a device out",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/auth/two-factor": {
+      "get": {
+        "description": "Tenant users. Whether it is on, and whether the organization requires it for my role.",
+        "operationId": "TwoFactorController_status",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Status."
+          }
+        },
+        "summary": "My two-step sign-in",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/auth/two-factor/disable": {
+      "post": {
+        "description": "Tenant users, with their password. Refused when the organization requires it for the role.",
+        "operationId": "TwoFactorController_disable",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TwoFactorDisableRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Off."
+          },
+          "400": {
+            "description": "Wrong password."
+          },
+          "403": {
+            "description": "Role not allowed."
+          }
+        },
+        "summary": "Turn off two-step sign-in",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/auth/two-factor/enable": {
+      "post": {
+        "description": "Tenant users. Confirms a 6-digit code from the app; after this, sign-in asks for a code (401 TWO_FACTOR_REQUIRED without one).",
+        "operationId": "TwoFactorController_enable",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TwoFactorCodeRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "On."
+          },
+          "400": {
+            "description": "Wrong code or no setup."
+          }
+        },
+        "summary": "Turn on two-step sign-in",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/auth/two-factor/setup": {
+      "post": {
+        "description": "Tenant users. Makes a new secret for an authenticator app. It is not active until confirmed with a code.",
+        "operationId": "TwoFactorController_setup",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Secret and otpauth link."
+          },
+          "409": {
+            "description": "Already on."
+          }
+        },
+        "summary": "Start two-step sign-in setup",
         "tags": [
           "Auth"
         ]
@@ -13635,6 +14287,20 @@
           },
           {
             "in": "query",
+            "name": "role",
+            "required": false,
+            "schema": {
+              "enum": [
+                "customer",
+                "employee",
+                "supplier",
+                "partner"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
             "name": "ownerUserId",
             "required": false,
             "schema": {
@@ -13855,6 +14521,20 @@
             "name": "tag",
             "required": false,
             "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "role",
+            "required": false,
+            "schema": {
+              "enum": [
+                "customer",
+                "employee",
+                "supplier",
+                "partner"
+              ],
               "type": "string"
             }
           },
@@ -20677,6 +21357,34 @@
         ]
       }
     },
+    "/api/invoices/{id}/approve-discount": {
+      "post": {
+        "description": "OWNER and MANAGER. Lets an expert's document with more discount than the pricing limit be issued (09.04).",
+        "operationId": "InvoiceController_approveDiscount",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The document."
+          },
+          "400": {
+            "description": "Nothing to approve."
+          }
+        },
+        "summary": "Approve a discount over the limit",
+        "tags": [
+          "Invoices"
+        ]
+      }
+    },
     "/api/invoices/{id}/cancel": {
       "post": {
         "description": "OWNER and MANAGER. Not allowed while payments are settled on it.",
@@ -20812,7 +21520,7 @@
     },
     "/api/invoices/{id}/issue": {
       "post": {
-        "description": "Tenant users. A quote becomes sent; an invoice becomes issued and final.",
+        "description": "Tenant users. A quote becomes sent; an invoice becomes issued and final. A document whose discount is over the limit waits for a manager (409).",
         "operationId": "InvoiceController_issue",
         "parameters": [
           {
@@ -20830,6 +21538,9 @@
           },
           "400": {
             "description": "Not a draft."
+          },
+          "409": {
+            "description": "The discount needs a manager first."
           }
         },
         "summary": "Issue a draft",
@@ -20957,6 +21668,283 @@
         "summary": "New version of a quote",
         "tags": [
           "Invoices"
+        ]
+      }
+    },
+    "/api/knowledge/articles": {
+      "get": {
+        "description": "Tenant users. Search in title, text and tags; newest change first (20.09).",
+        "operationId": "KnowledgeBaseController_articles",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 50,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "categoryId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of articles."
+          }
+        },
+        "summary": "Search articles",
+        "tags": [
+          "Knowledge base"
+        ]
+      },
+      "post": {
+        "description": "OWNER and MANAGER. Published articles are searchable in the customer portal.",
+        "operationId": "KnowledgeBaseController_createArticle",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveKbArticleRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Saved."
+          },
+          "403": {
+            "description": "Role or package not allowed."
+          }
+        },
+        "summary": "Write an article",
+        "tags": [
+          "Knowledge base"
+        ]
+      }
+    },
+    "/api/knowledge/articles/{id}": {
+      "delete": {
+        "description": "OWNER and MANAGER.",
+        "operationId": "KnowledgeBaseController_removeArticle",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deleted."
+          },
+          "404": {
+            "description": "Not found in the caller scope."
+          }
+        },
+        "summary": "Delete an article",
+        "tags": [
+          "Knowledge base"
+        ]
+      },
+      "get": {
+        "description": "Tenant users.",
+        "operationId": "KnowledgeBaseController_article",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The article."
+          },
+          "404": {
+            "description": "Not found in the caller scope."
+          }
+        },
+        "summary": "One article",
+        "tags": [
+          "Knowledge base"
+        ]
+      },
+      "put": {
+        "description": "OWNER and MANAGER.",
+        "operationId": "KnowledgeBaseController_updateArticle",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveKbArticleRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Saved."
+          },
+          "404": {
+            "description": "Not found in the caller scope."
+          }
+        },
+        "summary": "Change an article",
+        "tags": [
+          "Knowledge base"
+        ]
+      }
+    },
+    "/api/knowledge/categories": {
+      "get": {
+        "description": "Tenant users.",
+        "operationId": "KnowledgeBaseController_categories",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The categories."
+          }
+        },
+        "summary": "Knowledge base categories",
+        "tags": [
+          "Knowledge base"
+        ]
+      },
+      "post": {
+        "description": "OWNER and MANAGER.",
+        "operationId": "KnowledgeBaseController_createCategory",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveKbCategoryRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Saved."
+          },
+          "403": {
+            "description": "Role or package not allowed."
+          }
+        },
+        "summary": "Save a category",
+        "tags": [
+          "Knowledge base"
+        ]
+      }
+    },
+    "/api/knowledge/categories/{id}": {
+      "delete": {
+        "description": "OWNER and MANAGER. Its articles stay, with no category.",
+        "operationId": "KnowledgeBaseController_removeCategory",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deleted."
+          },
+          "404": {
+            "description": "Not found in the caller scope."
+          }
+        },
+        "summary": "Delete a category",
+        "tags": [
+          "Knowledge base"
+        ]
+      },
+      "put": {
+        "description": "OWNER and MANAGER.",
+        "operationId": "KnowledgeBaseController_updateCategory",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveKbCategoryRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Saved."
+          },
+          "403": {
+            "description": "Role or package not allowed."
+          }
+        },
+        "summary": "Save a category",
+        "tags": [
+          "Knowledge base"
         ]
       }
     },
@@ -22818,6 +23806,46 @@
         ]
       }
     },
+    "/api/notifications/settings": {
+      "get": {
+        "description": "Tenant users. Only the caller own notifications. Every kind, the essential ones that always arrive, and the kinds I muted (15.06).",
+        "operationId": "NotificationController_settings",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The settings."
+          }
+        },
+        "summary": "My notification settings",
+        "tags": [
+          "Notifications"
+        ]
+      },
+      "put": {
+        "description": "Tenant users. Only the caller own notifications. Essential kinds in the list are ignored.",
+        "operationId": "NotificationController_saveSettings",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveNotificationSettingsRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Saved."
+          }
+        },
+        "summary": "Save my notification settings",
+        "tags": [
+          "Notifications"
+        ]
+      }
+    },
     "/api/notifications/unread-count": {
       "get": {
         "description": "Tenant users. Only the caller own notifications. For the bell badge.",
@@ -24330,6 +25358,103 @@
         ]
       }
     },
+    "/api/portal/knowledge/articles": {
+      "get": {
+        "description": "Signed-in portal customer. Published only.",
+        "operationId": "PortalKnowledgeController_articles",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 50,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "categoryId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of articles."
+          }
+        },
+        "summary": "Search help articles",
+        "tags": [
+          "Portal"
+        ]
+      }
+    },
+    "/api/portal/knowledge/articles/{id}": {
+      "get": {
+        "description": "Signed-in portal customer. Published only; counts a view.",
+        "operationId": "PortalKnowledgeController_article",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The article."
+          },
+          "404": {
+            "description": "Not found in the caller scope."
+          }
+        },
+        "summary": "Read a help article",
+        "tags": [
+          "Portal"
+        ]
+      }
+    },
+    "/api/portal/knowledge/categories": {
+      "get": {
+        "description": "Signed-in portal customer.",
+        "operationId": "PortalKnowledgeController_categories",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The categories."
+          }
+        },
+        "summary": "Help categories",
+        "tags": [
+          "Portal"
+        ]
+      }
+    },
     "/api/portal/me": {
       "get": {
         "description": "Customer portal: needs the portal access cookie (or Bearer portal token). Name, phone and the published fields (21.11).",
@@ -24391,6 +25516,44 @@
           }
         },
         "summary": "Download a published file",
+        "tags": [
+          "Portal"
+        ]
+      }
+    },
+    "/api/portal/me/notices": {
+      "get": {
+        "description": "Customer portal: needs the portal access cookie (or Bearer portal token). The last 50: a new study plan, an upcoming session, a counselor's reply (21.08).",
+        "operationId": "PortalNoticeController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The notices."
+          },
+          "401": {
+            "description": "Not signed in, or the session ended."
+          }
+        },
+        "summary": "My notices",
+        "tags": [
+          "Portal"
+        ]
+      }
+    },
+    "/api/portal/me/notices/read-all": {
+      "post": {
+        "description": "Customer portal: needs the portal access cookie (or Bearer portal token).",
+        "operationId": "PortalNoticeController_readAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Marked."
+          },
+          "401": {
+            "description": "Not signed in, or the session ended."
+          }
+        },
+        "summary": "Mark my notices read",
         "tags": [
           "Portal"
         ]
@@ -24880,6 +26043,209 @@
         "summary": "Messages under my record",
         "tags": [
           "Portal services"
+        ]
+      }
+    },
+    "/api/pricing/lists": {
+      "get": {
+        "description": "Tenant users. Prices per customer group (contact tag), contract (contacts) or campaign, with dates and priority (09.03).",
+        "operationId": "PriceListController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Price lists, highest priority first."
+          }
+        },
+        "summary": "List price lists",
+        "tags": [
+          "Products"
+        ]
+      },
+      "post": {
+        "description": "OWNER and MANAGER. A list with no tag and no contacts applies to everyone; the highest priority wins, then the most specific list.",
+        "operationId": "PriceListController_create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SavePriceListRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The list."
+          },
+          "201": {
+            "description": "Created."
+          },
+          "403": {
+            "description": "Role or package not allowed."
+          },
+          "404": {
+            "description": "Not found in the caller scope."
+          }
+        },
+        "summary": "Create or update a price list",
+        "tags": [
+          "Products"
+        ]
+      }
+    },
+    "/api/pricing/lists/{id}": {
+      "delete": {
+        "description": "OWNER and MANAGER.",
+        "operationId": "PriceListController_remove",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deleted."
+          },
+          "404": {
+            "description": "Not found in the caller scope."
+          }
+        },
+        "summary": "Delete a price list",
+        "tags": [
+          "Products"
+        ]
+      },
+      "put": {
+        "description": "OWNER and MANAGER. A list with no tag and no contacts applies to everyone; the highest priority wins, then the most specific list.",
+        "operationId": "PriceListController_update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SavePriceListRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The list."
+          },
+          "201": {
+            "description": "Created."
+          },
+          "403": {
+            "description": "Role or package not allowed."
+          },
+          "404": {
+            "description": "Not found in the caller scope."
+          }
+        },
+        "summary": "Create or update a price list",
+        "tags": [
+          "Products"
+        ]
+      }
+    },
+    "/api/pricing/prices": {
+      "get": {
+        "description": "Tenant users. The price of each product for this contact today, after price lists, with the base price and whether its validity date has passed (09.02, 09.03).",
+        "operationId": "PriceListController_prices",
+        "parameters": [
+          {
+            "description": "The buyer; without it, general lists only.",
+            "in": "query",
+            "name": "contactId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated product ids.",
+            "in": "query",
+            "name": "productIds",
+            "required": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One price per product."
+          }
+        },
+        "summary": "Prices for a buyer",
+        "tags": [
+          "Products"
+        ]
+      }
+    },
+    "/api/pricing/settings": {
+      "get": {
+        "description": "Read: tenant users. Write: OWNER and MANAGER. Above this line discount percent an expert's invoice or quote waits for a manager (09.04).",
+        "operationId": "PriceListController_settings",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The settings."
+          },
+          "403": {
+            "description": "Role or package not allowed."
+          }
+        },
+        "summary": "Discount limit",
+        "tags": [
+          "Products"
+        ]
+      },
+      "put": {
+        "description": "Read: tenant users. Write: OWNER and MANAGER. Above this line discount percent an expert's invoice or quote waits for a manager (09.04).",
+        "operationId": "PriceListController_saveSettings",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SavePricingSettingsRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The settings."
+          },
+          "403": {
+            "description": "Role or package not allowed."
+          }
+        },
+        "summary": "Discount limit",
+        "tags": [
+          "Products"
         ]
       }
     },
@@ -25805,6 +27171,73 @@
         ]
       }
     },
+    "/api/public/surveys/{token}": {
+      "get": {
+        "description": "Public. The business name and whether it was already answered.",
+        "operationId": "PublicSurveyController_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The survey."
+          },
+          "404": {
+            "description": "Unknown link."
+          }
+        },
+        "summary": "Open a survey",
+        "tags": [
+          "Satisfaction survey (public)"
+        ]
+      },
+      "post": {
+        "description": "Public. A score of 1 to 5 and an optional comment, once.",
+        "operationId": "PublicSurveyController_answer",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SurveyAnswerRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Saved."
+          },
+          "404": {
+            "description": "Unknown link."
+          },
+          "409": {
+            "description": "Already answered."
+          }
+        },
+        "summary": "Answer a survey",
+        "tags": [
+          "Satisfaction survey (public)"
+        ]
+      }
+    },
     "/api/public/telephony/{token}/events": {
       "post": {
         "description": "No login; the token in the path is the secret (06.02). Send ringing (with direction, from, to, extension), answered, hangup and recording (with recordingUrl) for each callId. A click-to-call bridge adds crmCallId on the first event. Repeats are ignored. A missed inbound call opens a follow-up task (06.05).",
@@ -25910,6 +27343,392 @@
         "summary": "Answer under a record",
         "tags": [
           "Service delivery"
+        ]
+      }
+    },
+    "/api/report-builder/metrics": {
+      "get": {
+        "description": "OWNER and MANAGER. Each metric with the exact rule it is counted by (13.16).",
+        "operationId": "ReportBuilderController_metrics",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The metrics."
+          },
+          "403": {
+            "description": "Role or package not allowed."
+          }
+        },
+        "summary": "Metric definitions",
+        "tags": [
+          "Report builder"
+        ]
+      },
+      "post": {
+        "description": "OWNER and MANAGER. Source, filters and measure: the written rule is also what computes the value.",
+        "operationId": "ReportBuilderController_createMetric",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveMetricRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Saved."
+          },
+          "400": {
+            "description": "Unknown field, filter that does not fit the field, or sum/avg without a number field."
+          },
+          "403": {
+            "description": "Role or package not allowed."
+          }
+        },
+        "summary": "Define a metric",
+        "tags": [
+          "Report builder"
+        ]
+      }
+    },
+    "/api/report-builder/metrics/{id}": {
+      "delete": {
+        "description": "OWNER and MANAGER.",
+        "operationId": "ReportBuilderController_removeMetric",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deleted."
+          },
+          "404": {
+            "description": "Not found in the caller scope."
+          }
+        },
+        "summary": "Delete a metric definition",
+        "tags": [
+          "Report builder"
+        ]
+      },
+      "put": {
+        "description": "OWNER and MANAGER.",
+        "operationId": "ReportBuilderController_updateMetric",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveMetricRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Saved."
+          },
+          "400": {
+            "description": "Unknown field, filter that does not fit the field, or sum/avg without a number field."
+          },
+          "404": {
+            "description": "Not found in the caller scope."
+          }
+        },
+        "summary": "Change a metric definition",
+        "tags": [
+          "Report builder"
+        ]
+      }
+    },
+    "/api/report-builder/metrics/{id}/value": {
+      "get": {
+        "description": "OWNER and MANAGER. The value for a period (from, to as YYYY-MM-DD) on the metric's date field.",
+        "operationId": "ReportBuilderController_metricValue",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "example": "2026-12-01",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The value."
+          },
+          "404": {
+            "description": "Not found in the caller scope."
+          }
+        },
+        "summary": "Metric value",
+        "tags": [
+          "Report builder"
+        ]
+      }
+    },
+    "/api/report-builder/preview": {
+      "post": {
+        "description": "OWNER and MANAGER.",
+        "operationId": "ReportBuilderController_preview",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportShapeRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The result."
+          },
+          "400": {
+            "description": "Unknown field, filter that does not fit the field, or sum/avg without a number field."
+          },
+          "403": {
+            "description": "Role or package not allowed."
+          }
+        },
+        "summary": "Try a report before saving",
+        "tags": [
+          "Report builder"
+        ]
+      }
+    },
+    "/api/report-builder/reports": {
+      "get": {
+        "description": "OWNER and MANAGER. By name.",
+        "operationId": "ReportBuilderController_reports",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The reports."
+          },
+          "403": {
+            "description": "Role or package not allowed."
+          }
+        },
+        "summary": "Saved reports",
+        "tags": [
+          "Report builder"
+        ]
+      },
+      "post": {
+        "description": "OWNER and MANAGER. Columns, filters, an optional group-by with count, sum or average, and a schedule with recipients (13.14, 13.15). Unknown recipients are dropped.",
+        "operationId": "ReportBuilderController_createReport",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveReportRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Saved."
+          },
+          "400": {
+            "description": "Unknown field, filter that does not fit the field, or sum/avg without a number field."
+          },
+          "403": {
+            "description": "Role or package not allowed."
+          }
+        },
+        "summary": "Save a new report",
+        "tags": [
+          "Report builder"
+        ]
+      }
+    },
+    "/api/report-builder/reports/{id}": {
+      "delete": {
+        "description": "OWNER and MANAGER.",
+        "operationId": "ReportBuilderController_removeReport",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deleted."
+          },
+          "404": {
+            "description": "Not found in the caller scope."
+          }
+        },
+        "summary": "Delete a report",
+        "tags": [
+          "Report builder"
+        ]
+      },
+      "get": {
+        "description": "OWNER and MANAGER.",
+        "operationId": "ReportBuilderController_report",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The report."
+          },
+          "404": {
+            "description": "Not found in the caller scope."
+          }
+        },
+        "summary": "One saved report",
+        "tags": [
+          "Report builder"
+        ]
+      },
+      "put": {
+        "description": "OWNER and MANAGER.",
+        "operationId": "ReportBuilderController_updateReport",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveReportRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Saved."
+          },
+          "400": {
+            "description": "Unknown field, filter that does not fit the field, or sum/avg without a number field."
+          },
+          "404": {
+            "description": "Not found in the caller scope."
+          }
+        },
+        "summary": "Change a report",
+        "tags": [
+          "Report builder"
+        ]
+      }
+    },
+    "/api/report-builder/reports/{id}/run": {
+      "get": {
+        "description": "OWNER and MANAGER. Rows in column order, at most 5000; isTruncated tells when more matched. The panel exports this to Excel, CSV or PDF (13.15).",
+        "operationId": "ReportBuilderController_run",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The result."
+          },
+          "403": {
+            "description": "Role or package not allowed."
+          },
+          "404": {
+            "description": "Not found in the caller scope."
+          }
+        },
+        "summary": "Run a report",
+        "tags": [
+          "Report builder"
+        ]
+      }
+    },
+    "/api/report-builder/sources": {
+      "get": {
+        "description": "OWNER and MANAGER. Tables of the organization's packages, their fields, field kinds and allowed filters (13.14).",
+        "operationId": "ReportBuilderController_sources",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The sources."
+          },
+          "403": {
+            "description": "Role or package not allowed."
+          }
+        },
+        "summary": "Report sources",
+        "tags": [
+          "Report builder"
         ]
       }
     },
@@ -26934,6 +28753,55 @@
         ]
       }
     },
+    "/api/security/policy": {
+      "get": {
+        "description": "OWNER and MANAGER. Whether managers must use two-step sign-in, how long the security and message logs are kept, and the fixed trash and backup periods (12.09, 12.11).",
+        "operationId": "SecurityPolicyController_find",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The policy."
+          },
+          "403": {
+            "description": "Role or package not allowed."
+          }
+        },
+        "summary": "Security and data keep policy",
+        "tags": [
+          "Security policy"
+        ]
+      },
+      "put": {
+        "description": "OWNER only. A keep period is 30 to 3650 days, or null to keep everything. Old rows are deleted by the nightly worker job.",
+        "operationId": "SecurityPolicyController_save",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveSecurityPolicyRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Saved."
+          },
+          "400": {
+            "description": "Keep period out of range."
+          },
+          "403": {
+            "description": "Role or package not allowed."
+          }
+        },
+        "summary": "Save security and data keep policy",
+        "tags": [
+          "Security policy"
+        ]
+      }
+    },
     "/api/service-checklists": {
       "get": {
         "description": "Any staff role. Agents see what they own (and jobs with a step for them); managers see all.",
@@ -27946,6 +29814,116 @@
         "summary": "Unread support answers",
         "tags": [
           "Support chat"
+        ]
+      }
+    },
+    "/api/surveys/answers": {
+      "get": {
+        "description": "OWNER and MANAGER. Newest answer first.",
+        "operationId": "SurveyController_answers",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 50,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of answers."
+          }
+        },
+        "summary": "Survey answers",
+        "tags": [
+          "Satisfaction survey"
+        ]
+      }
+    },
+    "/api/surveys/settings": {
+      "get": {
+        "description": "OWNER and MANAGER. After which events a satisfaction SMS goes out, and its text (20.11).",
+        "operationId": "SurveyController_settings",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The settings."
+          },
+          "403": {
+            "description": "Role or package not allowed."
+          }
+        },
+        "summary": "Survey settings",
+        "tags": [
+          "Satisfaction survey"
+        ]
+      },
+      "put": {
+        "description": "OWNER and MANAGER. The worker checks every 10 minutes for invoices just paid, visits closed, tickets resolved or closed and appointments attended, and sends one SMS per record.",
+        "operationId": "SurveyController_saveSettings",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveSurveySettingsRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Saved."
+          },
+          "400": {
+            "description": "Text has no {link}."
+          }
+        },
+        "summary": "Save survey settings",
+        "tags": [
+          "Satisfaction survey"
+        ]
+      }
+    },
+    "/api/surveys/summary": {
+      "get": {
+        "description": "OWNER and MANAGER. Sent and answered surveys, average score and answers per score, per event kind, for the last N days.",
+        "operationId": "SurveyController_summary",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "maximum": 365,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The report."
+          }
+        },
+        "summary": "Satisfaction report",
+        "tags": [
+          "Satisfaction survey"
         ]
       }
     },

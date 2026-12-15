@@ -3,6 +3,11 @@ import {
   MESSAGE_SENDER_PORT,
   MessageSenderPort,
 } from '@modules/communication/use-case/port';
+import { PortalNoticeKind } from '@modules/portal/domain/constant';
+import {
+  PORTAL_NOTICE_PORT,
+  PortalNoticePort,
+} from '@modules/portal/use-case/port';
 
 import { Inject, Injectable, Logger } from '@nestjs/common';
 
@@ -27,6 +32,7 @@ export class AppointmentReminderService {
     @Inject(APPOINTMENT_JOB_REPOSITORY_TOKEN)
     private readonly jobs: AppointmentJobRepositoryPort,
     @Inject(MESSAGE_SENDER_PORT) private readonly sender: MessageSenderPort,
+    @Inject(PORTAL_NOTICE_PORT) private readonly notices: PortalNoticePort,
     private readonly context: RequestContextService
   ) {}
 
@@ -59,6 +65,13 @@ export class AppointmentReminderService {
           },
           relatedType: APPOINTMENT_RELATED_TYPE,
           relatedId: appointment.id,
+        });
+        const when = formatForSms(appointment.startsAt);
+        await this.notices.notify({
+          contactIds: [appointment.contactId ?? ''],
+          kind: PortalNoticeKind.UPCOMING_SESSION,
+          title: APPOINTMENT_MESSAGES.PORTAL_SESSION_TITLE,
+          body: `${appointment.title} - ${when.date} ${when.time}`,
         });
       });
     } catch (error) {

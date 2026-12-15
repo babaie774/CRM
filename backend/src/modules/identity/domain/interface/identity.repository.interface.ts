@@ -29,6 +29,12 @@ export interface UserRepositoryPort {
   save(user: User): Promise<User>;
   findPasswordHash(id: string): Promise<string | null>;
   updatePasswordHash(id: string, hash: string): Promise<void>;
+  /** Two-step sign-in secret of a user in the caller tenant (12.09). */
+  findTwoFactorSecret(id: string): Promise<string | null>;
+  saveTwoFactor(
+    id: string,
+    values: { twoFactorSecret: string | null; isTwoFactorEnabled: boolean }
+  ): Promise<void>;
   /** Login only: no request tenant exists yet. */
   findForLogin(tenantId: string, phone: string): Promise<User | null>;
   /** Refresh only: the session names the user and its tenant. */

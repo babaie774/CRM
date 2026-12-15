@@ -149,6 +149,7 @@ export class ContactQueryService implements ContactReferencePort {
       phone: contact.phones[0] ?? null,
       city: contact.city,
       address: contact.address,
+      tags: contact.tags,
     };
   }
 

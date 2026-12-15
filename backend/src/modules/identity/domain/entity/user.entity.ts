@@ -28,6 +28,19 @@ export class User extends TenantOwnedEntity {
   })
   passwordHash!: string;
 
+  /** Base32 secret of the authenticator app (12.09); set on setup, kept hidden. */
+  @Column({
+    name: 'two_factor_secret',
+    type: 'varchar',
+    length: 64,
+    nullable: true,
+    select: false,
+  })
+  twoFactorSecret!: string | null;
+
+  @Column({ name: 'is_two_factor_enabled', type: 'boolean', default: false })
+  isTwoFactorEnabled!: boolean;
+
   @Column({ type: 'varchar', length: 20 })
   role!: RoleType;
 

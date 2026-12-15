@@ -1,13 +1,14 @@
 import { Page, PageRequest } from '@modules/base/repository/domain/interface';
 
 import { Contact, ContactRelation } from '../entity';
-import { ContactType, LifecycleStage } from '../enum';
+import { ContactRole, ContactType, LifecycleStage } from '../enum';
 
 export interface ContactListFilter {
   search?: string;
   type?: ContactType;
   lifecycleStage?: LifecycleStage;
   tag?: string;
+  role?: ContactRole;
   ownerUserId?: string;
   organizationId?: string;
   city?: string;

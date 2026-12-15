@@ -1,4 +1,8 @@
-import { Page, PageRequest } from '@modules/base/repository/domain/interface';
+import {
+  Page,
+  PageRequest,
+  TenantStorePort,
+} from '@modules/base/repository/domain/interface';
 
 import { Product } from '../entity';
 
@@ -23,3 +27,7 @@ export interface ProductRepositoryPort {
 }
 
 export const PRODUCT_REPOSITORY_TOKEN = Symbol('PRODUCT_REPOSITORY_TOKEN');
+
+/** Price lists and pricing settings (09.03, 09.04): small tables, one store. */
+export type CatalogStorePort = TenantStorePort;
+export const CATALOG_STORE_PORT = Symbol('CATALOG_STORE_PORT');

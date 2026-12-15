@@ -2,8 +2,15 @@ import { PageQueryRequestDto } from '@modules/base/repository/use-case/dto';
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { IsBoolean, IsOptional } from 'class-validator';
+import {
+  ArrayMaxSize,
+  IsArray,
+  IsBoolean,
+  IsEnum,
+  IsOptional,
+} from 'class-validator';
 
+import { NotificationCategory } from '../../domain/constant';
 import { Notification } from '../../domain/entity';
 
 export class NotificationListQueryRequestDto extends PageQueryRequestDto {
@@ -36,4 +43,25 @@ export class NotificationResponseDto {
 
 export class UnreadCountResponseDto {
   @ApiProperty() unreadCount!: number;
+}
+
+export class SaveNotificationSettingsRequestDto {
+  @ApiProperty({ enum: NotificationCategory, isArray: true })
+  @IsArray()
+  @ArrayMaxSize(Object.values(NotificationCategory).length)
+  @IsEnum(NotificationCategory, { each: true })
+  mutedCategories!: NotificationCategory[];
+}
+
+export class NotificationSettingsResponseDto {
+  @ApiProperty({ enum: NotificationCategory, isArray: true })
+  categories!: NotificationCategory[];
+  @ApiProperty({
+    enum: NotificationCategory,
+    isArray: true,
+    description: 'Always delivered; cannot be muted.',
+  })
+  essentialCategories!: NotificationCategory[];
+  @ApiProperty({ enum: NotificationCategory, isArray: true })
+  mutedCategories!: NotificationCategory[];
 }

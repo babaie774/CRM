@@ -1,3 +1,4 @@
+import { TenantStorePort } from '@modules/base/repository/domain/interface';
 import { Page, PageRequest } from '@modules/base/repository/domain/interface';
 
 import { PortalAccount, PortalSession } from '../entity';
@@ -62,3 +63,6 @@ export const PORTAL_INVITE_LOOKUP_TOKEN = Symbol('PORTAL_INVITE_LOOKUP_TOKEN');
 export const PORTAL_SESSION_REPOSITORY_TOKEN = Symbol(
   'PORTAL_SESSION_REPOSITORY_TOKEN'
 );
+
+export type PortalNoticeStorePort = TenantStorePort;
+export const PORTAL_NOTICE_STORE_PORT = Symbol('PORTAL_NOTICE_STORE_PORT');

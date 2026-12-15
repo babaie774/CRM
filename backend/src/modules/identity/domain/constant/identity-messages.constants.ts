@@ -1,4 +1,13 @@
 export const IDENTITY_MESSAGES = {
+  TWO_FACTOR_REQUIRED: 'کد شش‌رقمی برنامه‌ی احراز هویت را وارد کنید',
+  TWO_FACTOR_CODE_WRONG: 'کد تأیید درست نیست',
+  TWO_FACTOR_LOADED: 'وضعیت ورود دومرحله‌ای',
+  TWO_FACTOR_SETUP_READY: 'کد را در برنامه‌ی احراز هویت ثبت کنید',
+  TWO_FACTOR_NOT_SET_UP: 'اول ورود دومرحله‌ای را راه‌اندازی کنید',
+  TWO_FACTOR_ENABLED: 'ورود دومرحله‌ای فعال شد',
+  TWO_FACTOR_DISABLED: 'ورود دومرحله‌ای غیرفعال شد',
+  TWO_FACTOR_DISABLE_BLOCKED:
+    'سازمان ورود دومرحله‌ای را برای نقش شما اجباری کرده است',
   LOGIN_FAILED: 'شماره موبایل یا رمز عبور درست نیست',
   LOGGED_IN: 'خوش آمدید',
   LOGGED_OUT: 'از حساب خارج شدید',

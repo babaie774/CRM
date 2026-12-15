@@ -82,4 +82,13 @@ export class AppException extends Error {
       HTTP_STATUS_FORBIDDEN
     );
   }
+
+  /** Sign-in needs the second step: the 6-digit code of the authenticator app (12.09). */
+  static twoFactorRequired(message: string): AppException {
+    return new AppException(
+      ErrorCode.TWO_FACTOR_REQUIRED,
+      message,
+      HTTP_STATUS_UNAUTHORIZED
+    );
+  }
 }

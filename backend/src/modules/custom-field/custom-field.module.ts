@@ -15,7 +15,10 @@ import {
   CustomFieldValueRepository,
 } from './infra/repository';
 import { CustomFieldController } from './presentation/controller';
-import { CUSTOM_FIELD_PORTAL_PORT } from './use-case/port';
+import {
+  CUSTOM_FIELD_PORTAL_PORT,
+  CUSTOM_FIELD_STAGE_PORT,
+} from './use-case/port';
 import {
   CustomFieldService,
   CustomFieldValueService,
@@ -37,6 +40,10 @@ import {
       provide: CUSTOM_FIELD_PORTAL_PORT,
       useExisting: CustomFieldPortalService,
     },
+    {
+      provide: CUSTOM_FIELD_STAGE_PORT,
+      useExisting: CustomFieldPortalService,
+    },
     CustomFieldService,
     CustomFieldValueService,
     CustomFieldDefinitionRepository,
@@ -50,6 +57,6 @@ import {
       useExisting: CustomFieldValueRepository,
     },
   ],
-  exports: [CUSTOM_FIELD_PORTAL_PORT],
+  exports: [CUSTOM_FIELD_PORTAL_PORT, CUSTOM_FIELD_STAGE_PORT],
 })
 export class CustomFieldModule {}

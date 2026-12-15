@@ -97,10 +97,30 @@ export class UserRepository implements UserRepositoryPort {
     });
   }
 
+  async findTwoFactorSecret(id: string): Promise<string | null> {
+    const user = await this.orm
+      .createQueryBuilder('user')
+      .addSelect('user.twoFactorSecret')
+      .where('user.id = :id AND user.tenantId = :tenantId', {
+        id,
+        tenantId: this.scoped.tenantId(),
+      })
+      .getOne();
+    return user?.twoFactorSecret ?? null;
+  }
+
+  async saveTwoFactor(
+    id: string,
+    values: { twoFactorSecret: string | null; isTwoFactorEnabled: boolean }
+  ): Promise<void> {
+    await this.orm.update(this.scoped.scopedWhere({ id }), values);
+  }
+
   findForLogin(tenantId: string, phone: string): Promise<User | null> {
     return this.orm
       .createQueryBuilder('user')
       .addSelect('user.passwordHash')
+      .addSelect('user.twoFactorSecret')
       .where('user.tenantId = :tenantId AND user.phone = :phone', {
         tenantId,
         phone,

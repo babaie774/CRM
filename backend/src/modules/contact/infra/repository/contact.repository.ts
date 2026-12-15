@@ -201,6 +201,8 @@ export class ContactRepository implements ContactRepositoryPort {
     }
     if (filter.tag)
       query.andWhere(`:tag = ANY(${ALIAS}.tags)`, { tag: filter.tag });
+    if (filter.role)
+      query.andWhere(`:role = ANY(${ALIAS}.roles)`, { role: filter.role });
     if (filter.ownerUserId) {
       query.andWhere(`${ALIAS}.ownerUserId = :ownerUserId`, {
         ownerUserId: filter.ownerUserId,

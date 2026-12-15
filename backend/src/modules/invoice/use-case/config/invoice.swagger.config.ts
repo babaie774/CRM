@@ -1,4 +1,5 @@
 import {
+  conflictResponse,
   badRequestResponse,
   createdResponse,
   describeEndpoint,
@@ -54,8 +55,19 @@ export const saveInvoiceEndpoint = () =>
 export const issueInvoiceEndpoint = () =>
   describeEndpoint(
     'Issue a draft',
-    'Tenant users. A quote becomes sent; an invoice becomes issued and final.',
-    [okResponse('The document.'), badRequestResponse('Not a draft.')]
+    'Tenant users. A quote becomes sent; an invoice becomes issued and final. A document whose discount is over the limit waits for a manager (409).',
+    [
+      okResponse('The document.'),
+      badRequestResponse('Not a draft.'),
+      conflictResponse('The discount needs a manager first.'),
+    ]
+  );
+
+export const approveDiscountEndpoint = () =>
+  describeEndpoint(
+    'Approve a discount over the limit',
+    "OWNER and MANAGER. Lets an expert's document with more discount than the pricing limit be issued (09.04).",
+    [okResponse('The document.'), badRequestResponse('Nothing to approve.')]
   );
 
 export const quoteStatusEndpoint = () =>

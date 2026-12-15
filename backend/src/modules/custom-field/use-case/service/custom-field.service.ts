@@ -138,6 +138,7 @@ export class CustomFieldService {
       label: input.label.trim(),
       options,
       isRequired: !isComputed && !!input.isRequired,
+      requiredStageIds: stageIdsOf(entityType, isComputed, input),
       isPortalVisible:
         entityType === CustomFieldEntity.CONTACT &&
         !REFERENCE_TYPES.includes(type) &&
@@ -150,6 +151,16 @@ export class CustomFieldService {
     };
   }
 }
+
+/** Deal stages that need this field before a deal enters them (11.08). */
+const stageIdsOf = (
+  entityType: CustomFieldEntity,
+  isComputed: boolean,
+  input: UpdateCustomFieldRequestDto
+): string[] =>
+  entityType === CustomFieldEntity.DEAL && !isComputed
+    ? Array.from(new Set(input.requiredStageIds ?? []))
+    : [];
 
 /** References point at records the customer may not see: never published. */
 const REFERENCE_TYPES = [

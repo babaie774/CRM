@@ -2,7 +2,17 @@ import { TenantOwnedEntity } from '@modules/base/repository/domain/entity';
 
 import { Column, Entity, Index } from 'typeorm';
 
-import { ContactType, LifecycleStage } from '../enum';
+import {
+  ContactRole,
+  ContactType,
+  LifecycleStage,
+  MessengerApp,
+} from '../enum';
+
+export interface ContactMessenger {
+  app: MessengerApp;
+  handle: string;
+}
 
 /** A person or an organisation (01.01, 01.02). */
 @Entity('contact')
@@ -65,6 +75,14 @@ export class Contact extends TenantOwnedEntity {
 
   @Column({ type: 'text', array: true, default: () => "'{}'" })
   tags!: string[];
+
+  /** Customer, employee, supplier or partner, at the same time if needed (23.06). */
+  @Column({ type: 'text', array: true, default: () => "'{customer}'" })
+  roles!: ContactRole[];
+
+  /** Messenger user names or IDs beside the phones and emails (01.03). */
+  @Column({ type: 'jsonb', default: () => "'[]'" })
+  messengers!: ContactMessenger[];
 
   @Column({ name: 'owner_user_id', type: 'uuid', nullable: true })
   ownerUserId!: string | null;

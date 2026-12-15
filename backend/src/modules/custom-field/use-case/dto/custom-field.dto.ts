@@ -79,6 +79,17 @@ export class UpdateCustomFieldRequestDto {
   isRequired?: boolean;
 
   @ApiPropertyOptional({
+    type: [String],
+    description:
+      'Deal fields: pipeline stages that need this field filled (11.08).',
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(CUSTOM_FIELD_MAX_OPTIONS)
+  @IsUUID('4', { each: true })
+  requiredStageIds?: string[];
+
+  @ApiPropertyOptional({
     description:
       'Shown read-only in the customer portal (21.11). Contact fields only.',
   })
@@ -209,6 +220,7 @@ export class CustomFieldResponseDto {
   @ApiProperty({ enum: CustomFieldType }) type!: CustomFieldType;
   @ApiProperty({ type: [String] }) options!: string[];
   @ApiProperty() isRequired!: boolean;
+  @ApiProperty({ type: [String] }) requiredStageIds!: string[];
   @ApiProperty() isPortalVisible!: boolean;
   @ApiProperty({ nullable: true }) section!: string | null;
   @ApiProperty() sortOrder!: number;
@@ -228,6 +240,7 @@ export class CustomFieldResponseDto {
       type: field.type,
       options: field.options,
       isRequired: field.isRequired,
+      requiredStageIds: field.requiredStageIds,
       isPortalVisible: field.isPortalVisible,
       section: field.section,
       sortOrder: field.sortOrder,

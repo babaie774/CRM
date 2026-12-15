@@ -5,6 +5,7 @@ import { Product } from '../../domain/entity';
 import { ProductRepositoryPort } from '../../domain/interface';
 import { SaveProductRequestDto } from '../dto';
 
+import { PricingService } from './pricing.service';
 import { ProductService } from './product.service';
 
 const PRICE = 250_000;
@@ -17,6 +18,7 @@ const product = (values: Partial<Product> = {}): Product =>
     sku: 'C-1',
     unit: 'seat',
     unitPrice: PRICE,
+    priceValidUntil: null,
     taxRate: TAX_RATE,
     ...values,
   });
@@ -30,8 +32,13 @@ function setup() {
     save: jest.fn(async (row: Product) => row),
     softDelete: jest.fn(),
   };
+  const pricing = {
+    listPrices: jest.fn().mockResolvedValue(new Map()),
+    getSettings: jest.fn().mockResolvedValue(null),
+  };
   const service = new ProductService(
-    products as unknown as ProductRepositoryPort
+    products as unknown as ProductRepositoryPort,
+    pricing as unknown as PricingService
   );
   return { service, products };
 }
@@ -95,6 +102,8 @@ describe('ProductService', () => {
       unit: 'seat',
       unitPrice: PRICE,
       taxRate: TAX_RATE,
+      priceListName: null,
+      priceValidUntil: null,
     });
   });
 });

@@ -1,4 +1,5 @@
 import { ContactModule } from '@modules/contact';
+import { CustomFieldModule } from '@modules/custom-field';
 import { IdentityModule } from '@modules/identity';
 import { OrderModule } from '@modules/order';
 
@@ -30,6 +31,7 @@ import {
   imports: [
     TypeOrmModule.forFeature([Pipeline, PipelineStage, Deal, DealHistory]),
     ContactModule,
+    CustomFieldModule,
     IdentityModule,
     OrderModule,
   ],

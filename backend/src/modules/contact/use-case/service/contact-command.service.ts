@@ -17,7 +17,7 @@ import {
   CONTACT_MESSAGES,
 } from '../../domain/constant';
 import { Contact } from '../../domain/entity';
-import { ContactType, LifecycleStage } from '../../domain/enum';
+import { ContactRole, ContactType, LifecycleStage } from '../../domain/enum';
 import {
   CONTACT_DELETED_EVENT,
   CONTACT_MERGED_EVENT,
@@ -232,6 +232,13 @@ export class ContactCommandService {
       source: input.source ?? null,
       lifecycleStage: input.lifecycleStage ?? LifecycleStage.LEAD,
       tags: unique((input.tags ?? []).map(tag => tag.trim())),
+      roles: input.roles?.length
+        ? (unique(input.roles) as ContactRole[])
+        : [ContactRole.CUSTOMER],
+      messengers: (input.messengers ?? []).map(item => ({
+        app: item.app,
+        handle: item.handle.trim(),
+      })),
       description: input.description ?? null,
       hasMarketingConsent: input.hasMarketingConsent ?? false,
       isDoNotContact: input.isDoNotContact ?? false,

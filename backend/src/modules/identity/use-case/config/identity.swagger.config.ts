@@ -203,3 +203,41 @@ export const decideSupportAccessEndpoint = (): ApiEndpointDescriptor =>
     'OWNER. Approval starts the clock; revoking also closes the open support sessions.',
     [OK('The request.'), BAD_STATE('Wrong state for this step.'), NOT_FOUND]
   );
+
+export const twoFactorStatusEndpoint = (): ApiEndpointDescriptor =>
+  describe(
+    'My two-step sign-in',
+    'Tenant users. Whether it is on, and whether the organization requires it for my role.',
+    [OK('Status.')]
+  );
+
+export const twoFactorSetupEndpoint = (): ApiEndpointDescriptor =>
+  describe(
+    'Start two-step sign-in setup',
+    'Tenant users. Makes a new secret for an authenticator app. It is not active until confirmed with a code.',
+    [OK('Secret and otpauth link.'), CONFLICT('Already on.')]
+  );
+
+export const twoFactorEnableEndpoint = (): ApiEndpointDescriptor =>
+  describe(
+    'Turn on two-step sign-in',
+    'Tenant users. Confirms a 6-digit code from the app; after this, sign-in asks for a code (401 TWO_FACTOR_REQUIRED without one).',
+    [
+      OK('On.'),
+      {
+        status: HttpStatus.BAD_REQUEST,
+        description: 'Wrong code or no setup.',
+      },
+    ]
+  );
+
+export const twoFactorDisableEndpoint = (): ApiEndpointDescriptor =>
+  describe(
+    'Turn off two-step sign-in',
+    'Tenant users, with their password. Refused when the organization requires it for the role.',
+    [
+      OK('Off.'),
+      { status: HttpStatus.BAD_REQUEST, description: 'Wrong password.' },
+      FORBIDDEN,
+    ]
+  );

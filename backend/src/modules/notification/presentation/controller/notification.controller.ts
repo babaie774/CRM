@@ -8,9 +8,11 @@ import {
   GetResponseFactory,
   PaginatedResponseFactory,
 } from '@modules/base/response/use-case/factory';
+import { ok, One } from '@modules/base/response/use-case/factory';
 import { ApiEndpoint } from '@modules/base/swagger/presentation/decorator';
 
 import {
+  Body,
   Controller,
   Get,
   HttpCode,
@@ -18,6 +20,7 @@ import {
   Param,
   ParseUUIDPipe,
   Post,
+  Put,
   Query,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
@@ -27,11 +30,15 @@ import {
   listNotificationsEndpoint,
   markAllReadEndpoint,
   markReadEndpoint,
+  notificationSettingsEndpoint,
+  saveNotificationSettingsEndpoint,
   unreadCountEndpoint,
 } from '../../use-case/config';
 import {
   NotificationListQueryRequestDto,
   NotificationResponseDto,
+  NotificationSettingsResponseDto,
+  SaveNotificationSettingsRequestDto,
   UnreadCountResponseDto,
 } from '../../use-case/dto';
 import { NotificationService } from '../../use-case/service';
@@ -53,6 +60,26 @@ export class NotificationController {
       data: page.items.map(item => NotificationResponseDto.fromEntity(item)),
       message: NOTIFICATION_MESSAGES.LIST_LOADED,
     });
+  }
+
+  @Get('settings')
+  @ApiEndpoint(notificationSettingsEndpoint())
+  async settings(): One<NotificationSettingsResponseDto> {
+    return ok(
+      await this.notifications.mySettings(),
+      NOTIFICATION_MESSAGES.SETTINGS_LOADED
+    );
+  }
+
+  @Put('settings')
+  @ApiEndpoint(saveNotificationSettingsEndpoint())
+  async saveSettings(
+    @Body() body: SaveNotificationSettingsRequestDto
+  ): One<NotificationSettingsResponseDto> {
+    return ok(
+      await this.notifications.saveMySettings(body),
+      NOTIFICATION_MESSAGES.SETTINGS_SAVED
+    );
   }
 
   @Get('unread-count')

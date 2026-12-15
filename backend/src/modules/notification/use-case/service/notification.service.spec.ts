@@ -4,7 +4,10 @@ import {
   NOTIFICATION_BODY_MAX_LENGTH,
   NOTIFICATION_TITLE_MAX_LENGTH,
 } from '../../domain/constant';
-import { NotificationRepositoryPort } from '../../domain/interface';
+import {
+  NotificationRepositoryPort,
+  NotificationStorePort,
+} from '../../domain/interface';
 
 import { NotificationService } from './notification.service';
 
@@ -17,12 +20,24 @@ function setup() {
     markAllRead: jest.fn(),
     countUnread: jest.fn().mockResolvedValue(0),
   };
+  const preferences = {
+    findAll: jest
+      .fn()
+      .mockResolvedValue([
+        { userId: 'b', mutedCategories: ['tickets', 'tasks'] },
+      ]),
+    findOne: jest.fn().mockResolvedValue(null),
+    create: jest.fn(),
+    save: jest.fn(),
+  };
+  const store = { of: () => preferences };
   const context = { getUserId: () => USER_ID };
   const service = new NotificationService(
     notifications as unknown as NotificationRepositoryPort,
+    store as unknown as NotificationStorePort,
     context as unknown as RequestContextService
   );
-  return { service, notifications };
+  return { service, notifications, preferences };
 }
 
 describe('NotificationService', () => {
@@ -41,6 +56,37 @@ describe('NotificationService', () => {
     expect(rows[0].title).toHaveLength(NOTIFICATION_TITLE_MAX_LENGTH);
     expect(rows[0].body).toHaveLength(NOTIFICATION_BODY_MAX_LENGTH);
     expect(rows[0].link).toBeNull();
+  });
+
+  it('skips users who muted the kind, but never an essential kind', async () => {
+    const t = setup();
+    await t.service.notify({
+      userIds: ['a', 'b'],
+      title: 'ticket',
+      link: '/tickets/1',
+    });
+    await t.service.notify({
+      userIds: ['a', 'b'],
+      title: 'task',
+      link: '/tasks?id=1',
+    });
+    const ids = (call: number) =>
+      t.notifications.createMany.mock.calls[call][0].map(
+        (row: { userId: string }) => row.userId
+      );
+    expect(ids(0)).toEqual(['a']);
+    expect(ids(1)).toEqual(['a', 'b']);
+  });
+
+  it('never stores an essential kind as muted', async () => {
+    const t = setup();
+    await t.service.saveMySettings({
+      mutedCategories: ['tasks', 'tickets'] as never,
+    });
+    expect(t.preferences.create).toHaveBeenCalledWith({
+      userId: USER_ID,
+      mutedCategories: ['tickets'],
+    });
   });
 
   it('marks only the signed-in user rows as read', async () => {

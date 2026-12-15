@@ -16,6 +16,7 @@ export const APPOINTMENT_MESSAGES = {
   PROVIDER_INVALID: 'مسئول انتخاب‌شده عضو فعال سازمان نیست',
   BOOKED_TITLE: 'نوبت تازه برای شما ثبت شد',
   /** Default customer reminder; {{name}}, {{title}}, {{date}}, {{time}}. */
+  PORTAL_SESSION_TITLE: 'نوبت نزدیک',
   REMINDER_SMS:
     '{{name}} عزیز، یادآوری نوبت «{{title}}» در تاریخ {{date}} ساعت {{time}}.',
 } as const;

@@ -1,3 +1,4 @@
+import { SecurityPolicyModule } from '@modules/security-policy';
 import { TenantModule } from '@modules/tenant';
 
 import { Module } from '@nestjs/common';
@@ -28,6 +29,7 @@ import {
   AuthController,
   SupportAccessController,
   TeamController,
+  TwoFactorController,
   UserController,
   UserSupportController,
 } from './presentation/controller';
@@ -42,6 +44,7 @@ import {
   PlatformStaffSeedService,
   SupportAccessService,
   TeamService,
+  TwoFactorService,
   UserService,
 } from './use-case/service';
 
@@ -55,6 +58,7 @@ import {
       SupportAccess,
     ]),
     TenantModule,
+    SecurityPolicyModule,
   ],
   controllers: [
     AuthController,
@@ -62,6 +66,7 @@ import {
     UserSupportController,
     TeamController,
     SupportAccessController,
+    TwoFactorController,
   ],
   providers: [
     { provide: PASSWORD_HASHER_PORT, useExisting: PasswordService },
@@ -70,6 +75,7 @@ import {
     PlatformStaffSeedService,
     SupportAccessService,
     TeamService,
+    TwoFactorService,
     UserService,
     UserRepository,
     PlatformStaffRepository,

@@ -17,8 +17,13 @@ import {
   PORTAL_PHONE_MAX_LENGTH,
   PORTAL_RESET_CODE_DIGITS,
   PORTAL_SLUG_MAX_LENGTH,
+  PortalNoticeKind,
 } from '../../domain/constant';
-import { PortalAccount, PortalSession } from '../../domain/entity';
+import {
+  PortalAccount,
+  PortalNotice,
+  PortalSession,
+} from '../../domain/entity';
 import { PortalAccountStatus } from '../../domain/enum';
 
 class PortalPasswordField {
@@ -178,4 +183,26 @@ export class PortalFileResponseDto {
   @ApiProperty() mimeType!: string;
   @ApiProperty() sizeBytes!: number;
   @ApiProperty() createdAt!: string;
+}
+
+export class PortalNoticeResponseDto {
+  @ApiProperty() id!: string;
+  @ApiProperty({ enum: PortalNoticeKind }) kind!: PortalNoticeKind;
+  @ApiProperty() title!: string;
+  @ApiProperty({ nullable: true }) body!: string | null;
+  @ApiProperty({ nullable: true }) link!: string | null;
+  @ApiProperty() isRead!: boolean;
+  @ApiProperty() createdAt!: string;
+
+  static fromEntity(row: PortalNotice): PortalNoticeResponseDto {
+    return {
+      id: row.id,
+      kind: row.kind,
+      title: row.title,
+      body: row.body,
+      link: row.link,
+      isRead: Boolean(row.readAt),
+      createdAt: row.createdAt.toISOString(),
+    };
+  }
 }

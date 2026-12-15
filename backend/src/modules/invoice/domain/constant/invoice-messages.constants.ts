@@ -1,5 +1,9 @@
 export const INVOICE_MESSAGES = {
   NOT_FOUND: 'سند پیدا نشد',
+  DISCOUNT_NEEDS_APPROVAL:
+    'تخفیف این سند بیشتر از سقف مجاز است و باید مدیر آن را تأیید کند',
+  DISCOUNT_APPROVED: 'تخفیف سند تأیید شد',
+  NO_DISCOUNT_TO_APPROVE: 'این سند تخفیفی برای تأیید ندارد',
   CREATED: 'سند ثبت شد',
   UPDATED: 'سند به‌روز شد',
   ISSUED: 'سند نهایی شد',

@@ -22,3 +22,17 @@ export const markReadEndpoint = () =>
 
 export const markAllReadEndpoint = () =>
   describeEndpoint('Mark all read', SCOPE, [okResponse('Marked.')]);
+
+export const notificationSettingsEndpoint = () =>
+  describeEndpoint(
+    'My notification settings',
+    `${SCOPE} Every kind, the essential ones that always arrive, and the kinds I muted (15.06).`,
+    [okResponse('The settings.')]
+  );
+
+export const saveNotificationSettingsEndpoint = () =>
+  describeEndpoint(
+    'Save my notification settings',
+    `${SCOPE} Essential kinds in the list are ignored.`,
+    [okResponse('Saved.')]
+  );

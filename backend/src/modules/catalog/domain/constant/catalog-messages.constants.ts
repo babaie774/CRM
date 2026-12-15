@@ -4,4 +4,13 @@ export const CATALOG_MESSAGES = {
   DELETED: 'کالا یا خدمت حذف شد',
   LIST_LOADED: 'فهرست کالاها و خدمات دریافت شد',
   SKU_TAKEN: 'این کد کالا قبلاً ثبت شده است',
+  PRICE_LIST_NOT_FOUND: 'فهرست قیمت پیدا نشد',
+  PRICE_LIST_SAVED: 'فهرست قیمت ذخیره شد',
+  PRICE_LIST_DELETED: 'فهرست قیمت حذف شد',
+  PRICE_LISTS_LOADED: 'فهرست‌های قیمت دریافت شد',
+  PRICE_LIST_BAD_DATES: 'تاریخ پایان باید بعد از تاریخ شروع باشد',
+  PRICE_LIST_UNKNOWN_PRODUCT: 'یکی از کالاهای فهرست پیدا نشد',
+  PRICES_LOADED: 'قیمت‌ها برای این مشتری دریافت شد',
+  PRICING_SETTINGS_LOADED: 'تنظیمات قیمت دریافت شد',
+  PRICING_SETTINGS_SAVED: 'تنظیمات قیمت ذخیره شد',
 } as const;

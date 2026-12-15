@@ -8,6 +8,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import {
   IsBoolean,
+  IsDateString,
   IsInt,
   IsOptional,
   IsString,
@@ -56,6 +57,15 @@ export class SaveProductRequestDto {
   @Max(PRODUCT_MAX_PRICE)
   unitPrice!: number;
 
+  @ApiPropertyOptional({
+    nullable: true,
+    example: '2027-03-20',
+    description: 'The base price holds until this day (09.02).',
+  })
+  @IsOptional()
+  @IsDateString()
+  priceValidUntil?: string | null;
+
   @ApiPropertyOptional({ description: 'Percent.' })
   @IsOptional()
   @IsInt()
@@ -102,6 +112,7 @@ export class ProductResponseDto {
   @ApiProperty({ nullable: true }) category!: string | null;
   @ApiProperty({ nullable: true }) unit!: string | null;
   @ApiProperty() unitPrice!: number;
+  @ApiProperty({ nullable: true }) priceValidUntil!: string | null;
   @ApiProperty() taxRate!: number;
   @ApiProperty({ nullable: true }) description!: string | null;
   @ApiProperty() isActive!: boolean;
@@ -115,6 +126,7 @@ export class ProductResponseDto {
       category: product.category,
       unit: product.unit,
       unitPrice: product.unitPrice,
+      priceValidUntil: product.priceValidUntil,
       taxRate: product.taxRate,
       description: product.description,
       isActive: product.isActive,

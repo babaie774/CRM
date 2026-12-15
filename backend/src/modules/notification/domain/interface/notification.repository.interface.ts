@@ -1,3 +1,4 @@
+import { TenantStorePort } from '@modules/base/repository/domain/interface';
 import { Page, PageRequest } from '@modules/base/repository/domain/interface';
 
 import { Notification } from '../entity';
@@ -17,3 +18,6 @@ export interface NotificationRepositoryPort {
 export const NOTIFICATION_REPOSITORY_TOKEN = Symbol(
   'NOTIFICATION_REPOSITORY_TOKEN'
 );
+
+export type NotificationStorePort = TenantStorePort;
+export const NOTIFICATION_STORE_PORT = Symbol('NOTIFICATION_STORE_PORT');

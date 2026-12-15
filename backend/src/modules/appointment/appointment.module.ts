@@ -2,6 +2,7 @@ import { CommunicationModule } from '@modules/communication';
 import { ContactModule } from '@modules/contact';
 import { IdentityModule } from '@modules/identity';
 import { NotificationModule } from '@modules/notification';
+import { PortalModule } from '@modules/portal';
 
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -33,6 +34,7 @@ import {
     ContactModule,
     IdentityModule,
     NotificationModule,
+    PortalModule,
   ],
   controllers: [AppointmentController],
   providers: [

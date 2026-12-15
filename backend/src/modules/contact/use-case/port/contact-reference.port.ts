@@ -16,6 +16,8 @@ export interface ContactBillingInfo {
   phone: string | null;
   city: string | null;
   address: string | null;
+  /** Customer groups for price lists (09.03). */
+  tags: string[];
 }
 
 /** A contact found by phone across the tenant (incoming calls, 06.04). */

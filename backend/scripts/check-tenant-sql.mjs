@@ -58,6 +58,14 @@ const ALLOWED = new Map([
     'worker clean-up of keys older than a week across all businesses; returns no rows',
   ],
   [
+    'src/modules/survey/infra/repository/survey-job.repository.ts:builder',
+    WORKER,
+  ],
+  [
+    'src/modules/report-builder/infra/repository/report-schedule.repository.ts:builder',
+    WORKER,
+  ],
+  [
     'src/modules/automation/infra/repository/automation-queue.repository.ts:builder',
     'insert of a row whose values carry the tenant id',
   ],

@@ -9,4 +9,5 @@ export const ERROR_MESSAGES = {
   SERVICE_UNAVAILABLE: 'سرویس در دسترس نیست. کمی بعد دوباره تلاش کنید',
   INTERNAL_ERROR: 'خطایی رخ داد. لطفاً دوباره تلاش کنید',
   LICENSE_REQUIRED: 'لایسنس این نسخه معتبر نیست',
+  TWO_FACTOR_REQUIRED: 'کد ورود دومرحله‌ای لازم است',
 } as const;
