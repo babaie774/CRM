@@ -1,5 +1,6 @@
 import { AuditAction } from '@modules/base/audit/domain/enum';
 import { AuditService } from '@modules/base/audit/use-case/service';
+import { TENANT_WIDE_ROLES } from '@modules/base/auth/domain/constant';
 import { normalizeEmail, normalizePhone } from '@modules/base/core/domain/util';
 import { AppException } from '@modules/base/error-monitoring/domain/exception';
 import { RequestContextService } from '@modules/base/request-context/use-case/service';
@@ -126,6 +127,12 @@ export class ContactBulkService {
     action: ContactBulkAction,
     value: string
   ): Promise<void> {
+    if (
+      action === ContactBulkAction.ASSIGN_OWNER &&
+      !TENANT_WIDE_ROLES.includes(this.context.getActor().role)
+    ) {
+      throw AppException.forbidden(CONTACT_MESSAGES.ONLY_MANAGERS_TRANSFER);
+    }
     if (
       action === ContactBulkAction.ASSIGN_OWNER &&
       !(await this.users.isActiveMember(value))

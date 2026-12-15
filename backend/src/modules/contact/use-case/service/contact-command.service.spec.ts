@@ -1,4 +1,5 @@
 import { AuditService } from '@modules/base/audit/use-case/service';
+import { RoleType } from '@modules/base/auth/domain/enum';
 import { AppException } from '@modules/base/error-monitoring/domain/exception';
 import { RequestContextService } from '@modules/base/request-context/use-case/service';
 import { UserDirectoryPort } from '@modules/identity/use-case/port';
@@ -41,7 +42,7 @@ const contact = (values: Partial<Contact> = {}): Contact =>
     ...values,
   });
 
-function setup() {
+function setup(role: RoleType = RoleType.MANAGER) {
   const store = new Map<string, Contact>([
     ['contact-1', contact()],
     [
@@ -74,6 +75,7 @@ function setup() {
   const audit = { recordEvent: jest.fn(), recordChanges: jest.fn() };
   const context = {
     getUserId: () => ACTOR_ID,
+    getActor: () => ({ userId: ACTOR_ID, role }),
     getTenantId: () => 'tenant-a',
   };
   const events = { emitAsync: jest.fn() };
@@ -138,6 +140,18 @@ describe('ContactCommandService', () => {
       statusCode: badRequest,
       message: CONTACT_MESSAGES.OWNER_INVALID,
     });
+  });
+
+  it('lets only a manager hand a contact to someone else (12.06)', async () => {
+    const t = setup(RoleType.AGENT);
+    await expect(
+      t.service.create(input({ ownerUserId: 'user-2' }))
+    ).rejects.toMatchObject({
+      statusCode: AppException.forbidden().statusCode,
+      message: CONTACT_MESSAGES.ONLY_MANAGERS_TRANSFER,
+    });
+    await t.service.create(input({ ownerUserId: ACTOR_ID }));
+    expect(t.contacts.create).toHaveBeenCalled();
   });
 
   describe('merge', () => {

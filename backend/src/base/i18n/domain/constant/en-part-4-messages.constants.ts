@@ -298,4 +298,6 @@ export const EN_MESSAGES_PART_4: Record<string, string> = {
   'متن پیامک باید {link} داشته باشد': 'The SMS text must contain {link}',
   'از خرید یا مراجعه‌ی شما ممنونیم. لطفاً در یک دقیقه به ما امتیاز بدهید: {link}':
     'Thank you for your purchase or visit. Please rate us in one minute: {link}',
+  'فقط مدیر می‌تواند مسئول مخاطب را عوض کند':
+    'Only a manager can change who owns a contact',
 };

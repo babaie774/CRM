@@ -19,6 +19,7 @@ export const CONTACT_MESSAGES = {
   RELATIONS_LOADED: 'ارتباط‌ها دریافت شدند',
   ORGANIZATION_INVALID: 'سازمان انتخاب‌شده معتبر نیست',
   OWNER_INVALID: 'مسئول انتخاب‌شده عضو فعال سازمان نیست',
+  ONLY_MANAGERS_TRANSFER: 'فقط مدیر می‌تواند مسئول مخاطب را عوض کند',
 } as const;
 
 /** Column headers of the CSV export. */

@@ -1,5 +1,6 @@
 import { AuditAction } from '@modules/base/audit/domain/enum';
 import { AuditService } from '@modules/base/audit/use-case/service';
+import { TENANT_WIDE_ROLES } from '@modules/base/auth/domain/constant';
 import { normalizeEmail, normalizePhone } from '@modules/base/core/domain/util';
 import { AppException } from '@modules/base/error-monitoring/domain/exception';
 import { RequestContextService } from '@modules/base/request-context/use-case/service';
@@ -50,6 +51,10 @@ export class ContactCommandService {
   ) {}
 
   async create(input: CreateContactRequestDto): Promise<Contact> {
+    this.checkOwnerChange(
+      input.ownerUserId ?? undefined,
+      this.context.getUserId()
+    );
     const values = await this.prepare(input);
     if (!input.isDuplicateAllowed) {
       await this.rejectDuplicates(
@@ -72,6 +77,7 @@ export class ContactCommandService {
 
   async update(id: string, input: SaveContactRequestDto): Promise<Contact> {
     const contact = await this.getById(id);
+    this.checkOwnerChange(input.ownerUserId, contact.ownerUserId);
     const values = await this.prepare(input);
     const before = { ...contact };
     Object.assign(contact, values);
@@ -189,6 +195,17 @@ export class ContactCommandService {
         ? { ownerUserId: input.ownerUserId }
         : {}),
     };
+  }
+
+  /** Handing a contact to someone else needs a manager (12.06). */
+  private checkOwnerChange(
+    requested: string | null | undefined,
+    current: string | null
+  ): void {
+    if (requested === undefined || requested === current) return;
+    if (!TENANT_WIDE_ROLES.includes(this.context.getActor().role)) {
+      throw AppException.forbidden(CONTACT_MESSAGES.ONLY_MANAGERS_TRANSFER);
+    }
   }
 
   private async checkReferences(input: SaveContactRequestDto): Promise<void> {
