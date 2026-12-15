@@ -10,10 +10,14 @@ export const buildSwaggerDocument = (app: INestApplication): OpenAPIObject => {
     .setDescription('Multi-tenant CRM: core and add-on packages')
     .setVersion('1')
     .addBearerAuth()
+    .addApiKey({ type: 'apiKey', in: 'header', name: 'x-api-key' }, 'apiKey')
     .build();
   return SwaggerModule.createDocument(app, config);
 };
 
-export const setupSwagger = (app: INestApplication): void => {
-  SwaggerModule.setup(SWAGGER_DOCS_PATH, app, buildSwaggerDocument(app));
+export const setupSwagger = (
+  app: INestApplication,
+  document: OpenAPIObject
+): void => {
+  SwaggerModule.setup(SWAGGER_DOCS_PATH, app, document);
 };

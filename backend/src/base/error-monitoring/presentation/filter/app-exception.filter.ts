@@ -12,11 +12,14 @@ import {
   HttpException,
   HttpStatus,
   Logger,
+  Optional,
 } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { FastifyReply, FastifyRequest } from 'fastify';
 
 import { ERROR_MESSAGES } from '../../domain/constant';
 import { ErrorCode } from '../../domain/enum';
+import { SERVER_ERROR_EVENT, ServerErrorEvent } from '../../domain/interface';
 
 interface MappedError {
   status: number;
@@ -50,11 +53,16 @@ const readValidationErrors = (
 export class AppExceptionFilter implements ExceptionFilter {
   private readonly logger = new Logger(AppExceptionFilter.name);
 
+  constructor(@Optional() private readonly events?: EventEmitter2) {}
+
   catch(exception: unknown, host: ArgumentsHost): void {
     const http = host.switchToHttp();
     const reply = http.getResponse<FastifyReply>();
     const request = http.getRequest<FastifyRequest | undefined>();
     const mapped = this.mapError(exception);
+    if (mapped.status === Number(HttpStatus.INTERNAL_SERVER_ERROR)) {
+      this.report(exception, request);
+    }
     mapped.message = translateMessage(
       mapped.message,
       request?.headers ? requestLocale(request.headers) : ''
@@ -65,6 +73,22 @@ export class AppExceptionFilter implements ExceptionFilter {
       .status(mapped.status)
       .header('Content-Type', 'application/json; charset=utf-8')
       .send(ErrorResponseFactory.createErrorResponse(mapped));
+  }
+
+  /** Hands an unhandled error to monitoring without ever failing the reply. */
+  private report(exception: unknown, request: FastifyRequest | undefined) {
+    const event: ServerErrorEvent = {
+      message:
+        exception instanceof Error ? exception.message : String(exception),
+      stack: exception instanceof Error ? (exception.stack ?? null) : null,
+      method: request?.method ?? '',
+      route: request?.routeOptions?.url ?? request?.url?.split('?')[0] ?? '',
+    };
+    try {
+      this.events?.emit(SERVER_ERROR_EVENT, event);
+    } catch (error) {
+      this.logger.warn(`Error report failed: ${String(error)}`);
+    }
   }
 
   private mapError(exception: unknown): MappedError {

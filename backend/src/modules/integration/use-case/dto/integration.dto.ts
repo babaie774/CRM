@@ -1,3 +1,4 @@
+import { AccessSection } from '@modules/base/auth/domain/enum';
 import { PageQueryRequestDto } from '@modules/base/repository/use-case/dto';
 import {
   EXAMPLE_API_KEY_NAME,
@@ -8,9 +9,11 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   ArrayMaxSize,
   ArrayMinSize,
+  ArrayUnique,
   IsArray,
   IsBoolean,
   IsDateString,
+  IsEnum,
   IsOptional,
   IsString,
   MaxLength,
@@ -43,6 +46,26 @@ export class CreateApiKeyRequestDto {
   @IsOptional()
   @IsDateString()
   expiresAt?: string;
+
+  @ApiPropertyOptional({
+    enum: AccessSection,
+    isArray: true,
+    description: 'Sections the key may use. Leave it out for every section.',
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayUnique()
+  @IsEnum(AccessSection, { each: true })
+  sections?: AccessSection[];
+
+  @ApiPropertyOptional({
+    description:
+      'A test key: read-only and valid for 7 days, for trying the API from the docs.',
+  })
+  @IsOptional()
+  @IsBoolean()
+  isTest?: boolean;
 }
 
 export class ApiKeyResponseDto {
@@ -50,6 +73,9 @@ export class ApiKeyResponseDto {
   @ApiProperty() name!: string;
   @ApiProperty({ example: 'crm_3f9a1c2b7d4e' }) displayPrefix!: string;
   @ApiProperty() canWrite!: boolean;
+  @ApiProperty({ enum: AccessSection, isArray: true, nullable: true })
+  sections!: AccessSection[] | null;
+  @ApiProperty() isTest!: boolean;
   @ApiProperty({ nullable: true }) expiresAt!: string | null;
   @ApiProperty({ nullable: true }) lastUsedAt!: string | null;
   @ApiProperty({ nullable: true }) revokedAt!: string | null;
@@ -61,6 +87,8 @@ export class ApiKeyResponseDto {
       name: key.name,
       displayPrefix: key.displayPrefix,
       canWrite: key.canWrite,
+      sections: key.sections,
+      isTest: key.isTest,
       expiresAt: key.expiresAt?.toISOString() ?? null,
       lastUsedAt: key.lastUsedAt?.toISOString() ?? null,
       revokedAt: key.revokedAt?.toISOString() ?? null,

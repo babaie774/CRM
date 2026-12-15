@@ -1,3 +1,4 @@
+import { AccessSection } from '@modules/base/auth/domain/enum';
 import { TenantOwnedEntity } from '@modules/base/repository/domain/entity';
 
 import { Column, Entity, Index } from 'typeorm';
@@ -22,6 +23,14 @@ export class ApiKey extends TenantOwnedEntity {
 
   @Column({ name: 'can_write', type: 'boolean', default: false })
   canWrite!: boolean;
+
+  /** Sections the key may use; null = all (16.04). */
+  @Column({ type: 'text', array: true, nullable: true })
+  sections!: AccessSection[] | null;
+
+  /** A short-lived read-only key for trying the API from the docs (16.15). */
+  @Column({ name: 'is_test', type: 'boolean', default: false })
+  isTest!: boolean;
 
   @Column({ name: 'created_by_user_id', type: 'uuid' })
   createdByUserId!: string;

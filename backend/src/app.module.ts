@@ -12,6 +12,7 @@ import { ImportRegistryModule } from '@modules/base/data-import/data-import.modu
 import { ErrorMonitoringModule } from '@modules/base/error-monitoring/error-monitoring.module';
 import { HealthModule } from '@modules/base/health/health.module';
 import { I18nModule } from '@modules/base/i18n';
+import { IdempotencyModule } from '@modules/base/idempotency/idempotency.module';
 import { PaymentModule } from '@modules/base/payment/payment.module';
 import { RepositoryModule } from '@modules/base/repository/repository.module';
 import { RequestContextModule } from '@modules/base/request-context/request-context.module';
@@ -29,6 +30,7 @@ import { ClinicInsuranceModule } from '@modules/clinic-insurance';
 import { CommunicationModule } from '@modules/communication';
 import { ContactModule } from '@modules/contact';
 import { CustomFieldModule } from '@modules/custom-field';
+import { CustomerSuccessModule } from '@modules/customer-success';
 import { DataImportModule } from '@modules/data-import';
 import { DealModule } from '@modules/deal';
 import { DocumentTemplateModule } from '@modules/document-template';
@@ -46,6 +48,7 @@ import { LeadRoutingModule } from '@modules/lead-routing';
 import { LeadSourceModule } from '@modules/lead-source';
 import { LocalizationModule } from '@modules/localization';
 import { MarketingAutomationModule } from '@modules/marketing-automation';
+import { MonitoringModule } from '@modules/monitoring';
 import { NotificationModule } from '@modules/notification';
 import { OrderModule } from '@modules/order';
 import { OrgTransferModule } from '@modules/org-transfer';
@@ -56,8 +59,10 @@ import { SalesGrowthModule } from '@modules/sales-growth';
 import { SalesInsightModule } from '@modules/sales-insight';
 import { SearchModule } from '@modules/search';
 import { ServiceDeliveryModule } from '@modules/service-delivery';
+import { ServiceHealthModule } from '@modules/service-health';
 import { SetupTemplateModule } from '@modules/setup-template';
 import { SubscriptionModule } from '@modules/subscription';
+import { SupportChatModule } from '@modules/support-chat';
 import { TaskModule } from '@modules/task';
 import { TenantModule } from '@modules/tenant';
 import { TicketModule } from '@modules/ticket';
@@ -91,6 +96,7 @@ const EVENT_MAX_LISTENERS = 50;
     AuthModule,
     AuditModule,
     HealthModule,
+    IdempotencyModule,
     SearchRegistryModule,
     TrashRegistryModule,
     ImportRegistryModule,
@@ -117,6 +123,10 @@ const EVENT_MAX_LISTENERS = 50;
     TrashModule,
     DataImportModule,
     SetupTemplateModule,
+    SupportChatModule,
+    CustomerSuccessModule,
+    ServiceHealthModule,
+    MonitoringModule,
     AutomationModule,
     AccountingModule,
     PortalModule,

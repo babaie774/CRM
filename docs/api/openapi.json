@@ -1030,6 +1030,32 @@
         ],
         "type": "object"
       },
+      "ClientErrorRequestDto": {
+        "properties": {
+          "appVersion": {
+            "maxLength": 40,
+            "type": "string"
+          },
+          "message": {
+            "maxLength": 500,
+            "type": "string"
+          },
+          "path": {
+            "example": "/contacts",
+            "maxLength": 300,
+            "type": "string"
+          },
+          "stack": {
+            "maxLength": 4000,
+            "type": "string"
+          }
+        },
+        "required": [
+          "message",
+          "path"
+        ],
+        "type": "object"
+      },
       "CloseCaseRequestDto": {
         "properties": {
           "reason": {
@@ -1210,9 +1236,35 @@
             "example": "2027-12-31T00:00:00.000Z",
             "type": "string"
           },
+          "isTest": {
+            "description": "A test key: read-only and valid for 7 days, for trying the API from the docs.",
+            "type": "boolean"
+          },
           "name": {
             "example": "اتصال سایت آموزشگاه",
             "type": "string"
+          },
+          "sections": {
+            "description": "Sections the key may use. Leave it out for every section.",
+            "items": {
+              "enum": [
+                "contacts",
+                "leads",
+                "deals",
+                "invoices",
+                "orders",
+                "tasks",
+                "tickets",
+                "activities",
+                "appointments",
+                "products",
+                "calls",
+                "campaigns",
+                "reports"
+              ],
+              "type": "string"
+            },
+            "type": "array"
           }
         },
         "required": [
@@ -3169,6 +3221,31 @@
           "key",
           "label",
           "next"
+        ],
+        "type": "object"
+      },
+      "OpenSupportThreadRequestDto": {
+        "properties": {
+          "appVersion": {
+            "description": "The panel version.",
+            "type": "string"
+          },
+          "body": {
+            "example": "The invoice print shows the wrong date.",
+            "type": "string"
+          },
+          "pagePath": {
+            "description": "The panel page the user is on.",
+            "type": "string"
+          },
+          "subject": {
+            "example": "Invoice print",
+            "type": "string"
+          }
+        },
+        "required": [
+          "body",
+          "subject"
         ],
         "type": "object"
       },
@@ -6932,6 +7009,36 @@
         ],
         "type": "object"
       },
+      "SuccessOwnerRequestDto": {
+        "properties": {
+          "userId": {
+            "description": "A platform staff user; null removes the owner.",
+            "nullable": true,
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
+      "SupportMessageRequestDto": {
+        "properties": {
+          "appVersion": {
+            "description": "The panel version.",
+            "type": "string"
+          },
+          "body": {
+            "example": "The invoice print shows the wrong date.",
+            "type": "string"
+          },
+          "pagePath": {
+            "description": "The panel page the user is on.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "body"
+        ],
+        "type": "object"
+      },
       "SuspendCaseRequestDto": {
         "properties": {
           "note": {
@@ -7335,6 +7442,17 @@
         },
         "type": "object"
       },
+      "VendorReplyRequestDto": {
+        "properties": {
+          "body": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "body"
+        ],
+        "type": "object"
+      },
       "VerifyPayRequestDto": {
         "properties": {
           "authority": {
@@ -7416,6 +7534,11 @@
       }
     },
     "securitySchemes": {
+      "apiKey": {
+        "in": "header",
+        "name": "x-api-key",
+        "type": "apiKey"
+      },
       "bearer": {
         "bearerFormat": "JWT",
         "scheme": "bearer",
@@ -22615,6 +22738,25 @@
         ]
       }
     },
+    "/api/monitoring/metrics": {
+      "get": {
+        "description": "For the tech team and uptime tools: send the METRICS_TOKEN in the x-metrics-token header. Requests, 5xx answers, slow requests and response-time percentiles of this API process, and the errors seen in the last hour (16.17).",
+        "operationId": "MonitoringController_metricsView",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The metrics."
+          },
+          "404": {
+            "description": "No token, or a wrong one."
+          }
+        },
+        "summary": "Service metrics",
+        "tags": [
+          "Monitoring"
+        ]
+      }
+    },
     "/api/notifications": {
       "get": {
         "description": "Tenant users. Only the caller own notifications. Newest first; isUnreadOnly filters.",
@@ -25018,6 +25160,35 @@
         ]
       }
     },
+    "/api/public/client-errors": {
+      "post": {
+        "description": "Public. The web panel sends an error it caught; at most 20 a minute from one address (16.17).",
+        "operationId": "MonitoringController_clientError",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClientErrorRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Kept."
+          },
+          "400": {
+            "description": "Too many reports."
+          }
+        },
+        "summary": "Report a browser error",
+        "tags": [
+          "Monitoring"
+        ]
+      }
+    },
     "/api/public/clinic-booking-links/{token}/bookings": {
       "post": {
         "description": "No login; x-webhook-secret header. JSON { id, status (booked or cancelled), name, phone, doctorRef, startsAt } or { bookings: [...] }. Each id books once on the clinic calendar; a cancel with the same id frees the time.",
@@ -26902,6 +27073,22 @@
         ]
       }
     },
+    "/api/service-health": {
+      "get": {
+        "description": "Owners and managers. SMS, phone system, messengers, webhooks and accounting in the last 24 hours: calls, failures, the last error and a state (16.10).",
+        "operationId": "ServiceHealthController_status",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The state of each service."
+          }
+        },
+        "summary": "Service health",
+        "tags": [
+          "Service health"
+        ]
+      }
+    },
     "/api/service-jobs": {
       "get": {
         "description": "Any staff role. Agents see what they own (and jobs with a step for them); managers see all. scope mine | all (managers); filter by contact or status.",
@@ -27631,6 +27818,134 @@
         "summary": "Approve, deny or revoke support access",
         "tags": [
           "Support access"
+        ]
+      }
+    },
+    "/api/support-chat/threads": {
+      "get": {
+        "description": "Every user of the business; each sees only their own conversations. Newest first (29.07).",
+        "operationId": "SupportChatController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The conversations."
+          }
+        },
+        "summary": "My support conversations",
+        "tags": [
+          "Support chat"
+        ]
+      },
+      "post": {
+        "description": "Every user of the business; each sees only their own conversations. Opens a conversation with the vendor's support team; the panel sends the page and version with it.",
+        "operationId": "SupportChatController_open",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpenSupportThreadRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "The conversation."
+          },
+          "400": {
+            "description": "Too many open conversations."
+          }
+        },
+        "summary": "Ask support",
+        "tags": [
+          "Support chat"
+        ]
+      }
+    },
+    "/api/support-chat/threads/{id}": {
+      "get": {
+        "description": "Every user of the business; each sees only their own conversations. The messages; marks the answers read.",
+        "operationId": "SupportChatController_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The conversation."
+          },
+          "404": {
+            "description": "Not yours or no such."
+          }
+        },
+        "summary": "One support conversation",
+        "tags": [
+          "Support chat"
+        ]
+      }
+    },
+    "/api/support-chat/threads/{id}/messages": {
+      "post": {
+        "description": "Every user of the business; each sees only their own conversations. Adds a message to an open conversation.",
+        "operationId": "SupportChatController_reply",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupportMessageRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "The conversation."
+          },
+          "400": {
+            "description": "The conversation is closed."
+          },
+          "404": {
+            "description": "Not yours or no such."
+          }
+        },
+        "summary": "Write to support",
+        "tags": [
+          "Support chat"
+        ]
+      }
+    },
+    "/api/support-chat/unread": {
+      "get": {
+        "description": "Every user of the business; each sees only their own conversations. How many of my conversations have an answer I have not read.",
+        "operationId": "SupportChatController_unread",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The count."
+          }
+        },
+        "summary": "Unread support answers",
+        "tags": [
+          "Support chat"
         ]
       }
     },
@@ -29588,6 +29903,152 @@
         ]
       }
     },
+    "/api/vendor/customers/{tenantId}/success-owner": {
+      "put": {
+        "description": "Platform staff (ADMIN, SUPPORT). The staff member who gets this customer's follow-ups; null removes it.",
+        "operationId": "CustomerSuccessController_setOwner",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tenantId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SuccessOwnerRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Saved."
+          },
+          "400": {
+            "description": "Not a platform staff user."
+          },
+          "404": {
+            "description": "No such customer."
+          }
+        },
+        "summary": "Set the success owner",
+        "tags": [
+          "Vendor: customer success"
+        ]
+      }
+    },
+    "/api/vendor/customers/{tenantId}/usage": {
+      "get": {
+        "description": "Platform staff (ADMIN, SUPPORT). Weekly active users for 8 weeks, sections used in 30 days and unused ones, getting-started progress, a 0–100 health score and the success owner (29.05).",
+        "operationId": "CustomerSuccessController_customerUsage",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tenantId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The usage."
+          },
+          "404": {
+            "description": "No such customer."
+          }
+        },
+        "summary": "Customer usage and health",
+        "tags": [
+          "Vendor: customer success"
+        ]
+      }
+    },
+    "/api/vendor/follow-ups": {
+      "get": {
+        "description": "Platform staff (ADMIN, SUPPORT). Customers whose weekly users fell by half or who stopped using the panel for two weeks; made by a daily check.",
+        "operationId": "CustomerSuccessController_followUps",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 50,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "enum": [
+                "open",
+                "done"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The page."
+          }
+        },
+        "summary": "Customer follow-ups",
+        "tags": [
+          "Vendor: customer success"
+        ]
+      }
+    },
+    "/api/vendor/follow-ups/{id}/done": {
+      "post": {
+        "description": "Platform staff (ADMIN, SUPPORT). Marks it done.",
+        "operationId": "CustomerSuccessController_done",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The follow-up."
+          },
+          "404": {
+            "description": "No such follow-up."
+          }
+        },
+        "summary": "Close a follow-up",
+        "tags": [
+          "Vendor: customer success"
+        ]
+      }
+    },
     "/api/vendor/invoices/{id}/paid": {
       "post": {
         "description": "Platform staff (ADMIN, SUPPORT). For a card transfer or a deal; activates the plan like an online payment.",
@@ -29744,6 +30205,182 @@
         "summary": "Create or change a plan",
         "tags": [
           "Vendor: plans"
+        ]
+      }
+    },
+    "/api/vendor/staff": {
+      "get": {
+        "description": "Platform staff (ADMIN, SUPPORT). Active platform staff users.",
+        "operationId": "CustomerSuccessController_staff",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The staff."
+          }
+        },
+        "summary": "Vendor staff",
+        "tags": [
+          "Vendor: customer success"
+        ]
+      }
+    },
+    "/api/vendor/support-chat": {
+      "get": {
+        "description": "Platform staff (ADMIN, SUPPORT). Every business's conversations, unread first, with the business name (29.07).",
+        "operationId": "SupportDeskController_list",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 50,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "enum": [
+                "open",
+                "answered",
+                "closed"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The page."
+          }
+        },
+        "summary": "Support desk",
+        "tags": [
+          "Vendor: support chat"
+        ]
+      }
+    },
+    "/api/vendor/support-chat/unread": {
+      "get": {
+        "description": "Platform staff (ADMIN, SUPPORT). Conversations waiting for the support team.",
+        "operationId": "SupportDeskController_unread",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The count."
+          }
+        },
+        "summary": "Unread support conversations",
+        "tags": [
+          "Vendor: support chat"
+        ]
+      }
+    },
+    "/api/vendor/support-chat/{id}": {
+      "get": {
+        "description": "Platform staff (ADMIN, SUPPORT). The messages with each customer message's page and version; marks it read.",
+        "operationId": "SupportDeskController_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The conversation."
+          },
+          "404": {
+            "description": "No such conversation."
+          }
+        },
+        "summary": "A customer conversation",
+        "tags": [
+          "Vendor: support chat"
+        ]
+      }
+    },
+    "/api/vendor/support-chat/{id}/close": {
+      "post": {
+        "description": "Platform staff (ADMIN, SUPPORT). The customer opens a new one for a new question.",
+        "operationId": "SupportDeskController_close",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The conversation."
+          },
+          "404": {
+            "description": "No such conversation."
+          }
+        },
+        "summary": "Close a conversation",
+        "tags": [
+          "Vendor: support chat"
+        ]
+      }
+    },
+    "/api/vendor/support-chat/{id}/messages": {
+      "post": {
+        "description": "Platform staff (ADMIN, SUPPORT). The customer sees it in the panel.",
+        "operationId": "SupportDeskController_reply",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VendorReplyRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "The conversation."
+          },
+          "404": {
+            "description": "No such conversation."
+          }
+        },
+        "summary": "Answer a customer",
+        "tags": [
+          "Vendor: support chat"
         ]
       }
     },

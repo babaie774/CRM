@@ -1,4 +1,4 @@
-import { PackageKey, RoleType } from '../enum';
+import { AccessSection, PackageKey, RoleType } from '../enum';
 
 /** Who an accepted API key acts as. */
 export interface ApiKeyIdentity {
@@ -9,6 +9,8 @@ export interface ApiKeyIdentity {
   role: RoleType;
   packages: PackageKey[];
   canWrite: boolean;
+  /** The sections the key may use; null means every section (16.04). */
+  sections: AccessSection[] | null;
 }
 
 /**

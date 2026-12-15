@@ -8,6 +8,7 @@ import {
 import {
   Environment,
   InstallationEnvironment,
+  MonitoringEnvironment,
   PaymentEnvironment,
 } from '../../domain/interface';
 
@@ -18,6 +19,7 @@ const DEFAULT_DATABASE_PORT = 5432;
 const DEFAULT_ACCESS_TTL_SECONDS = 900;
 const DEFAULT_REFRESH_TTL_SECONDS = 2_592_000;
 const DEFAULT_UPLOAD_DIR = 'uploads';
+const DEFAULT_API_KEY_RATE_PER_MINUTE = 120;
 const DEFAULT_PAYMENT_GATEWAY_URL = 'https://payment.zarinpal.com';
 
 const readPayment = (): PaymentEnvironment => ({
@@ -55,6 +57,24 @@ const readList = (value: string | undefined): string[] =>
 const readNumber = (value: string | undefined, fallback: number): number =>
   value ? Number(value) : fallback;
 
+const DEFAULT_SLOW_REQUEST_MS = 3000;
+const DEFAULT_ALERT_BOT_API_BASE = 'https://tapi.bale.ai';
+
+const readMonitoring = (port: number): MonitoringEnvironment => ({
+  metricsToken: process.env.METRICS_TOKEN ?? '',
+  slowRequestMs: readNumber(
+    process.env.SLOW_REQUEST_MS,
+    DEFAULT_SLOW_REQUEST_MS
+  ),
+  healthUrl:
+    process.env.MONITOR_HEALTH_URL ||
+    `http://127.0.0.1:${String(port)}/api/health/live`,
+  alertPhones: readList(process.env.ALERT_PHONES),
+  alertBotApiBase: process.env.ALERT_BOT_API_BASE || DEFAULT_ALERT_BOT_API_BASE,
+  alertBotToken: process.env.ALERT_BOT_TOKEN ?? '',
+  alertBotChatId: process.env.ALERT_BOT_CHAT_ID ?? '',
+});
+
 /** WEB_URL, else the first CORS origin (the web app in the default setup). */
 const readWebUrl = (): string =>
   process.env.WEB_URL || readList(process.env.CORS_ORIGINS)[0] || '';
@@ -68,6 +88,10 @@ export const readEnvironment = (): Environment => ({
     isSwaggerEnabled: process.env.SWAGGER_ENABLED === 'true',
     corsOrigins: readList(process.env.CORS_ORIGINS),
     webUrl: readWebUrl(),
+    apiKeyRatePerMinute: readNumber(
+      process.env.API_KEY_RATE_PER_MINUTE,
+      DEFAULT_API_KEY_RATE_PER_MINUTE
+    ),
   },
   database: {
     host: process.env.DB_HOST ?? 'localhost',
@@ -116,6 +140,9 @@ export const readEnvironment = (): Environment => ({
   },
   payment: readPayment(),
   installation: readInstallation(),
+  monitoring: readMonitoring(
+    readNumber(process.env.API_PORT, DEFAULT_API_PORT)
+  ),
 });
 
 export const environmentConfig = registerAs(

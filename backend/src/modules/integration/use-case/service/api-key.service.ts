@@ -17,6 +17,7 @@ import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
 
 import {
   API_KEY_MAX_ACTIVE,
+  API_KEY_TEST_DAYS,
   API_KEY_TOUCH_INTERVAL_MS,
   INTEGRATION_MESSAGES,
 } from '../../domain/constant';
@@ -34,6 +35,7 @@ import {
 } from '../dto';
 
 const API_KEY_AUDIT_ENTITY = 'api_key';
+const DAY_MS = 86_400_000;
 
 /**
  * API keys for external systems (16.04). A key acts as a MANAGER of its
@@ -68,12 +70,19 @@ export class ApiKeyService implements ApiKeyVerifier, OnModuleInit {
       throw AppException.badRequest(INTEGRATION_MESSAGES.KEY_LIMIT);
     }
     const created = createApiKey();
+    const isTest = input.isTest ?? false;
     const row = await this.keys.create({
       name: input.name.trim(),
       displayPrefix: created.displayPrefix,
       keyHash: created.hash,
-      canWrite: input.canWrite ?? false,
-      expiresAt: input.expiresAt ? new Date(input.expiresAt) : null,
+      canWrite: !isTest && (input.canWrite ?? false),
+      sections: input.sections ?? null,
+      isTest,
+      expiresAt: isTest
+        ? new Date(Date.now() + API_KEY_TEST_DAYS * DAY_MS)
+        : input.expiresAt
+          ? new Date(input.expiresAt)
+          : null,
       createdByUserId: this.context.getUserId(),
     });
     await this.record(row.id, AuditAction.CREATE);
@@ -111,6 +120,7 @@ export class ApiKeyService implements ApiKeyVerifier, OnModuleInit {
       role: RoleType.MANAGER,
       packages: tenant.packages,
       canWrite: key.canWrite,
+      sections: key.sections,
     };
   }
 

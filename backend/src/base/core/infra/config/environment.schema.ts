@@ -47,5 +47,13 @@ export const environmentSchema = Joi.object({
   ONPREM_OWNER_PHONE: Joi.string().allow(''),
   ONPREM_OWNER_PASSWORD: Joi.string().allow(''),
   ONPREM_LICENSE_FILE: Joi.string().allow(''),
+  API_KEY_RATE_PER_MINUTE: Joi.number().integer().positive(),
+  METRICS_TOKEN: Joi.string().allow(''),
+  SLOW_REQUEST_MS: Joi.number().integer().positive(),
+  MONITOR_HEALTH_URL: Joi.string().uri().allow(''),
+  ALERT_PHONES: Joi.string().allow(''),
+  ALERT_BOT_API_BASE: Joi.string().uri().allow(''),
+  ALERT_BOT_TOKEN: Joi.string().allow(''),
+  ALERT_BOT_CHAT_ID: Joi.string().allow(''),
   APP_PROCESS_ROLE: Joi.string().valid('web', 'worker').default('web'),
 });

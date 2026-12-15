@@ -7,6 +7,8 @@ export interface AppEnvironment {
   corsOrigins: string[];
   /** Origin of the web app, for links in messages (portal invites). */
   webUrl: string;
+  /** Requests one API key may send per minute (16.04). */
+  apiKeyRatePerMinute: number;
 }
 
 export interface DatabaseEnvironment {
@@ -98,6 +100,22 @@ export interface OnPremFirstSetup {
   licenseFile: string;
 }
 
+/** Error and uptime monitoring for the tech team (16.17). */
+export interface MonitoringEnvironment {
+  /** Header token for GET /monitoring/metrics; empty turns the route off. */
+  metricsToken: string;
+  /** A request slower than this is kept as a slow-request event. */
+  slowRequestMs: number;
+  /** The worker checks this URL every minute (the API's live check). */
+  healthUrl: string;
+  /** Phone numbers that get an SMS on an alert. */
+  alertPhones: string[];
+  /** Bale or Telegram bot that posts alerts to a chat; empty token = off. */
+  alertBotApiBase: string;
+  alertBotToken: string;
+  alertBotChatId: string;
+}
+
 export interface Environment {
   app: AppEnvironment;
   database: DatabaseEnvironment;
@@ -111,4 +129,5 @@ export interface Environment {
   messenger: MessengerEnvironment;
   payment: PaymentEnvironment;
   installation: InstallationEnvironment;
+  monitoring: MonitoringEnvironment;
 }

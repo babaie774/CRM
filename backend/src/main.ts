@@ -6,7 +6,12 @@ import {
   ENVIRONMENT_CONFIG_KEY,
   Environment,
 } from '@modules/base/core/infra/config';
-import { setupSwagger } from '@modules/base/swagger/infra/config';
+import {
+  PUBLIC_API_SPEC_PATH,
+  buildSwaggerDocument,
+  setupSwagger,
+  toPublicApiSpec,
+} from '@modules/base/swagger/infra/config';
 
 import cookie from '@fastify/cookie';
 import helmet from '@fastify/helmet';
@@ -18,11 +23,21 @@ import {
   FastifyAdapter,
   NestFastifyApplication,
 } from '@nestjs/platform-fastify';
+import { FastifyReply } from 'fastify';
+
+/** /api/v1/... is the versioned path of the public API (16.04); v1 is today's API. */
+const VERSIONED_PREFIX = `/${API_GLOBAL_PREFIX}/v1/`;
+const toCurrentVersion = (request: { url?: string }): string => {
+  const url = request.url ?? '/';
+  return url.startsWith(VERSIONED_PREFIX)
+    ? `/${API_GLOBAL_PREFIX}/${url.slice(VERSIONED_PREFIX.length)}`
+    : url;
+};
 
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create<NestFastifyApplication>(
     AppModule,
-    new FastifyAdapter({ trustProxy: true }),
+    new FastifyAdapter({ trustProxy: true, rewriteUrl: toCurrentVersion }),
     // Lead source webhooks check Meta's signature on the exact bytes (02.13).
     { rawBody: true }
   );
@@ -47,9 +62,19 @@ async function bootstrap(): Promise<void> {
   app.enableCors({ origin: environment.app.corsOrigins, credentials: true });
   app.enableShutdownHooks();
 
+  const document = buildSwaggerDocument(app);
   if (environment.app.isSwaggerEnabled) {
-    setupSwagger(app);
+    setupSwagger(app, document);
   }
+  // The public API reference is always served: the docs page needs it (16.15).
+  const publicSpec = toPublicApiSpec(document);
+  app
+    .getHttpAdapter()
+    .get(PUBLIC_API_SPEC_PATH, (_request: unknown, reply: FastifyReply) => {
+      void reply
+        .header('cache-control', 'public, max-age=300')
+        .send(publicSpec);
+    });
 
   await app.listen(environment.app.port, environment.app.host);
   new Logger('Bootstrap').log(

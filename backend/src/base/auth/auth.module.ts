@@ -7,6 +7,7 @@ import { HiddenFieldsInterceptor } from './presentation/interceptor';
 import {
   AccessTokenService,
   ActorAccessRegistry,
+  ApiKeyRateLimiter,
   ApiKeyVerifierRegistry,
 } from './use-case/service';
 
@@ -16,6 +17,7 @@ import {
   providers: [
     AccessTokenService,
     ApiKeyVerifierRegistry,
+    ApiKeyRateLimiter,
     ActorAccessRegistry,
     { provide: APP_GUARD, useClass: AuthGuard },
     { provide: APP_INTERCEPTOR, useClass: HiddenFieldsInterceptor },

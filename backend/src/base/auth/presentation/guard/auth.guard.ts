@@ -3,7 +3,7 @@ import { RequestContextService } from '@modules/base/request-context/use-case/se
 
 import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { FastifyRequest } from 'fastify';
+import { FastifyReply, FastifyRequest } from 'fastify';
 
 import {
   ACCESS_ACTION_KEY,
@@ -13,6 +13,10 @@ import {
   API_KEY_HEADER,
   API_KEY_READ_METHODS,
   AUTH_MESSAGES,
+  RATE_LIMIT_HEADER,
+  RATE_REMAINING_HEADER,
+  RATE_RESET_HEADER,
+  RETRY_AFTER_HEADER,
   BEARER_PREFIX,
   IS_PUBLIC_ROUTE_KEY,
   ROUTE_PACKAGE_KEY,
@@ -27,6 +31,7 @@ import {
 import {
   AccessTokenService,
   ActorAccessRegistry,
+  ApiKeyRateLimiter,
   ApiKeyVerifierRegistry,
 } from '../../use-case/service';
 
@@ -42,6 +47,7 @@ export class AuthGuard implements CanActivate {
     private readonly reflector: Reflector,
     private readonly tokens: AccessTokenService,
     private readonly apiKeys: ApiKeyVerifierRegistry,
+    private readonly rateLimiter: ApiKeyRateLimiter,
     private readonly access: ActorAccessRegistry,
     private readonly context: RequestContextService
   ) {}
@@ -56,7 +62,12 @@ export class AuthGuard implements CanActivate {
     const request = execution.switchToHttp().getRequest<FastifyRequest>();
     const apiKey = request.headers[API_KEY_HEADER];
     if (typeof apiKey === 'string' && apiKey) {
-      await this.actAsApiKey(apiKey, request.method, targets);
+      await this.actAsApiKey(
+        apiKey,
+        request.method,
+        targets,
+        execution.switchToHttp().getResponse<FastifyReply>()
+      );
       return true;
     }
     const token = this.readToken(request);
@@ -121,12 +132,22 @@ export class AuthGuard implements CanActivate {
   private async actAsApiKey(
     rawKey: string,
     method: string,
-    targets: object[]
+    targets: object[],
+    reply: FastifyReply
   ): Promise<void> {
     const identity = await this.apiKeys.verify(rawKey);
     if (!identity) {
       throw AppException.unauthorized();
     }
+    const rate = this.rateLimiter.take(identity.keyId);
+    void reply.header(RATE_LIMIT_HEADER, rate.limit);
+    void reply.header(RATE_REMAINING_HEADER, rate.remaining);
+    void reply.header(RATE_RESET_HEADER, rate.resetSeconds);
+    if (!rate.isAllowed) {
+      void reply.header(RETRY_AFTER_HEADER, rate.resetSeconds);
+      throw AppException.tooManyRequests(AUTH_MESSAGES.API_KEY_RATE_LIMIT);
+    }
+    this.checkKeySection(identity.sections, targets);
     if (!identity.canWrite && !API_KEY_READ_METHODS.includes(method)) {
       throw AppException.forbidden(AUTH_MESSAGES.API_KEY_READ_ONLY);
     }
@@ -145,6 +166,21 @@ export class AuthGuard implements CanActivate {
     this.checkRole(identity.role, targets);
     this.checkPackage(identity.packages, targets);
     this.checkSection(method, targets);
+  }
+
+  /** A key limited to some sections reaches only routes of those sections. */
+  private checkKeySection(
+    sections: AccessSection[] | null,
+    targets: object[]
+  ): void {
+    if (!sections) return;
+    const section = this.reflector.getAllAndOverride<AccessSection | undefined>(
+      ACCESS_SECTION_KEY,
+      targets as never
+    );
+    if (!section || !sections.includes(section)) {
+      throw AppException.forbidden(AUTH_MESSAGES.API_KEY_SECTION);
+    }
   }
 
   private readToken(request: FastifyRequest): string | undefined {

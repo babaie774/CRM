@@ -182,4 +182,45 @@ export const EN_MESSAGES_PART_4: Record<string, string> = {
   'راهنماها دریافت شد': 'Guides loaded',
   'راهنما بسته شد': 'Guide closed',
   'راهنماها دوباره نمایش داده می‌شوند': 'Guides will show again',
+  'این کلید API به این بخش دسترسی ندارد':
+    "This API key can't access this section",
+  'تعداد درخواست‌های این کلید API در این دقیقه از سقف گذشته است':
+    'This API key has passed its request limit for this minute',
+  'استفاده‌ی مشتری': 'Customer usage',
+  'مسئول موفقیت مشتری ذخیره شد': 'Customer success owner saved',
+  'پیگیری‌های موفقیت مشتری': 'Customer success follow-ups',
+  'پیگیری انجام شد': 'Follow-up done',
+  'کارکنان پشتیبانی': 'Support staff',
+  'پیگیری پیدا نشد': 'Follow-up not found',
+  'این کاربر از کارکنان فروشنده نیست': "This user isn't vendor staff",
+  'گفتگوهای پشتیبانی': 'Support conversations',
+  گفتگو: 'Conversation',
+  'پیام شما برای پشتیبانی فرستاده شد': 'Your message was sent to support',
+  'گفتگو بسته شد': 'Conversation closed',
+  'پیام‌های خوانده‌نشده': 'Unread messages',
+  'گفتگو پیدا نشد': 'Conversation not found',
+  'این گفتگو بسته شده است؛ گفتگوی تازه‌ای باز کنید':
+    'This conversation is closed; open a new one',
+  'گفتگوهای باز شما زیاد است؛ اول منتظر پاسخ بمانید':
+    'You have too many open conversations; please wait for a reply first',
+  'این کلید تکرار برای درخواست دیگری به کار رفته است':
+    'This idempotency key was used for another request',
+  'کلید تکرار نامعتبر است': 'The idempotency key is not valid',
+  'آمار سرویس دریافت شد': 'Service metrics loaded',
+  'خطا ثبت شد': 'Error saved',
+  'گزارش خطای زیادی از این نشانی رسیده است':
+    'Too many error reports from this address',
+  'هشدار CRM: {count} خطای تازه': 'CRM alert: {count} new errors',
+  'هشدار CRM: سرویس در دسترس نیست ({error})':
+    'CRM alert: the service is down ({error})',
+  'CRM دوباره در دسترس است': 'CRM is up again',
+  'وضعیت سرویس‌ها دریافت شد': 'Service health loaded',
+  'خطا در سرویس {service}': '{service} is failing',
+  '{count} خطا در یک ساعت گذشته. آخرین خطا: {error}':
+    '{count} failures in the last hour. Last error: {error}',
+  'بدون شرح': 'No details',
+  پیامک: 'SMS',
+  پیام‌رسان‌ها: 'Messengers',
+  وب‌هوک: 'Webhooks',
+  حسابداری: 'Accounting',
 };

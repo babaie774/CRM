@@ -3,6 +3,8 @@ export const API_KEY_ID_BYTES = 6;
 export const API_KEY_SECRET_BYTES = 24;
 export const API_KEY_NAME_MAX_LENGTH = 60;
 export const API_KEY_MAX_ACTIVE = 20;
+/** A test key (16.15) is read-only and lasts this many days. */
+export const API_KEY_TEST_DAYS = 7;
 /** lastUsedAt is written at most this often per key. */
 export const API_KEY_TOUCH_INTERVAL_MS = 60_000;
 
@@ -28,6 +30,8 @@ export const WEBHOOK_ENTITY_TYPES: readonly string[] = [
   'invoice',
   'payment',
   'attachment',
+  'lead',
+  'cheque',
 ];
 export const WEBHOOK_ACTIONS: readonly string[] = [
   'create',

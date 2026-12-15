@@ -54,6 +54,10 @@ const ALLOWED = new Map([
     `${WORKER}; the endpoint is joined on the same tenant`,
   ],
   [
+    'src/base/idempotency/infra/repository/idempotency.repository.ts:idempotency_record',
+    'worker clean-up of keys older than a week across all businesses; returns no rows',
+  ],
+  [
     'src/modules/automation/infra/repository/automation-queue.repository.ts:builder',
     'insert of a row whose values carry the tenant id',
   ],
