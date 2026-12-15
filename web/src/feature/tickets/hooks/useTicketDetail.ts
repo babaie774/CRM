@@ -1,11 +1,13 @@
 'use client';
 
 import {
+  useDeleteTicketMutation,
   useTicketActionMutation,
   useTicketQuery,
   type TicketStatus,
 } from '@/api';
 import { useSession } from '@/shared/hooks/auth/useSession';
+import { mutationState } from '@/shared/hooks/mutation-state';
 
 import { NEXT_STATUSES } from '../constants/tickets-text';
 
@@ -13,6 +15,7 @@ export function useTicketDetail(id: string) {
   const session = useSession();
   const ticket = useTicketQuery(id);
   const action = useTicketActionMutation();
+  const remove = useDeleteTicketMutation();
   const data = ticket.data;
   const myId = session.profile?.userId;
   const isClosed = data?.status === 'closed';
@@ -27,6 +30,8 @@ export function useTicketDetail(id: string) {
     isLoading: ticket.isPending,
     hasError: ticket.isError,
     isClosed,
+    canDelete: session.isManager,
+    remove: mutationState(remove),
     isBusy: action.isPending,
     actionError: action.error?.message,
     nextStatuses: data ? NEXT_STATUSES[data.status] : [],

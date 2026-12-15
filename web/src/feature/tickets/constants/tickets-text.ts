@@ -126,3 +126,39 @@ export const CHANNEL_LABELS: Record<TicketChannel, string> = localized({
   portal: 'پورتال',
   other: 'دیگر',
 });
+
+/** Editing and deleting a ticket, and the category settings (06.03, 06.07). */
+export const TICKET_EDIT_TEXT = localized({
+  EDIT: 'ویرایش تیکت',
+  CLOSE_EDIT: 'بستن ویرایش',
+  SUBJECT: 'موضوع',
+  PRIORITY: 'اولویت',
+  CATEGORY: 'دسته',
+  NO_CATEGORY: 'بدون دسته',
+  CONTACT: 'مخاطب',
+  CONTACT_EMPTY: 'مخاطبی پیدا نشد.',
+  ASSIGN_TO: 'واگذاری به',
+  UNASSIGNED: 'بدون مسئول (صف)',
+  SAVE: 'ذخیره تغییرات',
+  DELETE: 'حذف تیکت',
+  DELETE_CONFIRM: 'این تیکت به سطل بازیافت می‌رود.',
+  CATEGORIES: 'دسته‌های تیکت',
+  CATEGORIES_HINT:
+    'هر دسته مهلت پاسخ و حل خودش را دارد و می‌تواند مسئول پیش‌فرض داشته باشد.',
+  CATEGORY_NEW: 'دسته تازه',
+  CATEGORY_EDIT: 'ویرایش دسته',
+  CATEGORY_NAME: 'نام دسته',
+  RESPONSE_HOURS: 'مهلت پاسخ اول (ساعت)',
+  RESOLVE_HOURS: 'مهلت حل (ساعت)',
+  DEFAULT_ASSIGNEE: 'مسئول پیش‌فرض',
+  NO_DEFAULT: 'بدون مسئول پیش‌فرض',
+  ACTIVE: 'فعال',
+  INACTIVE: 'غیرفعال',
+  CATEGORY_SAVE: 'ذخیره دسته',
+  CATEGORY_DELETE: 'حذف دسته',
+  CATEGORY_DELETE_CONFIRM:
+    'این دسته حذف می‌شود؛ تیکت‌های قبلی آن بدون دسته می‌مانند.',
+  CATEGORIES_EMPTY: 'هنوز دسته‌ای تعریف نشده است.',
+  HOURS: (response: string, resolve: string) =>
+    `پاسخ ${response} ساعت · حل ${resolve} ساعت`,
+} as const);

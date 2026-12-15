@@ -74,3 +74,32 @@ export const useSaveSecurityPolicyMutation = () =>
   useSecurityMutation((body: SecurityPolicyInput) =>
     apiSend<SecurityPolicy>('PUT', '/security/policy', body)
   );
+
+/** One signed-in device of the current user (12.10). */
+export interface UserSession {
+  id: string;
+  userAgent: string | null;
+  ipAddress: string | null;
+  createdAt: string;
+  lastUsedAt: string;
+  isCurrent: boolean;
+}
+
+export const useSessionsQuery = () =>
+  useTenantQuery([SECURITY_AREA, 'sessions'], () =>
+    apiGet<UserSession[]>('/auth/sessions')
+  );
+
+export const useRevokeSessionMutation = () => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => apiSend<null>('DELETE', `/auth/sessions/${id}`),
+    onSuccess: () => invalidateAreas(client, [SECURITY_AREA]),
+  });
+};
+
+export const useChangePasswordMutation = () =>
+  useMutation({
+    mutationFn: (input: { currentPassword: string; newPassword: string }) =>
+      apiSend<null>('POST', '/auth/password', input),
+  });

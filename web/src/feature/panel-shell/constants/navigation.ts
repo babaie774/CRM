@@ -316,6 +316,12 @@ export const NAVIGATION: NavigationItem[] = localized([
     access: 'managers',
   },
   {
+    href: '/settings/tickets',
+    label: 'دسته‌های تیکت',
+    packageKey: 'core',
+    access: 'managers',
+  },
+  {
     href: '/settings/survey',
     label: 'نظرسنجی رضایت',
     packageKey: 'core',

@@ -44,7 +44,10 @@ export const useAuditHistoryQuery = (
   );
 
 /** Sign-ins, failed sign-ins, sign-outs and exports, for managers (12.08). */
-export const useSecurityEventsQuery = (page: number) =>
-  useTenantQuery([AUDIT_AREA, 'security', page], () =>
-    apiPage<AuditEntry>('/audit-logs/security', { page, limit: PAGE_LIMIT })
+export const useSecurityEventsQuery = (page: number, isEnabled = true) =>
+  useTenantQuery(
+    [AUDIT_AREA, 'security', page],
+    () =>
+      apiPage<AuditEntry>('/audit-logs/security', { page, limit: PAGE_LIMIT }),
+    { isEnabled }
   );

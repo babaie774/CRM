@@ -80,7 +80,15 @@ export interface SaveTicketCategoryInput {
   name: string;
   responseHours: number;
   resolveHours: number;
+  defaultAssigneeUserId?: string | null;
   isActive: boolean;
+}
+
+export interface UpdateTicketInput {
+  subject?: string;
+  priority?: TicketPriority;
+  categoryId?: string | null;
+  contactId?: string | null;
 }
 
 export const TICKETS_AREA = 'tickets';
@@ -126,6 +134,30 @@ export const useCreateTicketMutation = () =>
   useTicketMutation((input: CreateTicketInput) =>
     apiSend<TicketDetail>('POST', '/tickets', input)
   );
+
+export const useUpdateTicketMutation = () =>
+  useTicketMutation((input: UpdateTicketInput & { id: string }) => {
+    const { id, ...body } = input;
+    return apiSend<TicketDetail>('PATCH', `/tickets/${id}`, body);
+  });
+
+/** Managers only. */
+export const useDeleteTicketMutation = () => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => apiSend<null>('DELETE', `/tickets/${id}`),
+    onSuccess: () => invalidateAreas(client, [TICKETS_AREA]),
+  });
+};
+
+export const useDeleteTicketCategoryMutation = () => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) =>
+      apiSend<null>('DELETE', `/ticket-categories/${id}`),
+    onSuccess: () => invalidateAreas(client, [TICKETS_AREA]),
+  });
+};
 
 export const useTicketActionMutation = () =>
   useTicketMutation(

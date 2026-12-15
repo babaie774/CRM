@@ -38,3 +38,34 @@ export const SECURITY_TEXT = localized({
   BANNER: 'سازمان شما ورود دومرحله‌ای را الزامی کرده است. آن را روشن کنید.',
   BANNER_LINK: 'راه‌اندازی ورود دومرحله‌ای',
 } as const);
+
+/** Password, signed-in devices and the security log (12.08, 12.10). */
+export const ACCOUNT_TEXT = localized({
+  PASSWORD: 'تغییر رمز عبور',
+  CURRENT: 'رمز فعلی',
+  NEW: 'رمز تازه',
+  REPEAT: 'تکرار رمز تازه',
+  NEW_HINT: 'دست‌کم ۸ نویسه.',
+  MISMATCH: 'رمز تازه و تکرار آن یکی نیستند.',
+  SAVE: 'تغییر رمز',
+  SAVED: 'رمز عبور تغییر کرد.',
+  SESSIONS: 'دستگاه‌های واردشده',
+  SESSIONS_HINT:
+    'اگر دستگاهی را نمی‌شناسید، آن را خارج کنید و رمز عبور را عوض کنید.',
+  THIS_DEVICE: 'همین دستگاه',
+  UNKNOWN_DEVICE: 'دستگاه ناشناخته',
+  LAST_USED: (time: string) => `آخرین استفاده ${time}`,
+  SIGNED_IN: (time: string) => `ورود ${time}`,
+  REVOKE: 'خارج کردن',
+  LOG: 'گزارش امنیتی سازمان',
+  LOG_HINT: 'ورودها، ورودهای ناموفق، خروج‌ها و خروجی گرفتن از اطلاعات.',
+  LOG_EMPTY: 'رویدادی ثبت نشده است.',
+  UNKNOWN_USER: 'کاربر ناشناس',
+} as const);
+
+export const SECURITY_ACTION_LABELS: Record<string, string> = localized({
+  login: 'ورود',
+  login_failed: 'ورود ناموفق',
+  logout: 'خروج',
+  export: 'خروجی گرفتن',
+});
