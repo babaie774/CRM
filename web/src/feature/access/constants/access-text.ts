@@ -6,21 +6,7 @@ export const ROLE_LABELS: Record<string, string> = localized({
   AGENT: 'کارشناس',
 });
 
-export const SECTION_LABELS: Record<string, string> = localized({
-  contacts: 'مخاطبان',
-  leads: 'لیدها',
-  deals: 'فرصت‌های فروش',
-  invoices: 'فاکتورها و پرداخت‌ها',
-  orders: 'سفارش‌ها',
-  tasks: 'وظایف',
-  tickets: 'تیکت‌ها',
-  activities: 'فعالیت‌ها و یادداشت‌ها',
-  appointments: 'نوبت‌ها',
-  products: 'محصولات',
-  calls: 'تماس‌ها',
-  campaigns: 'کمپین‌ها',
-  reports: 'گزارش‌ها',
-});
+export { SECTION_LABELS } from '@/shared/constants/access-sections';
 
 export const ACTION_LABELS: Record<string, string> = localized({
   view: 'دیدن',

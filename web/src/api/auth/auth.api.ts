@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { apiGet, apiSend } from '../http/request';
+import { clearOfflinePages } from '../offline/offline-worker';
 
 export type RoleType = 'ADMIN' | 'SUPPORT' | 'OWNER' | 'MANAGER' | 'AGENT';
 export type PackageKey = 'core' | 'marketing' | 'education' | 'clinic';
@@ -40,7 +41,10 @@ export const useLoginMutation = () => {
   return useMutation({
     mutationFn: (input: LoginInput) =>
       apiSend<Profile>('POST', '/auth/login', input),
-    onSuccess: () => client.clear(),
+    onSuccess: () => {
+      clearOfflinePages();
+      client.clear();
+    },
   });
 };
 
@@ -48,7 +52,10 @@ export const useLogoutMutation = () => {
   const client = useQueryClient();
   return useMutation({
     mutationFn: () => apiSend<null>('POST', '/auth/logout'),
-    onSettled: () => client.clear(),
+    onSettled: () => {
+      clearOfflinePages();
+      client.clear();
+    },
   });
 };
 

@@ -1,10 +1,9 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import Link from 'next/link';
 
 import { Button } from '@/shared/components/base/Button';
 import { Chip } from '@/shared/components/base/Chip';
-import { TextField } from '@/shared/components/base/Field';
 import { Panel } from '@/shared/components/base/Panel';
 import {
   EmptyState,
@@ -13,29 +12,32 @@ import {
 } from '@/shared/components/base/StateViews';
 import { formatDateTime } from '@/shared/utils/format';
 
+import { SECTION_LABELS } from '@/shared/constants/access-sections';
+
 import {
+  DEVELOPERS_PATH,
   INTEGRATIONS_TEXT,
-  KEY_NAME_MAX_LENGTH,
 } from '../constants/integrations-text';
 import { useApiKeys } from '../hooks/useApiKeys';
 
+import { ApiKeyForm } from './ApiKeyForm';
 import { SecretNote } from './SecretNote';
+
+const sectionNames = (sections: string[] | null): string =>
+  sections?.length
+    ? sections.map(section => SECTION_LABELS[section] ?? section).join('، ')
+    : INTEGRATIONS_TEXT.ALL_SECTIONS;
 
 export function ApiKeysPanel() {
   const keys = useApiKeys();
-  const [name, setName] = useState('');
-  const [canWrite, setCanWrite] = useState(false);
-
-  const onSubmit = (event: FormEvent) => {
-    event.preventDefault();
-    keys.create({ name: name.trim(), canWrite });
-    setName('');
-    setCanWrite(false);
-  };
-
   return (
     <Panel title={INTEGRATIONS_TEXT.KEYS}>
-      <p className="mb-3 text-sm text-muted">{INTEGRATIONS_TEXT.KEYS_HINT}</p>
+      <p className="mb-3 text-sm text-muted">
+        {INTEGRATIONS_TEXT.KEYS_HINT}{' '}
+        <Link href={DEVELOPERS_PATH} className="text-info underline">
+          {INTEGRATIONS_TEXT.DOCS_LINK}
+        </Link>
+      </p>
       {keys.createdKey ? (
         <SecretNote
           text={INTEGRATIONS_TEXT.NEW_KEY_VALUE}
@@ -43,32 +45,11 @@ export function ApiKeysPanel() {
           onDone={keys.clearCreatedKey}
         />
       ) : null}
-      <form
-        onSubmit={onSubmit}
-        className="mb-4 flex flex-wrap items-end gap-3 border-b border-line pb-4"
-      >
-        <div className="min-w-56 flex-1">
-          <TextField
-            label={INTEGRATIONS_TEXT.KEY_NAME}
-            value={name}
-            maxLength={KEY_NAME_MAX_LENGTH}
-            onChange={event => setName(event.target.value)}
-            required
-          />
-        </div>
-        <label className="flex min-h-9 items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            checked={canWrite}
-            onChange={event => setCanWrite(event.target.checked)}
-            className="size-6 focus-visible:outline-2 focus-visible:outline-accent"
-          />
-          {INTEGRATIONS_TEXT.CAN_WRITE}
-        </label>
-        <Button type="submit" isBusy={keys.isCreating}>
-          {INTEGRATIONS_TEXT.CREATE}
-        </Button>
-      </form>
+      <ApiKeyForm
+        sections={keys.sections}
+        isBusy={keys.isCreating}
+        onCreate={keys.create}
+      />
       {keys.createError ? <ErrorNote text={keys.createError} /> : null}
       {keys.revokeError ? <ErrorNote text={keys.revokeError} /> : null}
       {keys.isLoading ? <LoadingRows /> : null}
@@ -85,6 +66,9 @@ export function ApiKeysPanel() {
             <div className="min-w-0">
               <p className="font-bold">
                 {key.name}{' '}
+                {key.isTest ? (
+                  <Chip label={INTEGRATIONS_TEXT.TEST_KEY} tone="info" />
+                ) : null}{' '}
                 <span className="font-normal text-muted" dir="ltr">
                   {key.displayPrefix}…
                 </span>
@@ -93,7 +77,7 @@ export function ApiKeysPanel() {
                 {key.canWrite
                   ? INTEGRATIONS_TEXT.READ_WRITE
                   : INTEGRATIONS_TEXT.READ_ONLY}{' '}
-                · {INTEGRATIONS_TEXT.LAST_USED}:{' '}
+                · {sectionNames(key.sections)} · {INTEGRATIONS_TEXT.LAST_USED}:{' '}
                 {key.lastUsedAt
                   ? formatDateTime(key.lastUsedAt)
                   : INTEGRATIONS_TEXT.NEVER}

@@ -31,13 +31,14 @@ export type QueryParams = Record<
   string | number | boolean | null | undefined
 >;
 
-type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 interface RequestOptions {
   method?: HttpMethod;
   body?: unknown;
   form?: FormData;
   query?: QueryParams;
+  headers?: Record<string, string>;
 }
 
 const NETWORK_ERROR_CODE = 'NETWORK_ERROR';
@@ -76,6 +77,7 @@ async function send<T>(
         Accept: 'application/json',
         [LOCALE_HEADER]: getLocaleSettings().locale,
         ...(hasBody ? { 'Content-Type': 'application/json' } : {}),
+        ...options.headers,
       },
       body:
         options.form ?? (hasBody ? JSON.stringify(options.body) : undefined),
@@ -157,6 +159,24 @@ export async function apiSend<T>(
   return envelope.data as T;
 }
 
+/**
+ * A change sent with an Idempotency-Key: sent again with the same key, the
+ * server answers the first result and saves nothing twice (15.14).
+ */
+export async function apiSendKeyed<T>(
+  method: Exclude<HttpMethod, 'GET'>,
+  path: string,
+  body: unknown,
+  key: string
+): Promise<T> {
+  const envelope = await request<T>(path, {
+    method,
+    body,
+    headers: { 'Idempotency-Key': key },
+  });
+  return envelope.data as T;
+}
+
 /** Sends one file as multipart; the browser sets the boundary header. */
 export async function apiUpload<T>(
   path: string,
@@ -201,3 +221,68 @@ export async function apiDownload(path: string): Promise<Blob> {
 /** A same-origin link the browser opens with the session cookie. */
 export const apiUrl = (path: string, query?: QueryParams): string =>
   buildUrl(path, query);
+
+/** A plain JSON answer that is not the envelope, such as the public API spec. */
+export async function apiRaw<T>(path: string): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(buildUrl(path), { cache: 'no-store' });
+  } catch {
+    throw new ApiError(COMMON_TEXT.NETWORK_ERROR, 0, NETWORK_ERROR_CODE);
+  }
+  if (!response.ok) {
+    throw new ApiError(
+      COMMON_TEXT.NETWORK_ERROR,
+      response.status,
+      NETWORK_ERROR_CODE
+    );
+  }
+  return (await response.json()) as T;
+}
+
+export interface TryResult {
+  status: number;
+  durationMs: number;
+  headers: Record<string, string>;
+  body: unknown;
+}
+
+/**
+ * One call to the public API with an API key and no session cookie, for
+ * the developer docs' "try it" (16.15). Any status is a result, not an error.
+ */
+export async function apiTry(
+  method: HttpMethod,
+  path: string,
+  apiKey: string,
+  body?: unknown
+): Promise<TryResult> {
+  const started = performance.now();
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}${path}`, {
+      method,
+      headers: {
+        Accept: 'application/json',
+        'x-api-key': apiKey,
+        ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+      },
+      body: body === undefined ? undefined : JSON.stringify(body),
+      credentials: 'omit',
+      cache: 'no-store',
+    });
+  } catch {
+    throw new ApiError(COMMON_TEXT.NETWORK_ERROR, 0, NETWORK_ERROR_CODE);
+  }
+  const headers: Record<string, string> = {};
+  response.headers.forEach((value, name) => {
+    if (name.startsWith('x-ratelimit') || name === 'retry-after')
+      headers[name] = value;
+  });
+  return {
+    status: response.status,
+    durationMs: Math.round(performance.now() - started),
+    headers,
+    body: await response.json().catch(() => null),
+  };
+}

@@ -1,14 +1,13 @@
 import type { IndustryKey } from '../setup/setup.api';
-import {
-  useMutation,
-  useQuery,
-  useQueryClient,
-  type QueryKey,
-} from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { PROFILE_QUERY_KEY, useProfileQuery } from '../auth/auth.api';
+import { PROFILE_QUERY_KEY } from '../auth/auth.api';
 import type { PackageKey, Profile } from '../auth/auth.api';
 import { apiGet, apiPage, apiSend } from '../http/request';
+import {
+  usePlatformMutation,
+  usePlatformQuery,
+} from '../shared/platform-query';
 import { invalidateAreas, useTenantQuery } from '../shared/tenant-query';
 
 /** Vendor admin panel and subscriptions (section 29, 16.02, 16.12). */
@@ -179,37 +178,9 @@ export interface PublicInvoice {
   isOnlinePaymentReady: boolean;
 }
 
-const VENDOR_AREA = 'vendor';
 const SUBSCRIPTION_AREA = 'subscription';
 const SUPPORT_AREA = 'support-access';
 const PAGE_LIMIT = 20;
-
-/**
- * Platform staff have no tenant: their cache key starts with 'platform'
- * and the staff id, so nothing of a tenant session is reused.
- */
-const usePlatformQuery = <T>(key: QueryKey, fetcher: () => Promise<T>) => {
-  const profile = useProfileQuery();
-  const isStaff = Boolean(profile.data?.isPlatformStaff);
-  return useQuery({
-    queryKey: ['platform', profile.data?.userId ?? null, VENDOR_AREA, ...key],
-    queryFn: fetcher,
-    enabled: isStaff,
-  });
-};
-
-const usePlatformMutation = <TInput, TResult>(
-  send: (input: TInput) => Promise<TResult>
-) => {
-  const client = useQueryClient();
-  return useMutation({
-    mutationFn: send,
-    onSuccess: () =>
-      client.invalidateQueries({
-        predicate: query => query.queryKey[0] === 'platform',
-      }),
-  });
-};
 
 export const useVendorPlansQuery = () =>
   usePlatformQuery(['plans'], () =>

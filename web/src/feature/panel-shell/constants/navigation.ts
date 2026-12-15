@@ -19,6 +19,7 @@ export const NAVIGATION: NavigationItem[] = localized([
   { href: '/contacts', label: 'مخاطبان', packageKey: 'core' },
   { href: '/leads', label: 'لیدها', packageKey: 'core' },
   { href: '/tasks', label: 'وظایف', packageKey: 'core' },
+  { href: '/offline', label: 'ذخیره‌شده‌های آفلاین', packageKey: 'core' },
   { href: '/appointments', label: 'نوبت‌ها', packageKey: 'core' },
   { href: '/tickets', label: 'تیکت‌ها', packageKey: 'core' },
   { href: '/orders', label: 'سفارش‌ها', packageKey: 'core' },
@@ -355,6 +356,12 @@ export const NAVIGATION: NavigationItem[] = localized([
     label: 'اتصال‌ها و وب‌هوک',
     packageKey: 'core',
     access: 'owner',
+  },
+  {
+    href: '/settings/service-health',
+    label: 'سلامت سرویس‌ها',
+    packageKey: 'core',
+    access: 'managers',
   },
 ]);
 

@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 
+import { ClientErrorReporter } from '@/feature/monitoring/ui/ClientErrorReporter';
+import { OfflineWorker } from '@/feature/offline/ui/OfflineWorker';
 import { COMMON_TEXT } from '@/shared/constants/common-text';
 import { isRightToLeft } from '@/shared/i18n/locale-state';
 import {
@@ -32,7 +34,11 @@ export default async function RootLayout({
     >
       <body>
         <LocaleProvider settings={settings}>
-          <QueryProvider>{children}</QueryProvider>
+          <QueryProvider>
+            <ClientErrorReporter />
+            <OfflineWorker />
+            {children}
+          </QueryProvider>
         </LocaleProvider>
       </body>
     </html>

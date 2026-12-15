@@ -28,6 +28,7 @@ export const COMMON_TEXT = localized({
   INVOICE_NUMBER_NOT_FOUND: 'فاکتوری با این شماره پیدا نشد',
   TITLE_APP: 'سی‌آر‌ام',
   TITLE_PAY: 'پرداخت اشتراک',
+  TITLE_DEVELOPERS: 'مستندات API',
   TITLE_CHAT: 'گفت‌وگوی آنلاین',
   TITLE_FORM: 'فرم تماس',
   TITLE_INVOICE_PAY: 'پرداخت فاکتور',

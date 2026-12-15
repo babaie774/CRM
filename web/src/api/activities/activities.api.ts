@@ -1,6 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { apiPage, apiSend } from '../http/request';
+import { apiPage } from '../http/request';
+import { sendOrQueue } from '../offline/offline-sync';
+import { useOutboxOwner } from '../offline/offline.api';
 import { invalidateAreas, useTenantQuery } from '../shared/tenant-query';
 
 export type ActivityType = 'note' | 'call' | 'meeting' | 'sms' | 'email';
@@ -34,9 +36,18 @@ export const useContactActivitiesQuery = (contactId: string) =>
 
 export const useLogActivityMutation = () => {
   const client = useQueryClient();
+  const owner = useOutboxOwner();
   return useMutation({
+    // Runs offline too: the change is kept in the outbox (15.14).
+    networkMode: 'always',
     mutationFn: (input: SaveActivityInput) =>
-      apiSend<Activity>('POST', '/activities', input),
+      sendOrQueue<Activity>(owner, {
+        kind: input.type === 'call' ? 'call' : 'note',
+        label: input.subject ?? input.body ?? '',
+        method: 'POST',
+        path: '/activities',
+        body: input,
+      }),
     onSuccess: () => invalidateAreas(client, [ACTIVITIES_AREA, 'contacts']),
   });
 };

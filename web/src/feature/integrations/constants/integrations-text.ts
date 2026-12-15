@@ -2,6 +2,8 @@ import { localized } from '@/shared/i18n/localized';
 import type { WebhookDeliveryStatus } from '../hooks/types';
 import type { ChipTone } from '@/shared/components/base/Chip';
 
+export const DEVELOPERS_PATH = '/developers';
+
 export const INTEGRATIONS_TEXT = localized({
   TITLE: 'اتصال‌ها و وب‌هوک',
   KEYS: 'کلیدهای API',
@@ -14,6 +16,12 @@ export const INTEGRATIONS_TEXT = localized({
   READ_WRITE: 'خواندن و نوشتن',
   CREATE: 'ساخت',
   NEW_KEY_VALUE: 'این کلید را همین حالا کپی کنید؛ دوباره نمایش داده نمی‌شود:',
+  IS_TEST: 'کلید آزمایشی (فقط خواندن، ۷ روز)',
+  TEST_KEY: 'آزمایشی',
+  SECTIONS: 'بخش‌های مجاز',
+  SECTIONS_HINT: 'هیچ بخشی انتخاب نشود یعنی همه بخش‌ها.',
+  ALL_SECTIONS: 'همه بخش‌ها',
+  DOCS_LINK: 'مستندات API',
   REVOKE: 'باطل کردن',
   REVOKE_LABEL: (name: string) => `باطل کردن کلید ${name}`,
   REVOKED: 'باطل‌شده',

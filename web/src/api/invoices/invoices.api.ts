@@ -1,6 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { apiGet, apiPage, apiSend } from '../http/request';
+import { sendOrQueue } from '../offline/offline-sync';
+import { useOutboxOwner } from '../offline/offline.api';
 import { invalidateAreas, useTenantQuery } from '../shared/tenant-query';
 
 export type InvoiceKind = 'quote' | 'invoice';
@@ -150,15 +152,24 @@ export const useCancelInvoiceMutation = () =>
 
 export const useRecordPaymentMutation = () => {
   const client = useQueryClient();
+  const owner = useOutboxOwner();
   return useMutation({
+    // Runs offline too: the change is kept in the outbox (15.14).
+    networkMode: 'always',
     mutationFn: (input: PaymentInput) =>
-      apiSend<unknown>('POST', '/payments', {
-        contactId: input.contactId,
-        direction: 'receipt',
-        amount: input.amount,
-        method: input.method,
-        paidAt: new Date().toISOString(),
-        allocations: [{ invoiceId: input.invoiceId, amount: input.amount }],
+      sendOrQueue<unknown>(owner, {
+        kind: 'payment',
+        label: String(input.amount),
+        method: 'POST',
+        path: '/payments',
+        body: {
+          contactId: input.contactId,
+          direction: 'receipt',
+          amount: input.amount,
+          method: input.method,
+          paidAt: new Date().toISOString(),
+          allocations: [{ invoiceId: input.invoiceId, amount: input.amount }],
+        },
       }),
     onSuccess: () => invalidateAreas(client, [INVOICES_AREA]),
   });

@@ -8,6 +8,10 @@ export interface ApiKey {
   name: string;
   displayPrefix: string;
   canWrite: boolean;
+  /** Sections the key may use; null = every section. */
+  sections: string[] | null;
+  /** Read-only key that ends after 7 days, for trying the API (16.15). */
+  isTest: boolean;
   expiresAt: string | null;
   lastUsedAt: string | null;
   revokedAt: string | null;
@@ -46,6 +50,30 @@ export interface SaveWebhookInput {
   isActive: boolean;
 }
 
+export interface CreateApiKeyInput {
+  name: string;
+  canWrite: boolean;
+  sections?: string[];
+  isTest?: boolean;
+}
+
+/** Sections an API key can be limited to (backend AccessSection). */
+export const API_KEY_SECTIONS = [
+  'contacts',
+  'leads',
+  'deals',
+  'invoices',
+  'orders',
+  'tasks',
+  'tickets',
+  'activities',
+  'appointments',
+  'products',
+  'calls',
+  'campaigns',
+  'reports',
+] as const;
+
 export const INTEGRATIONS_AREA = 'integrations';
 const PAGE_LIMIT = 20;
 
@@ -58,7 +86,7 @@ export const useApiKeysQuery = () =>
 export const useCreateApiKeyMutation = () => {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (input: { name: string; canWrite: boolean }) =>
+    mutationFn: (input: CreateApiKeyInput) =>
       apiSend<ApiKey & { key: string }>('POST', '/api-keys', input),
     onSuccess: () => invalidateAreas(client, [INTEGRATIONS_AREA]),
   });

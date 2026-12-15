@@ -1,6 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { apiGet, apiPage, apiSend } from '../http/request';
+import { apiGet, apiPage } from '../http/request';
+import { sendOrQueue } from '../offline/offline-sync';
+import { useOutboxOwner } from '../offline/offline.api';
 import { invalidateAreas, useTenantQuery } from '../shared/tenant-query';
 
 export type TaskView =
@@ -57,19 +59,35 @@ export const useTaskSummaryQuery = () =>
 
 export const useSaveTaskMutation = () => {
   const client = useQueryClient();
+  const owner = useOutboxOwner();
   return useMutation({
+    // Runs offline too: the change is kept in the outbox (15.14).
+    networkMode: 'always',
     mutationFn: (input: SaveTaskInput) =>
-      apiSend<Task>('POST', '/tasks', input),
+      sendOrQueue<Task>(owner, {
+        kind: 'task',
+        label: input.title,
+        method: 'POST',
+        path: '/tasks',
+        body: input,
+      }),
     onSuccess: () => invalidateAreas(client, [TASKS_AREA]),
   });
 };
 
 export const useCompleteTaskMutation = () => {
   const client = useQueryClient();
+  const owner = useOutboxOwner();
   return useMutation({
-    mutationFn: (input: { id: string; resultNote?: string }) =>
-      apiSend<Task>('POST', `/tasks/${input.id}/complete`, {
-        resultNote: input.resultNote,
+    // Runs offline too: the change is kept in the outbox (15.14).
+    networkMode: 'always',
+    mutationFn: (input: { id: string; resultNote?: string; title?: string }) =>
+      sendOrQueue<Task>(owner, {
+        kind: 'task',
+        label: input.title ?? input.resultNote ?? '',
+        method: 'POST',
+        path: `/tasks/${input.id}/complete`,
+        body: { resultNote: input.resultNote },
       }),
     onSuccess: () => invalidateAreas(client, [TASKS_AREA]),
   });

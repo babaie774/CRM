@@ -25,6 +25,7 @@ import {
 import type { CustomerDetail } from '../hooks/types';
 import { useCustomerPage } from '../hooks/useCustomerPage';
 
+import { CustomerUsagePanel } from './CustomerUsagePanel';
 import { CustomerInvoices } from './CustomerInvoices';
 import { SubscriptionEditor } from './SubscriptionEditor';
 import { ErrorLine, toNumber } from './vendor-ui';
@@ -139,6 +140,7 @@ export function CustomerPage({ tenantId }: { tenantId: string }) {
             />
           </div>
           <UsageCards customer={customer} />
+          <CustomerUsagePanel tenantId={tenantId} />
           <div className="grid gap-4 lg:grid-cols-[2fr_1fr]">
             <SubscriptionEditor
               key={customer.subscription?.id ?? 'none'}

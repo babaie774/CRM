@@ -14,6 +14,8 @@ const csp = [
   `connect-src 'self' ${apiOrigin}`.trim(),
   "base-uri 'self'",
   "form-action 'self'",
+  "worker-src 'self'",
+  "manifest-src 'self'",
 ];
 const panelCsp = [...csp, "frame-ancestors 'self'"].join('; ');
 // Public lead forms (/f/{token}) and the website chat box (/chat/{token})
@@ -38,6 +40,14 @@ const nextConfig = {
   poweredByHeader: false,
   async headers() {
     return [
+      {
+        // The offline worker must be checked for a new version on every load.
+        source: '/sw.js',
+        headers: [
+          { key: 'Cache-Control', value: 'no-cache' },
+          { key: 'Service-Worker-Allowed', value: '/' },
+        ],
+      },
       {
         source: '/((?!f/|chat/).*)',
         headers: [

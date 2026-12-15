@@ -6,12 +6,16 @@ import { useEffect } from 'react';
 import { useLogoutMutation } from '@/api';
 import { useSession } from '@/shared/hooks/auth/useSession';
 
+import { DESK_PATHS, DESK_TEXT } from '../constants/desk-text';
 import { VENDOR_PATHS, VENDOR_TEXT as TEXT } from '../constants/vendor-text';
 
-const ITEMS = [
+/** A function, so the labels follow the current language. */
+const items = () => [
   { href: VENDOR_PATHS.customers, label: TEXT.CUSTOMERS },
   { href: VENDOR_PATHS.plans, label: TEXT.PLANS },
   { href: VENDOR_PATHS.support, label: TEXT.SUPPORT },
+  { href: DESK_PATHS.desk, label: DESK_TEXT.DESK },
+  { href: DESK_PATHS.followUps, label: DESK_TEXT.FOLLOW_UPS },
 ];
 
 /** Only platform staff stay here; tenant users go back to their panel. */
@@ -29,7 +33,8 @@ export function useVendorShell() {
       router.replace(VENDOR_PATHS.panel);
   }, [session.isSignedOut, profile, router]);
 
-  const current = ITEMS.filter(
+  const list = items();
+  const current = list.filter(
     item =>
       pathname === item.href ||
       (item.href !== VENDOR_PATHS.customers &&
@@ -42,7 +47,7 @@ export function useVendorShell() {
   return {
     isReady: isStaff,
     userName: profile?.fullName ?? '',
-    items: ITEMS.map(item => ({ ...item, isActive: item.href === active })),
+    items: list.map(item => ({ ...item, isActive: item.href === active })),
     isSigningOut: logout.isPending,
     signOut: () =>
       logout.mutate(undefined, {
