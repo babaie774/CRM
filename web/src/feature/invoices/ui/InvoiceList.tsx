@@ -31,6 +31,7 @@ import {
 import { useInvoiceList } from '../hooks/useInvoiceList';
 
 import { InvoiceForm } from './InvoiceForm';
+import { InvoiceSearchBar } from './InvoiceSearchBar';
 import { COMMON_TEXT } from '@/shared/constants/common-text';
 
 const FILTERS = [
@@ -91,6 +92,12 @@ export function InvoiceList() {
           />
         </div>
       ) : null}
+      <InvoiceSearchBar
+        number={list.number}
+        issuedFrom={list.issuedFrom}
+        issuedTo={list.issuedTo}
+        onChange={list.setSearch}
+      />
       <section className="rounded-lg border border-line bg-surface">
         <div
           role="tablist"

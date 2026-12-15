@@ -1,4 +1,9 @@
-import type { InvoiceKind, ProductPrice, SaveInvoiceInput } from '@/api';
+import type {
+  InvoiceItem,
+  InvoiceKind,
+  ProductPrice,
+  SaveInvoiceInput,
+} from '@/api';
 import { rialsToTomans, tomansToRials } from '@/shared/utils/format';
 
 export interface ItemRow {
@@ -32,6 +37,18 @@ export const itemFromPrice = (key: number, price: ProductPrice): ItemRow => ({
   taxRate: String(price.taxRate),
 });
 
+/** Saved lines back as form rows, for editing a draft. */
+export const rowsFromItems = (items: InvoiceItem[]): ItemRow[] =>
+  items.map((item, index) => ({
+    key: index + 1,
+    productId: item.productId,
+    description: item.description,
+    quantity: String(item.quantity),
+    unitPrice: String(rialsToTomans(item.unitPrice)),
+    discount: String(rialsToTomans(item.discountAmount)),
+    taxRate: String(item.taxRate),
+  }));
+
 const toNumber = (value: string): number =>
   Number(value.replace(/[^\d.]/g, '')) || 0;
 
@@ -49,6 +66,7 @@ export const toInvoiceInput = (input: {
   contactId: string;
   issueDate: string;
   dueDate: string;
+  validUntil?: string;
   notes: string;
   items: ItemRow[];
 }): SaveInvoiceInput => ({
@@ -56,6 +74,8 @@ export const toInvoiceInput = (input: {
   contactId: input.contactId,
   issueDate: input.issueDate,
   dueDate: input.dueDate || undefined,
+  validUntil:
+    input.kind === 'quote' ? input.validUntil || undefined : undefined,
   notes: input.notes.trim() || undefined,
   items: input.items
     .filter(item => item.description.trim())

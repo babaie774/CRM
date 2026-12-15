@@ -14,6 +14,14 @@ import {
 import { useSession } from '@/shared/hooks/auth/useSession';
 import { tomansToRials } from '@/shared/utils/format';
 
+/** A picked day keeps the current time, so today's receipts sort in order. */
+const paidAtOf = (day: string): string => {
+  const now = new Date();
+  const picked = new Date(`${day}T00:00`);
+  picked.setHours(now.getHours(), now.getMinutes(), now.getSeconds());
+  return picked.toISOString();
+};
+
 const PAYABLE: InvoiceStatus[] = ['issued', 'partially_paid'];
 const OPEN_QUOTE: InvoiceStatus[] = ['draft', 'sent', 'accepted'];
 const CLOSED: InvoiceStatus[] = ['cancelled', 'converted', 'revised'];
@@ -62,7 +70,12 @@ export function useInvoiceDetail(id: string) {
     isPaying: pay.isPending,
     payError: pay.error?.message,
     pay: (
-      input: { tomans: number; method: PaymentMethod },
+      input: {
+        tomans: number;
+        method: PaymentMethod;
+        paidOn: string;
+        reference: string;
+      },
       onDone: () => void
     ) =>
       data &&
@@ -72,6 +85,8 @@ export function useInvoiceDetail(id: string) {
           invoiceId: id,
           amount: tomansToRials(input.tomans),
           method: input.method,
+          paidAt: paidAtOf(input.paidOn),
+          reference: input.reference.trim() || undefined,
         },
         { onSuccess: onDone }
       ),

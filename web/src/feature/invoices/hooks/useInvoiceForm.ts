@@ -6,7 +6,9 @@ import {
   useCreateInvoiceMutation,
   useProductsQuery,
   useQuotePriceMutation,
+  useUpdateInvoiceMutation,
   type Invoice,
+  type InvoiceItem,
   type InvoiceKind,
   type ProductPrice,
 } from '@/api';
@@ -17,22 +19,39 @@ import {
   emptyItem,
   itemFromPrice,
   previewTotalRials,
+  rowsFromItems,
   toInvoiceInput,
   type ItemRow,
 } from '../utils/invoice-form';
 
 import { useContactOptions } from '@/shared/hooks/useContactOptions';
 
-export function useInvoiceForm(onSaved: (invoice: Invoice) => void) {
-  const contacts = useContactOptions();
+export interface InvoiceDraft {
+  invoice: Invoice;
+  items: InvoiceItem[];
+}
+
+/** A new invoice or quote, or an edit of a draft (09.02, 18.01). */
+export function useInvoiceForm(
+  onSaved: (invoice: Invoice) => void,
+  initial: InvoiceDraft | null = null
+) {
+  const draft = initial?.invoice;
+  const contacts = useContactOptions(
+    draft ? { value: draft.contactId, label: draft.contactName ?? '—' } : null
+  );
   const create = useCreateInvoiceMutation();
-  const [kind, setKind] = useState<InvoiceKind>('invoice');
+  const update = useUpdateInvoiceMutation();
+  const [kind, setKind] = useState<InvoiceKind>(draft?.kind ?? 'invoice');
   const [dates, setDates] = useState({
-    issueDate: todayInputDate(),
-    dueDate: '',
+    issueDate: draft?.issueDate.slice(0, 10) ?? todayInputDate(),
+    dueDate: draft?.dueDate?.slice(0, 10) ?? '',
+    validUntil: draft?.validUntil?.slice(0, 10) ?? '',
   });
-  const [notes, setNotes] = useState('');
-  const [items, setItems] = useState<ItemRow[]>([emptyItem(1)]);
+  const [notes, setNotes] = useState(draft?.notes ?? '');
+  const [items, setItems] = useState<ItemRow[]>(
+    initial?.items.length ? rowsFromItems(initial.items) : [emptyItem(1)]
+  );
 
   const updateItem = (
     key: number,
@@ -80,19 +99,20 @@ export function useInvoiceForm(onSaved: (invoice: Invoice) => void) {
 
   const submit = () => {
     if (!contacts.selected) return;
-    create.mutate(
-      toInvoiceInput({
-        kind,
-        contactId: contacts.selected.value,
-        ...dates,
-        notes,
-        items,
-      }),
-      { onSuccess: onSaved }
-    );
+    const body = toInvoiceInput({
+      kind,
+      contactId: contacts.selected.value,
+      ...dates,
+      notes,
+      items,
+    });
+    if (draft) update.mutate({ ...body, id: draft.id }, { onSuccess: onSaved });
+    else create.mutate(body, { onSuccess: onSaved });
   };
+  const mutation = draft ? update : create;
 
   return {
+    isEditing: Boolean(draft),
     contacts,
     kind,
     setKind,
@@ -117,8 +137,8 @@ export function useInvoiceForm(onSaved: (invoice: Invoice) => void) {
     },
     previewTotal: previewTotalRials(items),
     canSubmit: Boolean(contacts.selected),
-    isSaving: create.isPending,
-    error: create.error?.message,
+    isSaving: mutation.isPending,
+    error: mutation.error?.message,
     submit,
   };
 }

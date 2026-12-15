@@ -5,7 +5,7 @@ import { useState, type FormEvent } from 'react';
 import type { PaymentMethod } from '../hooks/types';
 import { Button } from '@/shared/components/base/Button';
 import { SelectField, TextField } from '@/shared/components/base/Field';
-import { rialsToTomans } from '@/shared/utils/format';
+import { rialsToTomans, todayInputDate } from '@/shared/utils/format';
 
 import { INVOICES_TEXT, METHOD_LABELS } from '../constants/invoices-text';
 
@@ -18,7 +18,12 @@ interface PaymentFormProps {
   balanceRials: number;
   isSaving: boolean;
   error?: string;
-  onSubmit: (input: { tomans: number; method: PaymentMethod }) => void;
+  onSubmit: (input: {
+    tomans: number;
+    method: PaymentMethod;
+    paidOn: string;
+    reference: string;
+  }) => void;
 }
 
 export function PaymentForm({
@@ -29,10 +34,17 @@ export function PaymentForm({
 }: PaymentFormProps) {
   const [amount, setAmount] = useState(String(rialsToTomans(balanceRials)));
   const [method, setMethod] = useState<PaymentMethod>('card');
+  const [paidOn, setPaidOn] = useState(todayInputDate());
+  const [reference, setReference] = useState('');
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    onSubmit({ tomans: Number(amount.replace(/[^\d]/g, '')) || 0, method });
+    onSubmit({
+      tomans: Number(amount.replace(/[^\d]/g, '')) || 0,
+      method,
+      paidOn,
+      reference,
+    });
   };
 
   return (
@@ -50,6 +62,21 @@ export function PaymentForm({
         options={METHOD_OPTIONS}
         value={method}
         onChange={event => setMethod(event.target.value as PaymentMethod)}
+      />
+      <TextField
+        label={INVOICES_TEXT.PAID_AT}
+        type="date"
+        value={paidOn}
+        max={todayInputDate()}
+        required
+        onChange={event => setPaidOn(event.target.value)}
+      />
+      <TextField
+        label={INVOICES_TEXT.REFERENCE}
+        value={reference}
+        dir="ltr"
+        maxLength={80}
+        onChange={event => setReference(event.target.value)}
       />
       {error ? (
         <p role="alert" className="text-sm text-danger">

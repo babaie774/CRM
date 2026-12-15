@@ -5,6 +5,7 @@ import { ContactTouchesPanel } from '@/feature/campaigns/ui/ContactTouchesPanel'
 import { ContactResellerPanel } from '@/feature/resellers/ui/ContactResellerPanel';
 import { ContactClinicLink } from '@/feature/clinic/ui/ContactClinicLink';
 import { ContactProfile } from '@/feature/contacts/ui/ContactProfile';
+import { ContactStatementLink } from '@/feature/invoices/ui/ContactStatementLink';
 import { ContactEducationLink } from '@/feature/education/ui/ContactEducationLink';
 import { PrintMenuPanel } from '@/feature/doc-templates/ui/PrintMenuPanel';
 import { CustomFieldsPanel } from '@/feature/custom-fields/ui/CustomFieldsPanel';
@@ -29,6 +30,7 @@ export default async function ContactPage({
           <ContactConversationsPanel contactId={id} />
           <ContactServicesPanel contactId={id} />
           <ContactChequesPanel contactId={id} />
+          <ContactStatementLink contactId={id} />
           <ContactPortalPanel contactId={id} />
           <ContactUpsellPanel contactId={id} />
           <ContactTouchesPanel contactId={id} />

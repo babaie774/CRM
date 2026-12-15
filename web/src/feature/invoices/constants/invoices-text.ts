@@ -56,7 +56,87 @@ export const INVOICES_TEXT = localized({
     `قیمت «${name}» از فهرست «${list}» آمد.`,
   FROM_BASE_PRICE: (name: string) => `قیمت «${name}» قیمت پایه است.`,
   PRICE_EXPIRED: 'اعتبار این قیمت گذشته است؛ پیش از نهایی کردن بررسی کنید.',
+  VALID_UNTIL: 'اعتبار پیش‌فاکتور تا',
+  EDIT: 'ویرایش پیش‌نویس',
+  SUBTOTAL: 'جمع ردیف‌ها',
+  DISCOUNT_TOTAL: 'جمع تخفیف',
+  TAX_TOTAL: 'جمع مالیات',
+  CANCELLED_FOR: 'دلیل لغو',
+  SERVICE_CONTACT: 'دریافت‌کننده خدمت',
+  VERSION_PANEL: 'نسخه‌ها و نتیجه پیش‌فاکتور',
+  VERSION: (version: string) => `نسخه ${version}`,
+  PREVIOUS_VERSION: 'نسخه قبلی',
+  REVISE: 'ساخت نسخه تازه',
+  REVISE_HINT:
+    'نسخه تازه یک پیش‌نویس از روی همین پیش‌فاکتور است؛ این نسخه «قدیمی» می‌شود.',
+  MARK_SENT: 'ارسال شد',
+  MARK_ACCEPTED: 'مشتری پذیرفت',
+  MARK_REJECTED: 'مشتری رد کرد',
+  INSTALLMENTS: 'اقساط',
+  INSTALLMENTS_EMPTY: 'برای این فاکتور قسطی تعریف نشده است.',
+  INSTALLMENT_DUE: 'سررسید',
+  INSTALLMENT_AMOUNT: 'مبلغ',
+  INSTALLMENT_PAID: 'پرداخت‌شده',
+  INSTALLMENT_COUNT: 'تعداد اقساط',
+  INSTALLMENT_FIRST: 'سررسید قسط اول',
+  INSTALLMENT_INTERVAL: 'فاصله اقساط (ماه)',
+  INSTALLMENT_PLAN: 'ساخت برنامه اقساط',
+  INSTALLMENT_PLAN_HINT:
+    'مبلغ کل به این تعداد قسط تقسیم می‌شود و برنامه قبلی جایگزین می‌شود.',
+  PAYMENTS: 'دریافت‌های این سند',
+  PAYMENTS_EMPTY: 'هنوز دریافتی ثبت نشده است.',
+  PAYMENT_DELETE: 'حذف دریافت',
+  PAYMENT_DELETE_CONFIRM:
+    'این دریافت و سهم آن از همه فاکتورها حذف می‌شود و مانده‌ها دوباره حساب می‌شوند.',
+  PAID_AT: 'تاریخ دریافت',
+  REFERENCE: 'شماره پیگیری',
+  PAYMENT_NOTE: 'توضیح',
+  ISSUED_FROM: 'صدور از تاریخ',
+  ISSUED_TO: 'صدور تا تاریخ',
+  NUMBER_SEARCH: 'شماره سند',
+  PAYMENT_LIST: 'دریافت‌ها و پرداخت‌ها',
+  STATEMENT: 'صورت‌حساب مشتری',
+  PAYMENT_LIST_EMPTY: 'دریافت یا پرداختی پیدا نشد.',
+  DIRECTION: 'نوع',
+  ALLOCATED: 'تخصیص به فاکتور',
+  UNALLOCATED: 'بدون فاکتور',
+  FILTER_CONTACT: 'مخاطب',
+  STATEMENT_PICK: 'مخاطبی را انتخاب کنید تا صورت‌حساب او نمایش داده شود.',
+  STATEMENT_EMPTY: 'برای این مخاطب سندی ثبت نشده است.',
+  STATEMENT_DATE: 'تاریخ',
+  STATEMENT_DOCUMENT: 'سند',
+  STATEMENT_DEBIT: 'بدهکار',
+  STATEMENT_CREDIT: 'بستانکار',
+  STATEMENT_BALANCE: 'مانده',
+  STATEMENT_INVOICE: (number: string) => `فاکتور ${number}`,
+  STATEMENT_FINAL: 'مانده نهایی',
+  STATEMENT_HINT: 'مانده مثبت یعنی مشتری بدهکار است.',
+  OPEN_STATEMENT: 'صورت‌حساب',
 } as const);
+
+export const DIRECTION_LABELS: Record<'receipt' | 'refund', string> = localized(
+  {
+    receipt: 'دریافت',
+    refund: 'بازپرداخت',
+  }
+);
+
+export const ROW_TYPE_LABELS: Record<'invoice' | 'receipt' | 'refund', string> =
+  localized({
+    invoice: 'فاکتور',
+    receipt: 'دریافت',
+    refund: 'بازپرداخت',
+  });
+
+export const PAYMENT_PATHS = {
+  list: '/payments',
+  statement: (contactId?: string, name?: string) =>
+    contactId
+      ? `/payments/statement?contact=${contactId}&name=${encodeURIComponent(name ?? '')}`
+      : '/payments/statement',
+  invoice: (id: string) => `/invoices/${id}`,
+  contact: (id: string) => `/contacts/${id}`,
+};
 
 export const KIND_LABELS: Record<InvoiceKind, string> = localized({
   invoice: 'فاکتور',

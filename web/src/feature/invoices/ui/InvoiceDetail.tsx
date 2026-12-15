@@ -1,27 +1,26 @@
 'use client';
 
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 
 import { Button } from '@/shared/components/base/Button';
-import { Chip } from '@/shared/components/base/Chip';
-import { TextField } from '@/shared/components/base/Field';
 import { Modal } from '@/shared/components/base/Modal';
 import { PageHeader } from '@/shared/components/base/PageHeader';
-import { Panel } from '@/shared/components/base/Panel';
 import { ErrorNote, LoadingRows } from '@/shared/components/base/StateViews';
-import { formatDate, formatNumber, formatTomans } from '@/shared/utils/format';
+import { formatNumber } from '@/shared/utils/format';
 
-import {
-  INVOICES_TEXT,
-  KIND_LABELS,
-  STATUS_LABELS,
-  STATUS_TONES,
-} from '../constants/invoices-text';
+import { INVOICES_TEXT, KIND_LABELS } from '../constants/invoices-text';
 import { useInvoiceDetail } from '../hooks/useInvoiceDetail';
+import { useInvoiceExtras } from '../hooks/useInvoiceExtras';
 
+import { CancelInvoiceModal } from './CancelInvoiceModal';
+import { InstallmentsPanel } from './InstallmentsPanel';
+import { InvoiceForm } from './InvoiceForm';
+import { InvoiceItemsTable } from './InvoiceItemsTable';
+import { InvoiceSummaryPanel } from './InvoiceSummaryPanel';
+import { InvoicePaymentsPanel } from './InvoicePaymentsPanel';
 import { PaymentForm } from './PaymentForm';
+import { QuoteVersionPanel } from './QuoteVersionPanel';
 
 export function InvoiceDetail({
   id,
@@ -31,23 +30,16 @@ export function InvoiceDetail({
   aside?: ReactNode;
 }) {
   const detail = useInvoiceDetail(id);
+  const extras = useInvoiceExtras(id);
   const router = useRouter();
+  const [isEditing, setIsEditing] = useState(false);
   const [isPaying, setIsPaying] = useState(false);
   const [isCancelling, setIsCancelling] = useState(false);
-  const [reason, setReason] = useState('');
   const invoice = detail.invoice;
 
   if (detail.isLoading) return <LoadingRows />;
   if (detail.hasError || !invoice)
     return <ErrorNote text={INVOICES_TEXT.NOT_FOUND} />;
-
-  const facts: [string, string][] = [
-    [INVOICES_TEXT.ISSUE_DATE, formatDate(invoice.issueDate)],
-    [INVOICES_TEXT.DUE_DATE, formatDate(invoice.dueDate)],
-    [INVOICES_TEXT.TOTAL, formatTomans(invoice.total)],
-    [INVOICES_TEXT.PAID, formatTomans(invoice.paidTotal)],
-    [INVOICES_TEXT.BALANCE, formatTomans(invoice.balance)],
-  ];
 
   return (
     <div className="flex flex-col gap-4">
@@ -62,6 +54,11 @@ export function InvoiceDetail({
                 onClick={detail.approveDiscount}
               >
                 {INVOICES_TEXT.APPROVE_DISCOUNT}
+              </Button>
+            ) : null}
+            {detail.canIssue ? (
+              <Button variant="secondary" onClick={() => setIsEditing(true)}>
+                {INVOICES_TEXT.EDIT}
               </Button>
             ) : null}
             {detail.canIssue ? (
@@ -95,91 +92,44 @@ export function InvoiceDetail({
       />
       {detail.actionError ? <ErrorNote text={detail.actionError} /> : null}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <Panel title={INVOICES_TEXT.STATUS}>
-          <div className="mb-3 flex flex-wrap gap-2">
-            <Chip
-              label={STATUS_LABELS[invoice.status]}
-              tone={STATUS_TONES[invoice.status]}
-            />
-            {invoice.isOverdue ? (
-              <Chip label={INVOICES_TEXT.OVERDUE} tone="bad" />
-            ) : null}
-            {invoice.needsDiscountApproval ? (
-              <Chip label={INVOICES_TEXT.NEEDS_APPROVAL} tone="warn" />
-            ) : null}
-          </div>
-          {invoice.needsDiscountApproval ? (
-            <p className="mb-3 text-xs text-muted">
-              {INVOICES_TEXT.NEEDS_APPROVAL_HINT}
-            </p>
-          ) : null}
-          <p className="mb-3 text-sm">
-            {INVOICES_TEXT.CONTACT}:{' '}
-            <Link
-              href={`/contacts/${invoice.contactId}`}
-              className="font-bold hover:underline"
-            >
-              {invoice.contactName ?? '—'}
-            </Link>
-          </p>
-          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
-            {facts.map(([label, value]) => (
-              <div key={label} className="contents">
-                <dt className="whitespace-nowrap text-muted">{label}</dt>
-                <dd>{value}</dd>
-              </div>
-            ))}
-          </dl>
-          {invoice.notes ? (
-            <p className="mt-3 text-sm">{invoice.notes}</p>
-          ) : null}
-        </Panel>
-        <div className="overflow-x-auto lg:col-span-2">
-          <Panel title={INVOICES_TEXT.ITEMS}>
-            <table className="w-full text-sm">
-              <thead className="text-muted">
-                <tr>
-                  {[
-                    INVOICES_TEXT.ITEM_DESCRIPTION,
-                    INVOICES_TEXT.QUANTITY,
-                    INVOICES_TEXT.UNIT_PRICE,
-                    INVOICES_TEXT.DISCOUNT,
-                    INVOICES_TEXT.TOTAL,
-                  ].map(head => (
-                    <th
-                      key={head}
-                      scope="col"
-                      className="py-2 text-start whitespace-nowrap"
-                    >
-                      {head}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line">
-                {detail.items.map(item => (
-                  <tr key={item.id}>
-                    <td className="py-2">{item.description}</td>
-                    <td className="py-2 whitespace-nowrap">
-                      {formatNumber(item.quantity)}
-                    </td>
-                    <td className="py-2 whitespace-nowrap">
-                      {formatTomans(item.unitPrice)}
-                    </td>
-                    <td className="py-2 whitespace-nowrap">
-                      {formatTomans(item.discountAmount)}
-                    </td>
-                    <td className="py-2 whitespace-nowrap">
-                      {formatTomans(item.lineTotal)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </Panel>
+        <InvoiceSummaryPanel invoice={invoice} />
+        <div className="lg:col-span-2">
+          <InvoiceItemsTable items={detail.items} />
         </div>
       </div>
+      {invoice.kind === 'quote' ? (
+        <QuoteVersionPanel
+          invoice={invoice}
+          revise={extras.revise}
+          decide={extras.decide}
+        />
+      ) : (
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
+          <InstallmentsPanel
+            invoiceId={invoice.id}
+            canPlan={detail.canPay}
+            installments={extras.installments}
+            plan={extras.plan}
+          />
+          <InvoicePaymentsPanel
+            payments={extras.payments}
+            canDelete={extras.isManager}
+            remove={extras.removePayment}
+          />
+        </div>
+      )}
       {aside}
+      <Modal
+        title={INVOICES_TEXT.EDIT}
+        isOpen={isEditing}
+        onClose={() => setIsEditing(false)}
+      >
+        <InvoiceForm
+          key={invoice.id}
+          initial={{ invoice, items: detail.items }}
+          onSaved={() => setIsEditing(false)}
+        />
+      </Modal>
       <Modal
         title={INVOICES_TEXT.PAY}
         isOpen={isPaying}
@@ -192,37 +142,13 @@ export function InvoiceDetail({
           onSubmit={input => detail.pay(input, () => setIsPaying(false))}
         />
       </Modal>
-      <Modal
-        title={INVOICES_TEXT.CANCEL}
+      <CancelInvoiceModal
         isOpen={isCancelling}
+        isBusy={detail.isCancelling}
+        error={detail.cancelError}
+        onCancel={reason => detail.cancel(reason, () => setIsCancelling(false))}
         onClose={() => setIsCancelling(false)}
-      >
-        <form
-          className="flex flex-col gap-3"
-          onSubmit={event => {
-            event.preventDefault();
-            detail.cancel(reason, () => setIsCancelling(false));
-          }}
-        >
-          <p className="text-sm">{INVOICES_TEXT.CANCEL_MESSAGE}</p>
-          <TextField
-            label={INVOICES_TEXT.CANCEL_REASON}
-            value={reason}
-            onChange={event => setReason(event.target.value)}
-            required
-          />
-          {detail.cancelError ? (
-            <p role="alert" className="text-sm text-danger">
-              {detail.cancelError}
-            </p>
-          ) : null}
-          <div className="flex justify-end">
-            <Button type="submit" variant="danger" isBusy={detail.isCancelling}>
-              {INVOICES_TEXT.CANCEL}
-            </Button>
-          </div>
-        </form>
-      </Modal>
+      />
     </div>
   );
 }

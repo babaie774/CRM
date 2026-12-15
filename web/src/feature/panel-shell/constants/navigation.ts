@@ -26,6 +26,7 @@ export const NAVIGATION: NavigationItem[] = localized([
   { href: '/tickets', label: 'تیکت‌ها', packageKey: 'core' },
   { href: '/orders', label: 'سفارش‌ها', packageKey: 'core' },
   { href: '/invoices', label: 'فاکتورها', packageKey: 'core' },
+  { href: '/payments', label: 'دریافت‌ها و پرداخت‌ها', packageKey: 'core' },
   { href: '/products', label: 'محصولات و خدمات', packageKey: 'core' },
   {
     href: '/contracts',
@@ -454,6 +455,7 @@ const GROUP_PREFIXES: [string, NavigationGroup][] = [
   ['/approvals', 'service'],
   ['/bookings', 'service'],
   ['/invoices', 'finance'],
+  ['/payments', 'finance'],
   ['/contracts', 'finance'],
   ['/cheques', 'finance'],
   ['/finance', 'finance'],

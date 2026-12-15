@@ -9,7 +9,7 @@ import { SearchSelect } from '@/shared/components/base/SearchSelect';
 import { formatTomans } from '@/shared/utils/format';
 
 import { INVOICES_TEXT, KIND_LABELS } from '../constants/invoices-text';
-import { useInvoiceForm } from '../hooks/useInvoiceForm';
+import { useInvoiceForm, type InvoiceDraft } from '../hooks/useInvoiceForm';
 
 const KIND_OPTIONS = Object.entries(KIND_LABELS).map(([value, label]) => ({
   value,
@@ -18,10 +18,12 @@ const KIND_OPTIONS = Object.entries(KIND_LABELS).map(([value, label]) => ({
 
 export function InvoiceForm({
   onSaved,
+  initial = null,
 }: {
   onSaved: (invoice: Invoice) => void;
+  initial?: InvoiceDraft | null;
 }) {
-  const form = useInvoiceForm(onSaved);
+  const form = useInvoiceForm(onSaved, initial);
 
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();
@@ -35,6 +37,7 @@ export function InvoiceForm({
           label={INVOICES_TEXT.KIND}
           options={KIND_OPTIONS}
           value={form.kind}
+          disabled={form.isEditing}
           onChange={event => form.setKind(event.target.value as InvoiceKind)}
         />
         <SearchSelect
@@ -64,6 +67,17 @@ export function InvoiceForm({
             form.setDates({ ...form.dates, dueDate: event.target.value })
           }
         />
+        {form.kind === 'quote' ? (
+          <TextField
+            label={INVOICES_TEXT.VALID_UNTIL}
+            type="date"
+            dir="ltr"
+            value={form.dates.validUntil}
+            onChange={event =>
+              form.setDates({ ...form.dates, validUntil: event.target.value })
+            }
+          />
+        ) : null}
       </div>
       <fieldset className="flex flex-col gap-3 rounded-md border border-line p-3">
         <legend className="px-1 text-sm font-bold">
