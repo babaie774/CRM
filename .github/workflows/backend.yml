@@ -75,6 +75,8 @@ jobs:
           MIGRATION_CONTRACT_BASE: ${{ github.base_ref && format('origin/{0}', github.base_ref) || github.event.before }}
       - run: npm run migration:run
       # Two businesses on the migrated database: B must never see A's rows.
+      # Also the main paths end to end (login, lead, deal, call, task,
+      # invoice and payment, appointment, clinic visit, education case).
       - run: npm run test:integration
       # docs/api/openapi.json must match the routes; the web checks its calls against it.
       - run: npm run openapi:check

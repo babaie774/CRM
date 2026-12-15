@@ -29,6 +29,7 @@
     "security:audit": "npm audit --audit-level=high",
     "test": "jest",
     "test:cov": "jest --coverage",
+    "load:test": "node scripts/load/load-test.mjs",
     "test:integration": "node -r ts-node/register/transpile-only -r tsconfig-paths/register --test --test-concurrency=1 test/integration/*.int-spec.ts",
     "openapi:export": "node -r ts-node/register/transpile-only -r tsconfig-paths/register scripts/export-openapi.ts",
     "openapi:check": "node -r ts-node/register/transpile-only -r tsconfig-paths/register scripts/export-openapi.ts --check",
