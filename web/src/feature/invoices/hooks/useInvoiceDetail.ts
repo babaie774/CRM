@@ -14,13 +14,7 @@ import {
 import { useSession } from '@/shared/hooks/auth/useSession';
 import { tomansToRials } from '@/shared/utils/format';
 
-/** A picked day keeps the current time, so today's receipts sort in order. */
-const paidAtOf = (day: string): string => {
-  const now = new Date();
-  const picked = new Date(`${day}T00:00`);
-  picked.setHours(now.getHours(), now.getMinutes(), now.getSeconds());
-  return picked.toISOString();
-};
+import { paidAtOf } from '../utils/invoice-form';
 
 const PAYABLE: InvoiceStatus[] = ['issued', 'partially_paid'];
 const OPEN_QUOTE: InvoiceStatus[] = ['draft', 'sent', 'accepted'];

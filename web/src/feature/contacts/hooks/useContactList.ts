@@ -110,6 +110,7 @@ export function useContactList() {
     setFilter: (key: 'owner' | 'tag' | 'from' | 'to', value: string) =>
       url.set({ [key]: value, page: undefined }),
     exportUrl: session.isManager ? contactExportUrl(filter) : null,
+    canChangeOwner: session.isManager,
     bulk: {
       action: bulkAction,
       value: bulkValue,

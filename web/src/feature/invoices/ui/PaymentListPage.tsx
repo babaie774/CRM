@@ -20,6 +20,7 @@ import {
   DIRECTION_LABELS,
   INVOICES_TEXT as TEXT,
   METHOD_LABELS,
+  NEW_PAYMENT_TEXT,
   PAYMENT_PATHS,
 } from '../constants/invoices-text';
 import { usePaymentList } from '../hooks/usePaymentList';
@@ -48,15 +49,23 @@ export function PaymentListPage() {
       <PageHeader
         title={TEXT.PAYMENT_LIST}
         actions={
-          <Link
-            href={PAYMENT_PATHS.statement(
-              list.contact.selected?.value,
-              list.contact.selected?.label
-            )}
-            className="inline-flex min-h-10 items-center rounded-lg border border-line bg-surface px-4 text-sm hover:bg-page focus-visible:outline-2 focus-visible:outline-accent"
-          >
-            {TEXT.STATEMENT}
-          </Link>
+          <>
+            <Link
+              href={PAYMENT_PATHS.create}
+              className="inline-flex min-h-10 items-center rounded-lg bg-sidebar px-4 text-sm font-bold text-white focus-visible:outline-2 focus-visible:outline-accent"
+            >
+              {NEW_PAYMENT_TEXT.NEW}
+            </Link>
+            <Link
+              href={PAYMENT_PATHS.statement(
+                list.contact.selected?.value,
+                list.contact.selected?.label
+              )}
+              className="inline-flex min-h-10 items-center rounded-lg border border-line bg-surface px-4 text-sm hover:bg-page focus-visible:outline-2 focus-visible:outline-accent"
+            >
+              {TEXT.STATEMENT}
+            </Link>
+          </>
         }
       />
       <div className="rounded-lg border border-line bg-surface p-4 sm:max-w-md">

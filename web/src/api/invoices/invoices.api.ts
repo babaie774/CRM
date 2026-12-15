@@ -113,6 +113,18 @@ export interface PaymentInput {
 
 export type PaymentDirection = 'receipt' | 'refund';
 
+/** A receipt or refund on its own, shared between invoices (18.07, 18.08). */
+export interface NewPaymentInput {
+  contactId: string;
+  direction: PaymentDirection;
+  amount: number;
+  method: PaymentMethod;
+  paidAt: string;
+  reference?: string;
+  note?: string;
+  allocations: { invoiceId: string; amount: number }[];
+}
+
 export interface Payment {
   id: string;
   contactId: string;
@@ -160,18 +172,23 @@ export interface InstallmentPlanInput {
 export const INVOICES_AREA = 'invoices';
 const PAGE_LIMIT = 20;
 
-export const useInvoiceListQuery = (filter: {
-  kind?: InvoiceKind;
-  status?: InvoiceStatus;
-  contactId?: string;
-  isOverdue?: boolean;
-  number?: number;
-  issuedFrom?: string;
-  issuedTo?: string;
-  page: number;
-}) =>
-  useTenantQuery([INVOICES_AREA, 'list', filter], () =>
-    apiPage<Invoice>('/invoices', { ...filter, limit: PAGE_LIMIT })
+export const useInvoiceListQuery = (
+  filter: {
+    kind?: InvoiceKind;
+    status?: InvoiceStatus;
+    contactId?: string;
+    isOverdue?: boolean;
+    number?: number;
+    issuedFrom?: string;
+    issuedTo?: string;
+    page: number;
+  },
+  isEnabled = true
+) =>
+  useTenantQuery(
+    [INVOICES_AREA, 'list', filter],
+    () => apiPage<Invoice>('/invoices', { ...filter, limit: PAGE_LIMIT }),
+    { isEnabled }
   );
 
 export const useInvoiceSummaryQuery = () =>
@@ -292,6 +309,27 @@ export const useCancelInvoiceMutation = () =>
       reason: input.reason,
     })
   );
+
+export const useCreatePaymentMutation = () => {
+  const client = useQueryClient();
+  const owner = useOutboxOwner();
+  return useMutation({
+    // Runs offline too: the change is kept in the outbox (15.14).
+    networkMode: 'always',
+    mutationFn: (input: NewPaymentInput) =>
+      sendOrQueue<unknown>(owner, {
+        kind: 'payment',
+        label: String(input.amount),
+        method: 'POST',
+        path: '/payments',
+        body: {
+          ...input,
+          allocations: input.allocations.length ? input.allocations : undefined,
+        },
+      }),
+    onSuccess: () => invalidateAreas(client, [INVOICES_AREA]),
+  });
+};
 
 export const useRecordPaymentMutation = () => {
   const client = useQueryClient();

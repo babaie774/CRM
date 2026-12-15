@@ -86,7 +86,9 @@ export function ContactBulkBar({
       >
         <SelectField
           label={TEXT.BULK_ACTION}
-          options={ACTIONS.map(value => ({
+          options={ACTIONS.filter(
+            value => list.canChangeOwner || value !== 'assign_owner'
+          ).map(value => ({
             value,
             label: BULK_ACTION_LABELS[value],
           }))}

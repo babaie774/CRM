@@ -88,3 +88,11 @@ export const toInvoiceInput = (input: {
       taxRate: toNumber(item.taxRate),
     })),
 });
+
+/** A picked day keeps the current time, so today's receipts sort in order. */
+export const paidAtOf = (day: string): string => {
+  const now = new Date();
+  const picked = new Date(`${day}T00:00`);
+  picked.setHours(now.getHours(), now.getMinutes(), now.getSeconds());
+  return picked.toISOString();
+};

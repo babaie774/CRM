@@ -111,13 +111,15 @@ export function ContactForm({ contact, onSaved }: ContactFormProps) {
           />
         </>
       ) : null}
-      <SelectField
-        label={CONTACTS_TEXT.OWNER}
-        options={form.owners}
-        placeholder={CONTACTS_TEXT.NONE}
-        value={values.ownerUserId}
-        onChange={event => change('ownerUserId', event.target.value)}
-      />
+      {form.canChangeOwner ? (
+        <SelectField
+          label={CONTACTS_TEXT.OWNER}
+          options={form.owners}
+          placeholder={CONTACTS_TEXT.NONE}
+          value={values.ownerUserId}
+          onChange={event => change('ownerUserId', event.target.value)}
+        />
+      ) : null}
       <TextField
         label={CONTACTS_TEXT.CITY}
         value={values.city}

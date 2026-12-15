@@ -3492,5 +3492,15 @@
   "حذف نوبت": "Delete appointment",
   "این نوبت به سطل بازیافت می‌رود.": "This appointment goes to the trash.",
   "«{0}» حذف می‌شود؛ فاکتورهای قبلی شرح و قیمت خود را نگه می‌دارند.": "\"{0}\" will be deleted; earlier invoices keep their description and price.",
-  "این مورد از سابقه‌ی مخاطب حذف می‌شود.": "This entry is removed from the contact's history."
+  "این مورد از سابقه‌ی مخاطب حذف می‌شود.": "This entry is removed from the contact's history.",
+  "ثبت دریافت یا بازپرداخت": "Record a receipt or refund",
+  "علت بازپرداخت": "Refund reason",
+  "تخصیص به فاکتورهای باز": "Split across open invoices",
+  "در حال دریافت فاکتورهای باز…": "Loading open invoices…",
+  "این مخاطب فاکتور باز ندارد؛ مبلغ به‌صورت تخصیص‌نیافته ثبت می‌شود.": "This contact has no open invoices; the amount is saved as unallocated.",
+  "کل مانده": "Full balance",
+  "جمع سهم فاکتورها از مبلغ دریافت بیشتر است.": "The invoice shares add up to more than the amount received.",
+  "فاکتور {0} — مانده {1}": "Invoice {0}, balance {1}",
+  "سهم فاکتور {0} (تومان)": "Share of invoice {0} (tomans)",
+  "جمع تخصیص: {0}": "Allocated: {0}"
 }

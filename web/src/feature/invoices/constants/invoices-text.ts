@@ -128,8 +128,26 @@ export const ROW_TYPE_LABELS: Record<'invoice' | 'receipt' | 'refund', string> =
     refund: 'بازپرداخت',
   });
 
+export const NEW_PAYMENT_TEXT = localized({
+  TITLE: 'ثبت دریافت یا بازپرداخت',
+  NEW: 'ثبت دریافت یا بازپرداخت',
+  REASON: 'علت بازپرداخت',
+  ALLOCATIONS: 'تخصیص به فاکتورهای باز',
+  LOADING_INVOICES: 'در حال دریافت فاکتورهای باز…',
+  NO_OPEN_INVOICES:
+    'این مخاطب فاکتور باز ندارد؛ مبلغ به‌صورت تخصیص‌نیافته ثبت می‌شود.',
+  FILL: 'کل مانده',
+  OVER_ALLOCATED: 'جمع سهم فاکتورها از مبلغ دریافت بیشتر است.',
+  SAVE: 'ثبت',
+  INVOICE_LINE: (number: string, balance: string) =>
+    `فاکتور ${number} — مانده ${balance}`,
+  SHARE: (number: string) => `سهم فاکتور ${number} (تومان)`,
+  ALLOCATED_TOTAL: (total: string) => `جمع تخصیص: ${total}`,
+});
+
 export const PAYMENT_PATHS = {
   list: '/payments',
+  create: '/payments/new',
   statement: (contactId?: string, name?: string) =>
     contactId
       ? `/payments/statement?contact=${contactId}&name=${encodeURIComponent(name ?? '')}`

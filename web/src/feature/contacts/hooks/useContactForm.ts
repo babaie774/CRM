@@ -10,6 +10,7 @@ import {
   type Contact,
 } from '@/api';
 import { useContactOptions } from '@/shared/hooks/useContactOptions';
+import { useSession } from '@/shared/hooks/auth/useSession';
 import { useUserOptions } from '@/shared/hooks/useUserOptions';
 
 import {
@@ -38,6 +39,7 @@ export function useContactForm(options: {
     'organization'
   );
   const owners = useUserOptions();
+  const session = useSession();
   const input = toContactInput(values);
   const isDuplicate =
     save.error instanceof ApiError &&
@@ -78,5 +80,6 @@ export function useContactForm(options: {
       },
     },
     owners,
+    canChangeOwner: session.isManager,
   };
 }
