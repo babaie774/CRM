@@ -137,6 +137,13 @@ On-prem: make the bundle with `WITH_AI=1 scripts/onprem/build-bundle.sh ...` and
 
 Sizing, honestly: a 7B model needs about 6 GB of RAM and on a CPU-only server answers in tens of seconds; transcribing a one-minute call takes about as long. Memory and CPU limits are `AI_CHAT_*` and `AI_SPEECH_*` in `.env.prod`. A GPU server (with the GPU images of the same projects) is much faster. Smaller models (e.g. `qwen2.5:3b`, `Systran/faster-whisper-small`) are quicker but weaker in Persian.
 
+## Monitoring and load test
+
+- The API keeps request timings per route. `GET /api/monitoring/metrics` returns p50/p95/p99 and error counts with the header `x-metrics-token: <METRICS_TOKEN>`; without the right token it answers 404.
+- Server errors (500), browser errors and requests slower than `SLOW_REQUEST_MS` are grouped by fingerprint. The worker sends an alert for a new or repeating error at most every 30 minutes, and checks `MONITOR_HEALTH_URL` every minute (down after 2 failures, then "back up").
+- Alerts go by SMS to `ALERT_PHONES` (comma list) and/or a bot: `ALERT_BOT_API_BASE` (`https://tapi.bale.ai` for Bale, `https://api.telegram.org` for Telegram), `ALERT_BOT_TOKEN`, `ALERT_BOT_CHAT_ID`. All are in `backend/.env.example`; with none set, alerts are only logged.
+- Load test, against dev or staging only: `cd backend && LOAD_BASE_URL=https://<host>/api LOAD_TENANT=<slug> LOAD_PHONE=<phone> LOAD_PASSWORD=<password> npm run load:test -- --users 50 --seconds 60 --out load-report.md`. It only reads, writes a Markdown report and exits 1 when p95 or the error rate is over the target (`--p95-ms`, `--max-error-rate`).
+
 ## Day-to-day
 
 - Deploy by hand: `cd /opt/crm && scripts/deploy/deploy.sh api <tag>` (or `web`, `all`).
