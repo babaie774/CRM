@@ -39,8 +39,43 @@ export interface Board {
 export interface SaveDealInput {
   title: string;
   contactId: string;
-  value?: number;
-  expectedCloseDate?: string;
+  pipelineId?: string;
+  stageId?: string;
+  value?: number | null;
+  probability?: number | null;
+  expectedCloseDate?: string | null;
+  competitors?: string[];
+  notes?: string | null;
+  ownerUserId?: string;
+}
+
+/** One deal with everything the detail page shows (05.06–05.13). */
+export interface DealDetail extends Deal {
+  pipelineId: string;
+  stageName: string | null;
+  probability: number | null;
+  weightedValue: number;
+  lostReason: string | null;
+  closedAt: string | null;
+  stageEnteredAt: string;
+  competitors: string[];
+  notes: string | null;
+  ownerUserId: string;
+  createdAt: string;
+}
+
+export type DealHistoryAction =
+  'created' | 'moved' | 'won' | 'lost' | 'reopened';
+
+export interface DealHistoryEntry {
+  id: string;
+  action: DealHistoryAction;
+  fromStageName: string | null;
+  toStageName: string | null;
+  daysInStage: number | null;
+  reason: string | null;
+  actorName: string | null;
+  createdAt: string;
 }
 
 export type DealRequiredField =
@@ -92,6 +127,10 @@ export interface DealListFilter {
   status?: DealStatus;
   search?: string;
   isStale?: boolean;
+  ownerUserId?: string;
+  contactId?: string;
+  closeFrom?: string;
+  closeTo?: string;
   sortBy?: DealSortField;
   sortDirection?: 'ASC' | 'DESC';
 }
@@ -111,6 +150,16 @@ export const useDealListQuery = (filter: DealListFilter) =>
     apiPage<DealRow>('/deals', { ...filter, limit: DEAL_PAGE_LIMIT })
   );
 
+export const useDealQuery = (id: string) =>
+  useTenantQuery([DEALS_AREA, 'one', id], () =>
+    apiGet<DealDetail>(`/deals/${id}`)
+  );
+
+export const useDealHistoryQuery = (id: string) =>
+  useTenantQuery([DEALS_AREA, 'history', id], () =>
+    apiGet<DealHistoryEntry[]>(`/deals/${id}/history`)
+  );
+
 export const useDealBoardQuery = () =>
   useTenantQuery([DEALS_AREA, 'board'], () => apiGet<Board>('/deals/board'));
 
@@ -126,6 +175,28 @@ export const useCreateDealMutation = () =>
   useDealMutation((input: SaveDealInput) =>
     apiSend<Deal>('POST', '/deals', input)
   );
+
+export const useUpdateDealMutation = () =>
+  useDealMutation((input: SaveDealInput & { id: string }) => {
+    const { id, ...body } = input;
+    return apiSend<Deal>('PUT', `/deals/${id}`, body);
+  });
+
+export const useReopenDealMutation = () =>
+  useDealMutation((input: { id: string; reason: string; stageId?: string }) =>
+    apiSend<Deal>('POST', `/deals/${input.id}/reopen`, {
+      reason: input.reason,
+      stageId: input.stageId,
+    })
+  );
+
+export const useDeleteDealMutation = () => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => apiSend<null>('DELETE', `/deals/${id}`),
+    onSuccess: () => invalidateAreas(client, [DEALS_AREA]),
+  });
+};
 
 export const useMoveDealMutation = () =>
   useDealMutation((input: { id: string; stageId: string }) =>

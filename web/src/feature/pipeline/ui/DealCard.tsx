@@ -46,7 +46,14 @@ export function DealCard({
           {PIPELINE_TEXT.STALE(formatNumber(deal.daysIdle))}
         </p>
       ) : null}
-      <h3 className="font-bold">{deal.title}</h3>
+      <h3 className="font-bold">
+        <Link
+          href={`/deals/${deal.id}`}
+          className="inline-flex min-h-6 items-center hover:underline focus-visible:outline-2 focus-visible:outline-accent"
+        >
+          {deal.title}
+        </Link>
+      </h3>
       <Link
         href={`/contacts/${deal.contactId}`}
         className="inline-flex min-h-6 items-center text-xs text-muted hover:underline"

@@ -20,6 +20,8 @@ import { formatDate, formatNumber, formatTomans } from '@/shared/utils/format';
 
 import {
   DEAL_LIST_TEXT as TEXT,
+  DEAL_PATHS,
+  DEAL_TEXT,
   DEAL_STATUS_LABELS,
   DEAL_STATUS_TONES,
   SORT_LABELS,
@@ -50,12 +52,20 @@ export function DealListPage() {
       <PageHeader
         title={TEXT.TITLE}
         actions={
-          <Link
-            href="/pipeline"
-            className="inline-flex min-h-10 items-center rounded-lg border border-line bg-surface px-4 text-sm hover:bg-page focus-visible:outline-2 focus-visible:outline-accent"
-          >
-            {TEXT.BOARD}
-          </Link>
+          <>
+            <Link
+              href={DEAL_PATHS.board}
+              className="inline-flex min-h-10 items-center rounded-lg border border-line bg-surface px-4 text-sm hover:bg-page focus-visible:outline-2 focus-visible:outline-accent"
+            >
+              {TEXT.BOARD}
+            </Link>
+            <Link
+              href={DEAL_PATHS.create}
+              className="inline-flex min-h-10 items-center rounded-lg bg-sidebar px-4 text-sm font-bold text-white focus-visible:outline-2 focus-visible:outline-accent"
+            >
+              {DEAL_TEXT.NEW}
+            </Link>
+          </>
         }
       />
       <div className="grid grid-cols-1 gap-3 rounded-lg border border-line bg-surface p-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -92,6 +102,29 @@ export function DealListPage() {
           value={list.filter.sort}
           onChange={event => list.set({ sort: event.target.value })}
         />
+        <SelectField
+          label={DEAL_TEXT.OWNER_FILTER}
+          placeholder={TEXT.ALL}
+          options={list.owners}
+          value={list.filter.ownerUserId ?? ''}
+          onChange={event =>
+            list.set({ owner: event.target.value || undefined })
+          }
+        />
+        <TextField
+          label={DEAL_TEXT.CLOSE_FROM}
+          type="date"
+          value={list.filter.closeFrom ?? ''}
+          onChange={event =>
+            list.set({ from: event.target.value || undefined })
+          }
+        />
+        <TextField
+          label={DEAL_TEXT.CLOSE_TO}
+          type="date"
+          value={list.filter.closeTo ?? ''}
+          onChange={event => list.set({ to: event.target.value || undefined })}
+        />
         <CheckboxField
           label={TEXT.STALE_ONLY}
           checked={list.filter.isStale === true}
@@ -114,7 +147,12 @@ export function DealListPage() {
               key: deal.id,
               cells: [
                 <span key="title" className="flex items-center gap-2 font-bold">
-                  {deal.title}
+                  <Link
+                    href={DEAL_PATHS.one(deal.id)}
+                    className="inline-flex min-h-9 items-center text-info underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-accent"
+                  >
+                    {deal.title}
+                  </Link>
                   {deal.isStale ? <Chip label={TEXT.STALE} tone="bad" /> : null}
                 </span>,
                 deal.contactName ?? TEXT.NO_VALUE,

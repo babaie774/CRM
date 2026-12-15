@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { apiGet, apiPage } from '../http/request';
+import { apiGet, apiPage, apiSend } from '../http/request';
 import { sendOrQueue } from '../offline/offline-sync';
 import { useOutboxOwner } from '../offline/offline.api';
 import { invalidateAreas, useTenantQuery } from '../shared/tenant-query';
@@ -9,6 +9,7 @@ export type TaskView =
   'today' | 'overdue' | 'upcoming' | 'open' | 'done' | 'all';
 export type TaskPriority = 'low' | 'normal' | 'high' | 'urgent';
 export type TaskStatus = 'open' | 'done' | 'cancelled';
+export type TaskRecurrence = 'none' | 'daily' | 'weekly' | 'monthly';
 
 export interface Task {
   id: string;
@@ -22,6 +23,13 @@ export interface Task {
   contactId: string | null;
   contactName: string | null;
   resultNote: string | null;
+  remindAt: string | null;
+  assigneeUserId: string;
+  relatedType: string | null;
+  relatedId: string | null;
+  recurrence: TaskRecurrence;
+  completedAt: string | null;
+  createdAt: string;
 }
 
 export interface TaskSummary {
@@ -36,20 +44,43 @@ export interface SaveTaskInput {
   title: string;
   dueAt: string;
   priority: TaskPriority;
-  contactId?: string;
+  contactId?: string | null;
   description?: string;
+  remindAt?: string | null;
+  assigneeUserId?: string;
+  relatedType?: string;
+  relatedId?: string;
+  recurrence?: TaskRecurrence;
 }
 
 export const TASKS_AREA = 'tasks';
 const PAGE_LIMIT = 30;
 
-export const useTaskListQuery = (filter: {
+export interface TaskListFilter {
   view: TaskView;
   contactId?: string;
+  assigneeUserId?: string;
+  priority?: TaskPriority;
+  search?: string;
   page: number;
-}) =>
+}
+
+export const useTaskListQuery = (filter: TaskListFilter) =>
   useTenantQuery([TASKS_AREA, 'list', filter], () =>
     apiPage<Task>('/tasks', { ...filter, limit: PAGE_LIMIT })
+  );
+
+export const useTaskQuery = (id: string) =>
+  useTenantQuery([TASKS_AREA, 'one', id], () => apiGet<Task>(`/tasks/${id}`));
+
+/** Tasks due between two moments, for the day and week calendar (07.04). */
+export const useTaskCalendarQuery = (range: {
+  from: string;
+  to: string;
+  assigneeUserId?: string;
+}) =>
+  useTenantQuery([TASKS_AREA, 'calendar', range], () =>
+    apiGet<Task[]>('/tasks/calendar', range)
   );
 
 export const useTaskSummaryQuery = () =>
@@ -92,3 +123,27 @@ export const useCompleteTaskMutation = () => {
     onSuccess: () => invalidateAreas(client, [TASKS_AREA]),
   });
 };
+
+const useTaskChange = <T, R>(run: (input: T) => Promise<R>) => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: run,
+    onSuccess: () => invalidateAreas(client, [TASKS_AREA]),
+  });
+};
+
+/** Edit or reassign a task (07.07): the new assignee is notified. */
+export const useUpdateTaskMutation = () =>
+  useTaskChange((input: SaveTaskInput & { id: string }) => {
+    const { id, ...body } = input;
+    return apiSend<Task>('PUT', `/tasks/${id}`, body);
+  });
+
+export const useCancelTaskMutation = () =>
+  useTaskChange((id: string) => apiSend<Task>('POST', `/tasks/${id}/cancel`));
+
+export const useReopenTaskMutation = () =>
+  useTaskChange((id: string) => apiSend<Task>('POST', `/tasks/${id}/reopen`));
+
+export const useDeleteTaskMutation = () =>
+  useTaskChange((id: string) => apiSend<null>('DELETE', `/tasks/${id}`));

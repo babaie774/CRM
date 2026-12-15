@@ -1,1 +1,9 @@
-export type { DealRow, DealSortField, DealStatus, Pipeline } from '@/api';
+export type {
+  DealDetail,
+  DealHistoryAction,
+  DealHistoryEntry,
+  DealRow,
+  DealSortField,
+  DealStatus,
+  Pipeline,
+} from '@/api';

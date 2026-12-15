@@ -6,7 +6,7 @@ import { useState, type FormEvent } from 'react';
 import type { Task } from '../hooks/types';
 import { Button } from '@/shared/components/base/Button';
 import { Chip } from '@/shared/components/base/Chip';
-import { TextField } from '@/shared/components/base/Field';
+import { SelectField, TextField } from '@/shared/components/base/Field';
 import { Modal } from '@/shared/components/base/Modal';
 import { PageHeader } from '@/shared/components/base/PageHeader';
 import { Pagination } from '@/shared/components/base/Pagination';
@@ -20,16 +20,21 @@ import { formatDateTime } from '@/shared/utils/format';
 import {
   PRIORITY_LABELS,
   PRIORITY_TONES,
+  TASK_PATHS,
+  TASK_TEXT,
   TASKS_TEXT,
   VIEW_TABS,
 } from '../constants/tasks-text';
 import { useTasks } from '../hooks/useTasks';
 
-import { TaskForm } from './TaskForm';
+const PRIORITY_OPTIONS = Object.entries(PRIORITY_LABELS).map(
+  ([value, label]) => ({ value, label })
+);
+const pageLinkClass =
+  'inline-flex min-h-10 items-center rounded-lg border border-line bg-surface px-4 text-sm hover:bg-page focus-visible:outline-2 focus-visible:outline-accent';
 
 export function TaskBoard() {
   const tasks = useTasks();
-  const [isCreating, setIsCreating] = useState(false);
   const [completing, setCompleting] = useState<Task | null>(null);
   const [resultNote, setResultNote] = useState('');
   const items = tasks.result?.items ?? [];
@@ -50,9 +55,47 @@ export function TaskBoard() {
       <PageHeader
         title={TASKS_TEXT.TITLE}
         actions={
-          <Button onClick={() => setIsCreating(true)}>{TASKS_TEXT.NEW}</Button>
+          <>
+            <Link href={TASK_PATHS.calendar} className={pageLinkClass}>
+              {TASK_TEXT.CALENDAR}
+            </Link>
+            <Link
+              href={TASK_PATHS.create}
+              className="inline-flex min-h-10 items-center rounded-lg bg-sidebar px-4 text-sm font-bold text-white focus-visible:outline-2 focus-visible:outline-accent"
+            >
+              {TASKS_TEXT.NEW}
+            </Link>
+          </>
         }
       />
+      <div className="grid grid-cols-1 gap-3 rounded-lg border border-line bg-surface p-4 sm:grid-cols-3">
+        <TextField
+          label={TASK_TEXT.FILTER_SEARCH}
+          type="search"
+          defaultValue={tasks.filter.search ?? ''}
+          onChange={event =>
+            tasks.setFilter({ q: event.target.value || undefined })
+          }
+        />
+        <SelectField
+          label={TASK_TEXT.FILTER_ASSIGNEE}
+          placeholder={TASK_TEXT.ALL}
+          options={tasks.assignees}
+          value={tasks.filter.assigneeUserId ?? ''}
+          onChange={event =>
+            tasks.setFilter({ assignee: event.target.value || undefined })
+          }
+        />
+        <SelectField
+          label={TASK_TEXT.FILTER_PRIORITY}
+          placeholder={TASK_TEXT.ALL}
+          options={PRIORITY_OPTIONS}
+          value={tasks.filter.priority ?? ''}
+          onChange={event =>
+            tasks.setFilter({ priority: event.target.value || undefined })
+          }
+        />
+      </div>
       <section className="rounded-lg border border-line bg-surface">
         <div
           role="tablist"
@@ -85,7 +128,12 @@ export function TaskBoard() {
                 className="flex flex-wrap items-center justify-between gap-3 px-2 py-3"
               >
                 <div className="min-w-0">
-                  <p className="text-sm font-bold">{task.title}</p>
+                  <Link
+                    href={TASK_PATHS.one(task.id)}
+                    className="inline-flex min-h-6 items-center text-sm font-bold underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-accent"
+                  >
+                    {task.title}
+                  </Link>
                   <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted">
                     <span
                       className={task.isOverdue ? 'font-bold text-danger' : ''}
@@ -134,19 +182,6 @@ export function TaskBoard() {
           onChange={tasks.setPage}
         />
       ) : null}
-      <Modal
-        title={TASKS_TEXT.NEW}
-        isOpen={isCreating}
-        onClose={() => setIsCreating(false)}
-      >
-        <TaskForm
-          isSaving={tasks.isCreating}
-          error={tasks.createError}
-          onSubmit={input =>
-            tasks.createTask(input, () => setIsCreating(false))
-          }
-        />
-      </Modal>
       <Modal
         title={TASKS_TEXT.COMPLETE_TITLE}
         isOpen={completing !== null}

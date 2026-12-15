@@ -7,6 +7,7 @@ import {
   type DealStatus,
 } from '@/api';
 import { useUrlState } from '@/shared/hooks/useUrlState';
+import { useUserOptions } from '@/shared/hooks/useUserOptions';
 
 import { DEAL_STATUS_LABELS, SORT_LABELS } from '../constants/deal-list-text';
 
@@ -30,11 +31,15 @@ export function useDealList() {
     status: isStatus(statusParam) ? statusParam : undefined,
     search: url.get('q') || undefined,
     isStale: url.get('stale') === '1' ? true : undefined,
+    ownerUserId: url.get('owner') || undefined,
+    closeFrom: url.get('from') || undefined,
+    closeTo: url.get('to') || undefined,
     sortBy,
     sortDirection,
   };
   const list = useDealListQuery(filter);
   const pipelines = usePipelinesQuery();
+  const owners = useUserOptions();
 
   return {
     filter: { ...filter, sort },
@@ -42,6 +47,7 @@ export function useDealList() {
     isLoading: list.isPending,
     hasError: list.isError,
     pipelines: pipelines.data ?? [],
+    owners,
     set: (changes: Record<string, string | undefined>) =>
       url.set({ ...changes, page: undefined }),
     setPage: (page: number) => url.set({ page }),
