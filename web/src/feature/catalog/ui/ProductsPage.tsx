@@ -3,6 +3,7 @@
 import { useState } from 'react';
 
 import { Button } from '@/shared/components/base/Button';
+import { ConfirmModal } from '@/shared/components/base/ConfirmModal';
 import { Chip } from '@/shared/components/base/Chip';
 import { DataTable } from '@/shared/components/base/DataTable';
 import { SelectField, TextField } from '@/shared/components/base/Field';
@@ -32,6 +33,7 @@ const PAGE_LIMIT = 30;
 export function ProductsPage() {
   const page = useProductsPage();
   const [editing, setEditing] = useState<Product | 'new' | null>(null);
+  const [deleting, setDeleting] = useState<Product | null>(null);
 
   return (
     <div className="flex flex-col gap-4">
@@ -105,14 +107,22 @@ export function ProductsPage() {
               />,
               ...(page.canEdit
                 ? [
-                    <Button
-                      key="edit"
-                      variant="secondary"
-                      aria-label={`${TEXT.EDIT} ${product.name}`}
-                      onClick={() => setEditing(product)}
-                    >
-                      {TEXT.EDIT}
-                    </Button>,
+                    <span key="actions" className="flex gap-2">
+                      <Button
+                        variant="secondary"
+                        aria-label={`${TEXT.EDIT} ${product.name}`}
+                        onClick={() => setEditing(product)}
+                      >
+                        {TEXT.EDIT}
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        aria-label={`${TEXT.DELETE} ${product.name}`}
+                        onClick={() => setDeleting(product)}
+                      >
+                        {TEXT.DELETE}
+                      </Button>
+                    </span>,
                   ]
                 : []),
             ],
@@ -124,6 +134,18 @@ export function ProductsPage() {
         limit={PAGE_LIMIT}
         total={page.total}
         onChange={page.setPage}
+      />
+      <ConfirmModal
+        title={TEXT.DELETE}
+        message={TEXT.DELETE_CONFIRM(deleting?.name ?? '')}
+        confirmLabel={TEXT.DELETE}
+        isOpen={deleting !== null}
+        isBusy={page.remove.isBusy}
+        error={page.remove.error}
+        onConfirm={() =>
+          deleting && page.remove.run(deleting.id, () => setDeleting(null))
+        }
+        onClose={() => setDeleting(null)}
       />
     </div>
   );

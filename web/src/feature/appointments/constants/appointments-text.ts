@@ -29,6 +29,9 @@ export const APPOINTMENTS_TEXT = localized({
   NO_SHOW: 'نیامد',
   REMINDER_SENT: 'پیامک یادآوری رفت',
   NO_CONTACT: 'بدون مخاطب',
+  EDIT: 'ویرایش نوبت',
+  DELETE: 'حذف نوبت',
+  DELETE_CONFIRM: 'این نوبت به سطل بازیافت می‌رود.',
 } as const);
 
 export const STATUS_LABELS: Record<AppointmentStatus, string> = localized({

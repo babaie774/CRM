@@ -68,3 +68,12 @@ export const useAppointmentStatusMutation = () => {
     onSuccess: () => invalidateAreas(client, [APPOINTMENTS_AREA]),
   });
 };
+
+/** Managers only. */
+export const useDeleteAppointmentMutation = () => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => apiSend<null>('DELETE', `/appointments/${id}`),
+    onSuccess: () => invalidateAreas(client, [APPOINTMENTS_AREA]),
+  });
+};

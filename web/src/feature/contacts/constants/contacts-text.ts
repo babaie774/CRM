@@ -122,6 +122,11 @@ export const CONTACTS_TEXT = localized({
   FIELD: 'فیلد',
   CONFLICT: 'اختلاف',
   MERGE_CONFIRM: 'ادغام کن',
+  ACTIVITY_EDIT: 'ویرایش',
+  ACTIVITY_DELETE: 'حذف',
+  ACTIVITY_SAVE: 'ذخیره',
+  ACTIVITY_CANCEL: 'انصراف',
+  ACTIVITY_DELETE_CONFIRM: 'این مورد از سابقه‌ی مخاطب حذف می‌شود.',
 } as const);
 
 export const ROLE_LABELS: Record<ContactRole, string> = localized({

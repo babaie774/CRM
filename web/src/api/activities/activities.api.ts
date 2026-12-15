@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { apiPage } from '../http/request';
+import { apiPage, apiSend } from '../http/request';
 import { sendOrQueue } from '../offline/offline-sync';
 import { useOutboxOwner } from '../offline/offline.api';
 import { invalidateAreas, useTenantQuery } from '../shared/tenant-query';
@@ -14,13 +14,26 @@ export interface Activity {
   body: string | null;
   outcome: string | null;
   occurredAt: string;
+  direction: 'inbound' | 'outbound' | null;
+  durationMinutes: number | null;
+  ownerUserId: string;
   ownerName: string | null;
   mentionedUserIds: string[];
+  contactId: string | null;
+  relatedType: string | null;
+  relatedId: string | null;
+  createdAt: string;
 }
 
 export interface SaveActivityInput {
   type: ActivityType;
-  contactId: string;
+  contactId?: string;
+  relatedType?: string;
+  relatedId?: string;
+  occurredAt?: string;
+  direction?: 'inbound' | 'outbound';
+  outcome?: string;
+  durationMinutes?: number;
   subject?: string;
   body?: string;
   mentionedUserIds?: string[];
@@ -49,5 +62,25 @@ export const useLogActivityMutation = () => {
         body: input,
       }),
     onSuccess: () => invalidateAreas(client, [ACTIVITIES_AREA, 'contacts']),
+  });
+};
+
+/** The author or a manager can fix or remove an entry. */
+export const useUpdateActivityMutation = () => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (input: SaveActivityInput & { id: string }) => {
+      const { id, ...body } = input;
+      return apiSend<Activity>('PUT', `/activities/${id}`, body);
+    },
+    onSuccess: () => invalidateAreas(client, [ACTIVITIES_AREA]),
+  });
+};
+
+export const useDeleteActivityMutation = () => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => apiSend<null>('DELETE', `/activities/${id}`),
+    onSuccess: () => invalidateAreas(client, [ACTIVITIES_AREA]),
   });
 };

@@ -1,6 +1,5 @@
 'use client';
 
-import { COMMON_TEXT } from '@/shared/constants/common-text';
 import { useState, type FormEvent } from 'react';
 
 import type { Activity, ActivityType } from '../hooks/types';
@@ -12,9 +11,10 @@ import {
 } from '@/shared/components/base/Field';
 import { Panel } from '@/shared/components/base/Panel';
 import { EmptyState } from '@/shared/components/base/StateViews';
-import { formatDateTime } from '@/shared/utils/format';
 
 import { ACTIVITY_LABELS, CONTACTS_TEXT } from '../constants/contacts-text';
+
+import { ActivityEntry } from './ActivityEntry';
 
 const TYPE_OPTIONS = Object.entries(ACTIVITY_LABELS).map(([value, label]) => ({
   value,
@@ -139,27 +139,11 @@ export function ActivityTimeline({
       ) : (
         <ol className="flex flex-col gap-3">
           {activities.map(activity => (
-            <li key={activity.id} className="border-s-2 border-accent ps-3">
-              <p className="text-xs text-muted">
-                {ACTIVITY_LABELS[activity.type]} ·{' '}
-                {formatDateTime(activity.occurredAt)}
-                {activity.ownerName ? ` · ${activity.ownerName}` : ''}
-              </p>
-              {activity.subject ? (
-                <p className="text-sm font-bold">{activity.subject}</p>
-              ) : null}
-              {activity.body ? (
-                <p className="text-sm">{activity.body}</p>
-              ) : null}
-              {activity.mentionedUserIds.length > 0 ? (
-                <p className="text-xs text-muted">
-                  {CONTACTS_TEXT.MENTIONED}{' '}
-                  {activity.mentionedUserIds
-                    .map(userName)
-                    .join(COMMON_TEXT.LIST_SEPARATOR)}
-                </p>
-              ) : null}
-            </li>
+            <ActivityEntry
+              key={activity.id}
+              activity={activity}
+              userName={userName}
+            />
           ))}
         </ol>
       )}

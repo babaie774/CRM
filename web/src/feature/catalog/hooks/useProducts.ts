@@ -2,7 +2,11 @@
 
 import { useState } from 'react';
 
-import { useProductsQuery, useSaveProductMutation } from '@/api';
+import {
+  useProductsQuery,
+  useRemoveProductMutation,
+  useSaveProductMutation,
+} from '@/api';
 import { useSession } from '@/shared/hooks/auth/useSession';
 import { mutationState } from '@/shared/hooks/mutation-state';
 
@@ -43,5 +47,6 @@ export function useProductsPage() {
     hasError: list.isError,
     canEdit: session.isManager,
     save: mutationState(useSaveProductMutation()),
+    remove: mutationState(useRemoveProductMutation()),
   };
 }

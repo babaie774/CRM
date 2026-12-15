@@ -27,20 +27,23 @@ interface AppointmentFormProps {
   };
   isSaving: boolean;
   error?: string;
+  initial?: NewAppointmentInput;
   onSubmit: (input: NewAppointmentInput) => void;
 }
 
 export function AppointmentForm(props: AppointmentFormProps) {
-  const [values, setValues] = useState<NewAppointmentInput>({
-    title: '',
-    date: todayInputDate(),
-    start: '10:00',
-    end: '11:00',
-    providerUserId: '',
-    reminder: '1440',
-    location: '',
-    note: '',
-  });
+  const [values, setValues] = useState<NewAppointmentInput>(
+    props.initial ?? {
+      title: '',
+      date: todayInputDate(),
+      start: '10:00',
+      end: '11:00',
+      providerUserId: '',
+      reminder: '1440',
+      location: '',
+      note: '',
+    }
+  );
   const set = (key: keyof NewAppointmentInput) => (value: string) =>
     setValues(current => ({ ...current, [key]: value }));
 

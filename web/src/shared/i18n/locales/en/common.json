@@ -3487,5 +3487,10 @@
   "حذف دسته": "Delete category",
   "این دسته حذف می‌شود؛ تیکت‌های قبلی آن بدون دسته می‌مانند.": "This category is deleted; its earlier tickets stay without a category.",
   "هنوز دسته‌ای تعریف نشده است.": "No categories yet.",
-  "پاسخ {0} ساعت · حل {1} ساعت": "Response {0} h · resolve {1} h"
+  "پاسخ {0} ساعت · حل {1} ساعت": "Response {0} h · resolve {1} h",
+  "ویرایش نوبت": "Edit appointment",
+  "حذف نوبت": "Delete appointment",
+  "این نوبت به سطل بازیافت می‌رود.": "This appointment goes to the trash.",
+  "«{0}» حذف می‌شود؛ فاکتورهای قبلی شرح و قیمت خود را نگه می‌دارند.": "\"{0}\" will be deleted; earlier invoices keep their description and price.",
+  "این مورد از سابقه‌ی مخاطب حذف می‌شود.": "This entry is removed from the contact's history."
 }

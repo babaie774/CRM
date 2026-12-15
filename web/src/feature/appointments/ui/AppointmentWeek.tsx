@@ -1,71 +1,36 @@
 'use client';
 
-import Link from 'next/link';
 import { useState } from 'react';
 
 import type { Appointment } from '../hooks/types';
 import { Button } from '@/shared/components/base/Button';
-import { Chip } from '@/shared/components/base/Chip';
+import { ConfirmModal } from '@/shared/components/base/ConfirmModal';
 import { SelectField } from '@/shared/components/base/Field';
 import { Modal } from '@/shared/components/base/Modal';
 import { PageHeader } from '@/shared/components/base/PageHeader';
 import { ErrorNote, LoadingRows } from '@/shared/components/base/StateViews';
-import { formatTime, formatWeekday } from '@/shared/utils/format';
+import { formatWeekday } from '@/shared/utils/format';
 
-import {
-  APPOINTMENTS_TEXT,
-  STATUS_LABELS,
-  STATUS_TONES,
-} from '../constants/appointments-text';
-import { useAppointmentWeek } from '../hooks/useAppointmentWeek';
+import { APPOINTMENTS_TEXT } from '../constants/appointments-text';
+import { toFormInput, useAppointmentWeek } from '../hooks/useAppointmentWeek';
 
 import { AppointmentForm } from './AppointmentForm';
+import { AppointmentActions } from './AppointmentActions';
+import { AppointmentItem } from './AppointmentItem';
 
 export function AppointmentWeek() {
   const week = useAppointmentWeek();
   const [isCreating, setIsCreating] = useState(false);
+  const [editing, setEditing] = useState<Appointment | null>(null);
+  const [deleting, setDeleting] = useState<string | null>(null);
 
-  const actions = (item: Appointment) => {
-    const isActive = item.status === 'booked' || item.status === 'confirmed';
-    if (!isActive) return null;
-    return (
-      <span className="flex flex-wrap gap-2">
-        {week.hasStarted(item) ? (
-          <>
-            <Button
-              variant="secondary"
-              disabled={week.isBusy}
-              onClick={() => week.changeStatus(item.id, 'attended')}
-            >
-              {APPOINTMENTS_TEXT.ATTENDED}
-            </Button>
-            <Button
-              variant="secondary"
-              disabled={week.isBusy}
-              onClick={() => week.changeStatus(item.id, 'no_show')}
-            >
-              {APPOINTMENTS_TEXT.NO_SHOW}
-            </Button>
-          </>
-        ) : null}
-        {item.status === 'booked' ? (
-          <Button
-            variant="secondary"
-            disabled={week.isBusy}
-            onClick={() => week.changeStatus(item.id, 'confirmed')}
-          >
-            {APPOINTMENTS_TEXT.CONFIRM}
-          </Button>
-        ) : null}
-        <Button
-          variant="secondary"
-          disabled={week.isBusy}
-          onClick={() => week.changeStatus(item.id, 'cancelled')}
-        >
-          {APPOINTMENTS_TEXT.CANCEL}
-        </Button>
-      </span>
+  const startEdit = (item: Appointment) => {
+    week.contacts.setSelected(
+      item.contactId
+        ? { value: item.contactId, label: item.contactName ?? '—' }
+        : null
     );
+    setEditing(item);
   };
 
   return (
@@ -133,41 +98,18 @@ export function AppointmentWeek() {
             ) : (
               <ul className="divide-y divide-line">
                 {day.items.map(item => (
-                  <li
+                  <AppointmentItem
                     key={item.id}
-                    className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
-                  >
-                    <div className="min-w-0">
-                      <p className="flex flex-wrap items-center gap-2 text-sm font-bold">
-                        <span dir="ltr">
-                          {`${formatTime(item.startsAt)} – ${formatTime(item.endsAt)}`}
-                        </span>
-                        <span>{item.title}</span>
-                        <Chip
-                          label={STATUS_LABELS[item.status]}
-                          tone={STATUS_TONES[item.status]}
-                        />
-                      </p>
-                      <p className="mt-1 flex flex-wrap gap-x-3 text-xs text-muted">
-                        {item.contactId ? (
-                          <Link
-                            href={`/contacts/${item.contactId}`}
-                            className="inline-flex min-h-6 items-center hover:underline"
-                          >
-                            {item.contactName}
-                          </Link>
-                        ) : (
-                          <span>{APPOINTMENTS_TEXT.NO_CONTACT}</span>
-                        )}
-                        <span>{item.providerName}</span>
-                        {item.location ? <span>{item.location}</span> : null}
-                        {item.reminderSentAt ? (
-                          <span>{APPOINTMENTS_TEXT.REMINDER_SENT}</span>
-                        ) : null}
-                      </p>
-                    </div>
-                    {actions(item)}
-                  </li>
+                    item={item}
+                    actions={
+                      <AppointmentActions
+                        item={item}
+                        week={week}
+                        onEdit={() => startEdit(item)}
+                        onDelete={() => setDeleting(item.id)}
+                      />
+                    }
+                  />
                 ))}
               </ul>
             )}
@@ -187,6 +129,37 @@ export function AppointmentWeek() {
           onSubmit={input => week.create(input, () => setIsCreating(false))}
         />
       </Modal>
+      <Modal
+        title={APPOINTMENTS_TEXT.EDIT}
+        isOpen={editing !== null}
+        onClose={() => setEditing(null)}
+      >
+        {editing ? (
+          <AppointmentForm
+            key={editing.id}
+            initial={toFormInput(editing)}
+            providers={week.providers}
+            contacts={week.contacts}
+            isSaving={week.isSaving}
+            error={week.saveError}
+            onSubmit={input =>
+              week.create(input, () => setEditing(null), editing.id)
+            }
+          />
+        ) : null}
+      </Modal>
+      <ConfirmModal
+        title={APPOINTMENTS_TEXT.DELETE}
+        message={APPOINTMENTS_TEXT.DELETE_CONFIRM}
+        confirmLabel={APPOINTMENTS_TEXT.DELETE}
+        isOpen={deleting !== null}
+        isBusy={week.remove.isBusy}
+        error={week.remove.error}
+        onConfirm={() =>
+          deleting && week.remove.run(deleting, () => setDeleting(null))
+        }
+        onClose={() => setDeleting(null)}
+      />
     </div>
   );
 }

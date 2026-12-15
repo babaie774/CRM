@@ -2,11 +2,14 @@
 
 import {
   useAppointmentRangeQuery,
+  useDeleteAppointmentMutation,
   useAppointmentStatusMutation,
   useSaveAppointmentMutation,
   type Appointment,
   type AppointmentStatus,
 } from '@/api';
+import { useSession } from '@/shared/hooks/auth/useSession';
+import { mutationState } from '@/shared/hooks/mutation-state';
 import { useContactOptions } from '@/shared/hooks/useContactOptions';
 import { useUrlState } from '@/shared/hooks/useUrlState';
 import { useUserOptions } from '@/shared/hooks/useUserOptions';
@@ -42,7 +45,29 @@ export interface NewAppointmentInput {
   note: string;
 }
 
+const pad = (value: number) => String(value).padStart(2, '0');
+const localDate = (date: Date) =>
+  `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+const localTime = (date: Date) =>
+  `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+
+/** An appointment back as form values, for editing (03.10). */
+export const toFormInput = (item: Appointment): NewAppointmentInput => {
+  const start = new Date(item.startsAt);
+  return {
+    title: item.title,
+    date: localDate(start),
+    start: localTime(start),
+    end: localTime(new Date(item.endsAt)),
+    providerUserId: item.providerUserId,
+    reminder: item.reminderMinutes === null ? '' : String(item.reminderMinutes),
+    location: item.location ?? '',
+    note: item.note ?? '',
+  };
+};
+
 export function useAppointmentWeek() {
+  const session = useSession();
   const url = useUrlState();
   const offset = Number(url.get('week', '0')) || 0;
   const providerUserId = url.get('provider', '');
@@ -54,6 +79,7 @@ export function useAppointmentWeek() {
     providerUserId: providerUserId || undefined,
   });
   const save = useSaveAppointmentMutation();
+  const remove = useDeleteAppointmentMutation();
   const status = useAppointmentStatusMutation();
   const contacts = useContactOptions();
   const providers = useUserOptions();
@@ -87,9 +113,12 @@ export function useAppointmentWeek() {
       status.mutate({ id, status: value }),
     isSaving: save.isPending,
     saveError: save.error?.message,
-    create: (input: NewAppointmentInput, onDone: () => void) =>
+    canDelete: session.isManager,
+    remove: mutationState(remove),
+    create: (input: NewAppointmentInput, onDone: () => void, id?: string) =>
       save.mutate(
         {
+          id,
           title: input.title.trim(),
           startsAt: new Date(`${input.date}T${input.start}`).toISOString(),
           endsAt: new Date(`${input.date}T${input.end}`).toISOString(),
