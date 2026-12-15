@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import type { FormEvent } from 'react';
 
 import type { Contact, ContactType, LifecycleStage } from '../hooks/types';
@@ -9,6 +10,7 @@ import {
   SelectField,
   TextField,
 } from '@/shared/components/base/Field';
+import { SearchSelect } from '@/shared/components/base/SearchSelect';
 
 import {
   CONTACTS_TEXT,
@@ -66,7 +68,7 @@ export function ContactForm({ contact, onSaved }: ContactFormProps) {
       />
       <TextField
         label={CONTACTS_TEXT.PHONES}
-        hint={CONTACTS_TEXT.PHONES_HINT}
+        hint={CONTACTS_TEXT.PHONES_PRIMARY_HINT}
         value={values.phones}
         onChange={event => change('phones', event.target.value)}
         inputMode="tel"
@@ -77,6 +79,44 @@ export function ContactForm({ contact, onSaved }: ContactFormProps) {
         value={values.emails}
         onChange={event => change('emails', event.target.value)}
         dir="ltr"
+      />
+      {values.type === 'person' ? (
+        <>
+          <SearchSelect
+            label={CONTACTS_TEXT.ORGANIZATION_OF}
+            options={form.organizations.options}
+            selected={form.organizations.selected}
+            emptyText={CONTACTS_TEXT.NO_ORGANIZATION}
+            onSearch={form.organizations.setSearch}
+            onSelect={form.organizations.select}
+          />
+          <TextField
+            label={CONTACTS_TEXT.JOB_TITLE}
+            value={values.jobTitle}
+            onChange={event => change('jobTitle', event.target.value)}
+          />
+          <TextField
+            label={CONTACTS_TEXT.NATIONAL_ID}
+            value={values.nationalId}
+            onChange={event => change('nationalId', event.target.value)}
+            inputMode="numeric"
+            dir="ltr"
+          />
+          <TextField
+            label={CONTACTS_TEXT.BIRTH_DATE}
+            type="date"
+            value={values.birthDate}
+            onChange={event => change('birthDate', event.target.value)}
+            dir="ltr"
+          />
+        </>
+      ) : null}
+      <SelectField
+        label={CONTACTS_TEXT.OWNER}
+        options={form.owners}
+        placeholder={CONTACTS_TEXT.NONE}
+        value={values.ownerUserId}
+        onChange={event => change('ownerUserId', event.target.value)}
       />
       <TextField
         label={CONTACTS_TEXT.CITY}
@@ -135,11 +175,62 @@ export function ContactForm({ contact, onSaved }: ContactFormProps) {
       </fieldset>
       <div className="sm:col-span-2">
         <TextField
+          label={CONTACTS_TEXT.ADDRESS}
+          value={values.address}
+          onChange={event => change('address', event.target.value)}
+        />
+      </div>
+      <fieldset className="flex flex-col gap-2 sm:col-span-2">
+        <CheckboxField
+          label={CONTACTS_TEXT.CONSENT}
+          checked={values.hasMarketingConsent}
+          onChange={isOn => change('hasMarketingConsent', isOn)}
+        />
+        <CheckboxField
+          label={CONTACTS_TEXT.DO_NOT_CONTACT}
+          checked={values.isDoNotContact}
+          onChange={isOn => change('isDoNotContact', isOn)}
+        />
+      </fieldset>
+      <div className="sm:col-span-2">
+        <TextField
           label={CONTACTS_TEXT.DESCRIPTION}
           value={values.description}
           onChange={event => change('description', event.target.value)}
         />
       </div>
+      {form.isDuplicate ? (
+        <div
+          role="alert"
+          className="flex flex-col gap-2 rounded-md border border-warn bg-warn-soft p-3 text-sm sm:col-span-2"
+        >
+          <strong>{CONTACTS_TEXT.DUPLICATE_TITLE}</strong>
+          <span>{CONTACTS_TEXT.DUPLICATE_HINT}</span>
+          <ul className="flex flex-col gap-1">
+            {form.duplicates.map(item => (
+              <li key={item.id}>
+                <Link
+                  href={`/contacts/${item.id}`}
+                  className="inline-flex min-h-6 items-center text-accent underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-accent"
+                >
+                  {item.phones[0]
+                    ? `${item.name} · ${item.phones[0]}`
+                    : item.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <div>
+            <Button
+              variant="secondary"
+              isBusy={form.isSaving}
+              onClick={form.saveAnyway}
+            >
+              {CONTACTS_TEXT.SAVE_ANYWAY}
+            </Button>
+          </div>
+        </div>
+      ) : null}
       {form.error ? (
         <p role="alert" className="text-sm text-danger sm:col-span-2">
           {form.error}

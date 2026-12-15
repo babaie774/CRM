@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
 
 import { Button } from '@/shared/components/base/Button';
-import { Chip } from '@/shared/components/base/Chip';
 import { ConfirmModal } from '@/shared/components/base/ConfirmModal';
 import { Modal } from '@/shared/components/base/Modal';
 import { PageHeader } from '@/shared/components/base/PageHeader';
@@ -20,17 +19,15 @@ import {
   formatTomans,
 } from '@/shared/utils/format';
 
-import {
-  CONTACTS_TEXT,
-  MESSENGER_LABELS,
-  ROLE_LABELS,
-  STAGE_LABELS,
-  STAGE_TONES,
-} from '../constants/contacts-text';
+import { CONTACTS_TEXT } from '../constants/contacts-text';
 import { useContactDial } from '../hooks/useContactDial';
 import { useContactProfile } from '../hooks/useContactProfile';
 
 import { ActivityTimeline } from './ActivityTimeline';
+import { ContactDetailsPanel } from './ContactDetailsPanel';
+import { ContactDuplicatesPanel } from './ContactDuplicatesPanel';
+import { ContactRelationsPanel } from './ContactRelationsPanel';
+import { OrganizationPeoplePanel } from './OrganizationPeoplePanel';
 import { ContactForm } from './ContactForm';
 import { SendSmsForm } from './SendSmsForm';
 import { COMMON_TEXT } from '@/shared/constants/common-text';
@@ -52,34 +49,6 @@ export function ContactProfile({ id, aside }: ContactProfileProps) {
   if (profile.isLoading) return <LoadingRows />;
   if (profile.hasError || !contact)
     return <ErrorNote text={CONTACTS_TEXT.NOT_FOUND} />;
-
-  const details: [string, string][] = [
-    [
-      CONTACTS_TEXT.PHONES,
-      contact.phones.join(COMMON_TEXT.LIST_SEPARATOR) || CONTACTS_TEXT.NONE,
-    ],
-    [
-      CONTACTS_TEXT.EMAILS,
-      contact.emails.join(COMMON_TEXT.LIST_SEPARATOR) || CONTACTS_TEXT.NONE,
-    ],
-    [CONTACTS_TEXT.CITY, contact.city ?? CONTACTS_TEXT.NONE],
-    [CONTACTS_TEXT.SOURCE, contact.source ?? CONTACTS_TEXT.NONE],
-    [CONTACTS_TEXT.OWNER, contact.ownerName ?? CONTACTS_TEXT.NONE],
-    [
-      CONTACTS_TEXT.TAGS,
-      contact.tags.join(COMMON_TEXT.LIST_SEPARATOR) || CONTACTS_TEXT.NONE,
-    ],
-    [
-      CONTACTS_TEXT.ROLES,
-      contact.roles
-        .map(role => ROLE_LABELS[role])
-        .join(COMMON_TEXT.LIST_SEPARATOR) || CONTACTS_TEXT.NONE,
-    ],
-    ...contact.messengers.map((item): [string, string] => [
-      MESSENGER_LABELS[item.app],
-      item.handle,
-    ]),
-  ];
 
   return (
     <div className="flex flex-col gap-4">
@@ -116,25 +85,7 @@ export function ContactProfile({ id, aside }: ContactProfileProps) {
       ) : null}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div className="flex flex-col gap-4">
-          <Panel title={CONTACTS_TEXT.DETAILS}>
-            <div className="mb-3">
-              <Chip
-                label={STAGE_LABELS[contact.lifecycleStage]}
-                tone={STAGE_TONES[contact.lifecycleStage]}
-              />
-            </div>
-            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
-              {details.map(([label, value]) => (
-                <div key={label} className="contents">
-                  <dt className="whitespace-nowrap text-muted">{label}</dt>
-                  <dd className="min-w-0 break-words">{value}</dd>
-                </div>
-              ))}
-            </dl>
-            {contact.description ? (
-              <p className="mt-3 text-sm">{contact.description}</p>
-            ) : null}
-          </Panel>
+          <ContactDetailsPanel contact={contact} />
           <Panel title={CONTACTS_TEXT.OPEN_TASKS}>
             {profile.tasks.length === 0 ? (
               <EmptyState text={CONTACTS_TEXT.NO_TASKS} />
@@ -189,6 +140,11 @@ export function ContactProfile({ id, aside }: ContactProfileProps) {
             error={profile.logError}
             onLog={profile.logActivity}
           />
+          {contact.type === 'organization' ? (
+            <OrganizationPeoplePanel organizationId={contact.id} />
+          ) : null}
+          <ContactRelationsPanel contactId={contact.id} />
+          <ContactDuplicatesPanel contact={contact} />
           {aside}
         </div>
       </div>

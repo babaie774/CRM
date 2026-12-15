@@ -47,6 +47,14 @@ export interface ContactFormValues {
   roles: ContactRole[];
   messengers: MessengerHandles;
   description: string;
+  organizationId: string;
+  jobTitle: string;
+  address: string;
+  nationalId: string;
+  birthDate: string;
+  ownerUserId: string;
+  hasMarketingConsent: boolean;
+  isDoNotContact: boolean;
 }
 
 export const EMPTY_CONTACT_FORM: ContactFormValues = {
@@ -61,6 +69,14 @@ export const EMPTY_CONTACT_FORM: ContactFormValues = {
   roles: [],
   messengers: EMPTY_HANDLES,
   description: '',
+  organizationId: '',
+  jobTitle: '',
+  address: '',
+  nationalId: '',
+  birthDate: '',
+  ownerUserId: '',
+  hasMarketingConsent: false,
+  isDoNotContact: false,
 };
 
 const splitList = (value: string): string[] =>
@@ -73,7 +89,8 @@ const optional = (value: string): string | undefined =>
   value.trim() || undefined;
 
 export const toContactInput = (
-  values: ContactFormValues
+  values: ContactFormValues,
+  isDuplicateAllowed = false
 ): SaveContactInput => ({
   type: values.type,
   name: values.name.trim(),
@@ -88,6 +105,16 @@ export const toContactInput = (
     app => ({ app, handle: values.messengers[app].trim() })
   ),
   description: optional(values.description),
+  organizationId:
+    values.type === 'person' ? values.organizationId || null : null,
+  jobTitle: optional(values.jobTitle),
+  address: optional(values.address),
+  nationalId: optional(values.nationalId),
+  birthDate: optional(values.birthDate),
+  ownerUserId: values.ownerUserId || null,
+  hasMarketingConsent: values.hasMarketingConsent,
+  isDoNotContact: values.isDoNotContact,
+  ...(isDuplicateAllowed ? { isDuplicateAllowed } : {}),
 });
 
 const toHandles = (messengers: ContactMessenger[]): MessengerHandles => {
@@ -108,6 +135,14 @@ export const toContactForm = (contact: {
   roles: ContactRole[];
   messengers: ContactMessenger[];
   description: string | null;
+  organizationId: string | null;
+  jobTitle: string | null;
+  address: string | null;
+  nationalId: string | null;
+  birthDate: string | null;
+  ownerUserId: string | null;
+  hasMarketingConsent: boolean;
+  isDoNotContact: boolean;
 }): ContactFormValues => ({
   type: contact.type,
   name: contact.name,
@@ -120,4 +155,12 @@ export const toContactForm = (contact: {
   roles: contact.roles,
   messengers: toHandles(contact.messengers),
   description: contact.description ?? '',
+  organizationId: contact.organizationId ?? '',
+  jobTitle: contact.jobTitle ?? '',
+  address: contact.address ?? '',
+  nationalId: contact.nationalId ?? '',
+  birthDate: contact.birthDate?.slice(0, 10) ?? '',
+  ownerUserId: contact.ownerUserId ?? '',
+  hasMarketingConsent: contact.hasMarketingConsent,
+  isDoNotContact: contact.isDoNotContact,
 });

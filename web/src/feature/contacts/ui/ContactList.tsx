@@ -26,6 +26,7 @@ import {
 import { useContactList } from '../hooks/useContactList';
 import { CONTACT_ROLES } from '../utils/contact-form';
 
+import { ContactBulkBar } from './ContactBulkBar';
 import { ContactForm } from './ContactForm';
 import { SendSmsForm } from './SendSmsForm';
 import { COMMON_TEXT } from '@/shared/constants/common-text';
@@ -48,9 +49,20 @@ export function ContactList({ savedFilters }: { savedFilters?: ReactNode }) {
       <PageHeader
         title={CONTACTS_TEXT.TITLE}
         actions={
-          <Button onClick={() => setIsCreating(true)}>
-            {CONTACTS_TEXT.NEW}
-          </Button>
+          <>
+            {list.exportUrl ? (
+              <a
+                href={list.exportUrl}
+                download
+                className="inline-flex min-h-9 items-center rounded-md border border-line bg-surface px-4 text-sm font-bold text-ink hover:bg-page focus-visible:outline-2 focus-visible:outline-accent"
+              >
+                {CONTACTS_TEXT.EXPORT}
+              </a>
+            ) : null}
+            <Button onClick={() => setIsCreating(true)}>
+              {CONTACTS_TEXT.NEW}
+            </Button>
+          </>
         }
       />
       <div className="grid grid-cols-1 gap-3 rounded-lg border border-line bg-surface p-4 sm:grid-cols-4">
@@ -80,19 +92,45 @@ export function ContactList({ savedFilters }: { savedFilters?: ReactNode }) {
           value={list.role}
           onChange={event => list.setRole(event.target.value)}
         />
+        <SelectField
+          label={CONTACTS_TEXT.OWNER}
+          options={list.users}
+          placeholder={CONTACTS_TEXT.ALL_OWNERS}
+          value={list.owner}
+          onChange={event => list.setFilter('owner', event.target.value)}
+        />
+        <SelectField
+          label={CONTACTS_TEXT.TAG}
+          options={list.tags.map(tag => ({ value: tag, label: tag }))}
+          placeholder={CONTACTS_TEXT.ALL_TAGS}
+          value={list.tag}
+          onChange={event => list.setFilter('tag', event.target.value)}
+        />
+        <TextField
+          label={CONTACTS_TEXT.CREATED_FROM}
+          type="date"
+          dir="ltr"
+          value={list.from}
+          onChange={event => list.setFilter('from', event.target.value)}
+        />
+        <TextField
+          label={CONTACTS_TEXT.CREATED_TO}
+          type="date"
+          dir="ltr"
+          value={list.to}
+          onChange={event => list.setFilter('to', event.target.value)}
+        />
         {savedFilters ? (
           <div className="sm:col-span-4">{savedFilters}</div>
         ) : null}
       </div>
+      {list.bulk.doneCount !== null ? (
+        <p role="status" className="text-sm text-good">
+          {CONTACTS_TEXT.BULK_DONE(formatNumber(list.bulk.doneCount))}
+        </p>
+      ) : null}
       {list.selected.length > 0 ? (
-        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-info-soft bg-info-soft p-3">
-          <Button onClick={() => setIsTexting(true)}>
-            {CONTACTS_TEXT.BULK_SMS(selectedCount)}
-          </Button>
-          <Button variant="ghost" onClick={list.clearSelection}>
-            {CONTACTS_TEXT.CLEAR_SELECTION}
-          </Button>
-        </div>
+        <ContactBulkBar list={list} onSms={() => setIsTexting(true)} />
       ) : null}
       <section
         aria-label={CONTACTS_TEXT.TITLE}

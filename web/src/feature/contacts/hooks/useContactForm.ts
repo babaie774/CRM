@@ -2,7 +2,15 @@
 
 import { useState } from 'react';
 
-import { useSaveContactMutation, type Contact } from '@/api';
+import {
+  ApiError,
+  CONTACT_DUPLICATE_STATUS,
+  useContactDuplicatesQuery,
+  useSaveContactMutation,
+  type Contact,
+} from '@/api';
+import { useContactOptions } from '@/shared/hooks/useContactOptions';
+import { useUserOptions } from '@/shared/hooks/useUserOptions';
 
 import {
   EMPTY_CONTACT_FORM,
@@ -15,24 +23,60 @@ export function useContactForm(options: {
   contact?: Contact;
   onSaved: (contact: Contact) => void;
 }) {
+  const { contact } = options;
   const [values, setValues] = useState<ContactFormValues>(
-    options.contact ? toContactForm(options.contact) : EMPTY_CONTACT_FORM
+    contact ? toContactForm(contact) : EMPTY_CONTACT_FORM
   );
-  const save = useSaveContactMutation(options.contact?.id);
+  const save = useSaveContactMutation(contact?.id);
+  const organizations = useContactOptions(
+    contact?.organizationId
+      ? {
+          value: contact.organizationId,
+          label: contact.organizationName ?? '',
+        }
+      : null,
+    'organization'
+  );
+  const owners = useUserOptions();
+  const input = toContactInput(values);
+  const isDuplicate =
+    save.error instanceof ApiError &&
+    save.error.status === CONTACT_DUPLICATE_STATUS;
+  const duplicates = useContactDuplicatesQuery(
+    {
+      phone: input.phones[0],
+      email: input.emails[0],
+      excludeId: contact?.id,
+    },
+    isDuplicate
+  );
 
   const change = <K extends keyof ContactFormValues>(
     key: K,
     value: ContactFormValues[K]
   ) => setValues(current => ({ ...current, [key]: value }));
 
-  const submit = () =>
-    save.mutate(toContactInput(values), { onSuccess: options.onSaved });
+  const send = (isDuplicateAllowed: boolean) =>
+    save.mutate(toContactInput(values, isDuplicateAllowed), {
+      onSuccess: options.onSaved,
+    });
 
   return {
     values,
     change,
-    submit,
+    submit: () => send(false),
+    saveAnyway: () => send(true),
     isSaving: save.isPending,
-    error: save.error?.message,
+    error: isDuplicate ? undefined : save.error?.message,
+    isDuplicate,
+    duplicates: duplicates.data ?? [],
+    organizations: {
+      ...organizations,
+      select: (option: { value: string; label: string } | null) => {
+        organizations.setSelected(option);
+        change('organizationId', option?.value ?? '');
+      },
+    },
+    owners,
   };
 }

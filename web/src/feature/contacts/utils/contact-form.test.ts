@@ -34,8 +34,20 @@ test('a saved contact goes back into the form unchanged', () => {
     roles: ['customer', 'supplier'],
     messengers: [{ app: 'bale', handle: '@sara' }],
     description: null,
+    organizationId: 'org-1',
+    jobTitle: null,
+    address: null,
+    nationalId: null,
+    birthDate: '1990-05-01T00:00:00.000Z',
+    ownerUserId: null,
+    hasMarketingConsent: true,
+    isDoNotContact: false,
   });
   const input = toContactInput(form);
+  assert.equal(input.organizationId, 'org-1');
+  assert.equal(input.birthDate, '1990-05-01');
+  assert.equal(input.hasMarketingConsent, true);
+  assert.equal(input.isDuplicateAllowed, undefined);
   assert.deepEqual(input.phones, ['0912', '0913']);
   assert.deepEqual(input.roles, ['customer', 'supplier']);
   assert.deepEqual(input.messengers, [{ app: 'bale', handle: '@sara' }]);
@@ -49,4 +61,18 @@ test('drops empty messenger ids', () => {
     messengers: { ...EMPTY_CONTACT_FORM.messengers, telegram: '  ' },
   });
   assert.deepEqual(input.messengers, []);
+});
+
+test('an organization never points to another organization', () => {
+  const input = toContactInput(
+    {
+      ...EMPTY_CONTACT_FORM,
+      type: 'organization',
+      name: 'Co',
+      organizationId: 'x',
+    },
+    true
+  );
+  assert.equal(input.organizationId, null);
+  assert.equal(input.isDuplicateAllowed, true);
 });

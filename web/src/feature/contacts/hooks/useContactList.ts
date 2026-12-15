@@ -3,11 +3,17 @@
 import { useState } from 'react';
 
 import {
+  contactExportUrl,
+  useContactBulkMutation,
   useContactListQuery,
+  useContactTagsQuery,
+  type ContactBulkAction,
   type ContactRole,
   type LifecycleStage,
 } from '@/api';
+import { useSession } from '@/shared/hooks/auth/useSession';
 import { useUrlState } from '@/shared/hooks/useUrlState';
+import { useUserOptions } from '@/shared/hooks/useUserOptions';
 
 import { ROLE_LABELS, STAGE_LABELS } from '../constants/contacts-text';
 
@@ -26,12 +32,27 @@ export function useContactList() {
   const stage = isStage(stageParam) ? stageParam : undefined;
   const roleParam = url.get('role');
   const role = isRole(roleParam) ? roleParam : undefined;
-  const query = useContactListQuery({
+  const owner = url.get('owner');
+  const tag = url.get('tag');
+  const from = url.get('from');
+  const to = url.get('to');
+  const filter = {
     search: search || undefined,
     lifecycleStage: stage,
     role,
-    page,
-  });
+    ownerUserId: owner || undefined,
+    tag: tag || undefined,
+    createdFrom: from || undefined,
+    createdTo: to || undefined,
+  };
+  const query = useContactListQuery({ ...filter, page });
+  const tags = useContactTagsQuery();
+  const users = useUserOptions();
+  const session = useSession();
+  const bulk = useContactBulkMutation();
+  const [bulkAction, setBulkAction] = useState<ContactBulkAction>('add_tag');
+  const [bulkValue, setBulkValue] = useState('');
+  const [bulkDone, setBulkDone] = useState<number | null>(null);
 
   const [selected, setSelected] = useState<string[]>([]);
   const [typed, setTyped] = useState<string[]>([search]);
@@ -80,5 +101,42 @@ export function useContactList() {
     setStage: (value: string) => url.set({ stage: value, page: undefined }),
     setRole: (value: string) => url.set({ role: value, page: undefined }),
     setPage: (value: number) => url.set({ page: value }),
+    owner,
+    tag,
+    from,
+    to,
+    users,
+    tags: tags.data ?? [],
+    setFilter: (key: 'owner' | 'tag' | 'from' | 'to', value: string) =>
+      url.set({ [key]: value, page: undefined }),
+    exportUrl: session.isManager ? contactExportUrl(filter) : null,
+    bulk: {
+      action: bulkAction,
+      value: bulkValue,
+      setAction: (value: ContactBulkAction) => {
+        setBulkAction(value);
+        setBulkValue('');
+      },
+      setValue: setBulkValue,
+      needsValue: bulkAction !== 'delete',
+      isBusy: bulk.isPending,
+      error: bulk.error?.message,
+      doneCount: bulkDone,
+      run: () =>
+        bulk.mutate(
+          {
+            ids: selected,
+            action: bulkAction,
+            value: bulkAction === 'delete' ? undefined : bulkValue.trim(),
+          },
+          {
+            onSuccess: result => {
+              setBulkDone(result.affectedCount);
+              setSelected([]);
+              setBulkValue('');
+            },
+          }
+        ),
+    },
   };
 }

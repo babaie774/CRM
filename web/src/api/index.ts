@@ -63,3 +63,4 @@ export * from './surveys/surveys.api';
 export * from './knowledge/knowledge.api';
 export * from './notifications/notifications.api';
 export * from './portal/portal-notices.api';
+export * from './audit/audit.api';

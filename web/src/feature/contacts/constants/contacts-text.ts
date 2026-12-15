@@ -1,6 +1,7 @@
 import { localized } from '@/shared/i18n/localized';
 import type {
   ActivityType,
+  ContactBulkAction,
   ContactRole,
   LifecycleStage,
   MessageStatus,
@@ -71,6 +72,56 @@ export const CONTACTS_TEXT = localized({
   ROLE: 'نقش',
   MESSENGERS: 'شناسه در پیام‌رسان‌ها',
   MESSENGER_HINT: 'شناسه یا شماره‌ی کاربر در همان پیام‌رسان',
+  PHONES_PRIMARY_HINT:
+    'چند شماره را با ویرگول جدا کنید؛ شماره اول، شماره اصلی است',
+  PRIMARY: 'اصلی',
+  ORGANIZATION_OF: 'سازمان محل کار',
+  NO_ORGANIZATION: 'سازمانی پیدا نشد',
+  JOB_TITLE: 'سمت',
+  ADDRESS: 'نشانی',
+  NATIONAL_ID: 'کد ملی',
+  BIRTH_DATE: 'تاریخ تولد',
+  CONSENT: 'رضایت به دریافت پیام تبلیغاتی دارد',
+  DO_NOT_CONTACT: 'منع تماس و پیام تبلیغاتی (انصراف داده)',
+  CONSENT_YES: 'رضایت به پیام تبلیغاتی',
+  DO_NOT_CONTACT_ON: 'انصراف از تماس تبلیغاتی',
+  DUPLICATE_TITLE: 'این شماره یا ایمیل قبلاً ثبت شده است',
+  DUPLICATE_HINT:
+    'برای جلوگیری از پرونده تکراری، یکی از مخاطبان زیر را باز کنید یا اگر واقعاً شخص دیگری است، باز هم ذخیره کنید.',
+  SAVE_ANYWAY: 'باز هم ذخیره کن',
+  PEOPLE: 'افراد این سازمان',
+  ALL_OWNERS: 'همه مسئولان',
+  ALL_TAGS: 'همه برچسب‌ها',
+  TAG: 'برچسب',
+  CREATED_FROM: 'ثبت از تاریخ',
+  CREATED_TO: 'ثبت تا تاریخ',
+  EXPORT: 'خروجی اکسل (CSV)',
+  BULK_ACTION: 'کار گروهی',
+  BULK_VALUE: 'مقدار',
+  BULK_APPLY: 'اعمال روی انتخاب‌شده‌ها',
+  BULK_DONE: (count: string) => `${count} مخاطب تغییر کرد`,
+  BULK_DELETE_CONFIRM: (count: string) =>
+    `${count} مخاطب به سطل بازیافت می‌رود. ادامه می‌دهید؟`,
+  RELATIONS: 'ارتباط با افراد دیگر',
+  NO_RELATIONS: 'ارتباطی ثبت نشده است',
+  RELATED: 'شخص مرتبط',
+  RELATION_TYPE: 'نوع ارتباط',
+  RELATION_HINT: 'مثلاً پدر، مادر، پرداخت‌کننده یا همکار',
+  ADD_RELATION: 'افزودن ارتباط',
+  REMOVE: 'حذف',
+  REMOVE_RELATION: (name: string) => `حذف ارتباط با ${name}`,
+  DUPLICATES: 'مخاطبان مشابه',
+  NO_DUPLICATES: 'مخاطب دیگری با همین شماره یا ایمیل پیدا نشد.',
+  MERGE: 'ادغام',
+  MERGE_TITLE: 'ادغام دو مخاطب',
+  MERGE_HINT:
+    'سوابق، وظایف، فاکتورها و فرصت‌های مخاطب حذف‌شونده به مخاطب ماندنی منتقل می‌شود. شماره‌ها، ایمیل‌ها و برچسب‌ها جمع می‌شوند و جاهای خالی مخاطب ماندنی از دیگری پر می‌شود. در ردیف‌های دارای اختلاف، مقدار مخاطب ماندنی می‌ماند.',
+  KEEP: 'ماندنی',
+  REMOVED: 'ادغام و حذف‌شونده',
+  SWAP: 'جابه‌جا کردن',
+  FIELD: 'فیلد',
+  CONFLICT: 'اختلاف',
+  MERGE_CONFIRM: 'ادغام کن',
 } as const);
 
 export const ROLE_LABELS: Record<ContactRole, string> = localized({
@@ -117,4 +168,12 @@ export const SMS_RESULT_TEXT: Record<MessageStatus, string> = localized({
   sent: 'پیامک ارسال شد',
   failed: 'ارسال پیامک ناموفق بود؛ در سابقه پیام‌ها ثبت شد',
   skipped: 'سرویس پیامک هنوز تنظیم نشده؛ پیام فقط در سابقه ثبت شد',
+});
+
+export const BULK_ACTION_LABELS: Record<ContactBulkAction, string> = localized({
+  assign_owner: 'تعیین مسئول',
+  add_tag: 'افزودن برچسب',
+  remove_tag: 'برداشتن برچسب',
+  set_stage: 'تغییر مرحله',
+  delete: 'انتقال به سطل بازیافت',
 });

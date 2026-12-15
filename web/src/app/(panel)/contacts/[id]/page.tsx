@@ -1,3 +1,4 @@
+import { RecordHistoryPanel } from '@/feature/audit/ui/RecordHistoryPanel';
 import { AttachmentsPanel } from '@/feature/attachments/ui/AttachmentsPanel';
 import { ContactChequesPanel } from '@/feature/cheques/ui/ContactChequesPanel';
 import { ContactTouchesPanel } from '@/feature/campaigns/ui/ContactTouchesPanel';
@@ -35,6 +36,7 @@ export default async function ContactPage({
           <ContactEducationLink contactId={id} />
           <ContactClinicLink contactId={id} />
           <PrintMenuPanel kind="contact" recordId={id} />
+          <RecordHistoryPanel entityType="contact" entityId={id} />
         </>
       }
     />
