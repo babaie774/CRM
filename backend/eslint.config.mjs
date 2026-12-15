@@ -732,6 +732,7 @@ export default [
   {
     files: ['**/*.ts'],
     ignores: [
+      'src/base/auth/domain/constant/role-permissions.constants.ts',
       'src/modules/role/domain/constant/role-permissions.constants.ts',
       'src/modules/role/domain/enum/role-type.enum.ts',
       'src/modules/role/domain/constant/role-route-access.constants.ts',

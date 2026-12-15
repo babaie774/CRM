@@ -9,17 +9,17 @@ for (const name of ['.env.local', '.env']) {
   if (fs.existsSync(file)) process.loadEnvFile(file);
 }
 
-const isHttpUrl = value =>
-  /^https?:\/\/[^\s]+$/.test(value ?? '')
+const isApiBase = value =>
+  /^(https?:\/\/[^\s]+|\/[^\s]*)$/.test(value ?? '')
     ? null
-    : 'must be a URL that starts with http:// or https://';
+    : 'must be a URL that starts with http:// or https://, or a same-origin path such as /api';
 
 const REQUIRED = {
   NEXT_PUBLIC_API_URL: {
     description:
-      'Backend API base URL, ending in /api (shipped to the browser; rebuild after a change)',
+      'Backend API base URL or same-origin path, ending in /api (shipped to the browser; rebuild after a change)',
     example: 'http://localhost:3002/api',
-    validate: isHttpUrl,
+    validate: isApiBase,
   },
 };
 

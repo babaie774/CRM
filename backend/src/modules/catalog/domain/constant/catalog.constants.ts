@@ -1,0 +1,14 @@
+export const PRODUCT_NAME_MAX_LENGTH = 160;
+export const PRODUCT_SHORT_MAX_LENGTH = 60;
+export const PRODUCT_UNIT_MAX_LENGTH = 30;
+export const PRODUCT_DESCRIPTION_MAX_LENGTH = 2000;
+export const PRODUCT_MAX_PRICE = 1_000_000_000_000_000;
+export const PRODUCT_MAX_TAX_RATE = 100;
+export const PRODUCT_OPTIONS_LIMIT = 500;
+export const PRICE_LIST_NAME_MAX_LENGTH = 120;
+export const PRICE_LIST_TAG_MAX_LENGTH = 40;
+export const PRICE_LIST_MAX_ITEMS = 500;
+export const PRICE_LIST_MAX_CONTACTS = 200;
+export const PRICE_LIST_MAX_PRIORITY = 100;
+export const PRICE_LIST_LIMIT = 200;
+export const MAX_PERCENT = 100;

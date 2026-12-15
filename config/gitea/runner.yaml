@@ -1,0 +1,26 @@
+# Gitea Actions runner (docker/docker-compose.git.yml). Reference:
+# https://gitea.com/gitea/act_runner/src/branch/main/internal/pkg/config/config.example.yaml
+log:
+  level: info
+
+runner:
+  file: /data/.runner
+  capacity: 1
+  timeout: 1h
+  fetch_timeout: 5s
+  fetch_interval: 2s
+
+cache:
+  enabled: true
+  dir: /data/cache
+
+container:
+  # Job containers join the CRM frontend network, so they can reach gitea
+  # (for checkout) and the internet.
+  network: crm_frontend_net
+  privileged: false
+  # Jobs build images with the host's Docker.
+  valid_volumes:
+    - /var/run/docker.sock
+  options: -v /var/run/docker.sock:/var/run/docker.sock
+  force_pull: false

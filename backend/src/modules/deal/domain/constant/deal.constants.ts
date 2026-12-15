@@ -1,0 +1,19 @@
+export const DEAL_AUDIT_ENTITY = 'deal';
+export const DEAL_RELATED_TYPE = 'deal';
+export const DEAL_TITLE_MAX_LENGTH = 160;
+export const DEAL_TEXT_MAX_LENGTH = 300;
+export const DEAL_NOTES_MAX_LENGTH = 4000;
+export const DEAL_MAX_COMPETITORS = 10;
+export const DEAL_COMPETITOR_MAX_LENGTH = 80;
+export const DEAL_MAX_VALUE = 1_000_000_000_000_000;
+export const DEAL_MAX_PROBABILITY = 100;
+export const PIPELINE_NAME_MAX_LENGTH = 80;
+export const PIPELINE_MAX_COUNT = 20;
+export const STAGE_NAME_MAX_LENGTH = 60;
+export const STAGE_MAX_COUNT = 15;
+export const STAGE_MAX_STALE_DAYS = 365;
+export const STAGE_DEFAULT_STALE_DAYS = 3;
+/** Cards per column on the board; the column total still counts all deals. */
+export const DEAL_BOARD_COLUMN_LIMIT = 50;
+export const DEAL_HISTORY_LIMIT = 100;
+export const DEAL_DEFAULT_PROBABILITIES = [10, 30, 50, 70, 90];

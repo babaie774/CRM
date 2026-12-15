@@ -1,4 +1,5 @@
 import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 
 import { readEnvironment } from '@modules/base/core/infra/config';
 
@@ -11,6 +12,21 @@ if (existsSync('.env')) {
   process.loadEnvFile('.env');
 }
 
-export default new DataSource(
-  buildTypeOrmDataSourceOptions(readEnvironment().database)
+// The app finds entities through autoLoadEntities; the CLI needs a glob.
+// Five levels up is the backend root (ts-node) or dist/ (compiled).
+const ENTITY_GLOB = join(
+  __dirname,
+  '..',
+  '..',
+  '..',
+  '..',
+  '..',
+  'src',
+  '**',
+  '*.entity.{ts,js}'
 );
+
+export default new DataSource({
+  ...buildTypeOrmDataSourceOptions(readEnvironment().database),
+  entities: [ENTITY_GLOB],
+});

@@ -39,6 +39,10 @@ const EXCLUDED_METHODS = new Set([
   // Bull processor entry point. Add a scheduled (@Cron) or event
   // (@OnEvent) handler here only when the framework calls it by decorator.
   'process',
+  // @OnEvent(ACTIVITY_LOGGED_EVENT) in the deal module.
+  'onActivityLogged',
+  // @OnEvent(AUDIT_RECORDED_EVENT) in the integration module (webhooks).
+  'onAuditRecorded',
 ]);
 
 function findServiceFiles(dir: string, files: string[] = []): string[] {

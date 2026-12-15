@@ -64,6 +64,9 @@ COPY --from=build --chown=node:node /app/dist ./dist
 COPY --from=build --chown=node:node /app/package.json ./package.json
 COPY --from=build --chown=node:node /app/scripts/healthcheck.js ./scripts/healthcheck.js
 
+# Uploaded attachments (15.12); docker-compose mounts a volume here.
+RUN mkdir -p /app/uploads && chown node:node /app/uploads
+
 USER node
 
 EXPOSE 3002

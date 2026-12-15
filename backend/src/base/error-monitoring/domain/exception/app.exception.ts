@@ -5,6 +5,7 @@ import {
   HTTP_STATUS_FORBIDDEN,
   HTTP_STATUS_INTERNAL_ERROR,
   HTTP_STATUS_NOT_FOUND,
+  HTTP_STATUS_TOO_MANY_REQUESTS,
   HTTP_STATUS_UNAUTHORIZED,
 } from '../constant';
 import { ErrorCode } from '../enum';
@@ -61,5 +62,33 @@ export class AppException extends Error {
 
   static conflict(message: string = ERROR_MESSAGES.CONFLICT): AppException {
     return new AppException(ErrorCode.CONFLICT, message, HTTP_STATUS_CONFLICT);
+  }
+
+  static tooManyRequests(
+    message: string = ERROR_MESSAGES.TOO_MANY_REQUESTS
+  ): AppException {
+    return new AppException(
+      ErrorCode.TOO_MANY_REQUESTS,
+      message,
+      HTTP_STATUS_TOO_MANY_REQUESTS
+    );
+  }
+
+  /** Every route but sign-in and the license page, while the license is not valid. */
+  static licenseRequired(message: string): AppException {
+    return new AppException(
+      ErrorCode.LICENSE_REQUIRED,
+      message,
+      HTTP_STATUS_FORBIDDEN
+    );
+  }
+
+  /** Sign-in needs the second step: the 6-digit code of the authenticator app (12.09). */
+  static twoFactorRequired(message: string): AppException {
+    return new AppException(
+      ErrorCode.TWO_FACTOR_REQUIRED,
+      message,
+      HTTP_STATUS_UNAUTHORIZED
+    );
   }
 }

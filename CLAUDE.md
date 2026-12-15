@@ -6,8 +6,8 @@ A multi-tenant Persian CRM: a standard core plus add-on packages (marketing, edu
 |--------|------|-------|---------------|
 | `backend/` | API (`crm-service`), port 3002 | NestJS 11 + Fastify, TypeORM, PostgreSQL, Jest | `backend/CLAUDE.md` |
 | `web/` | Tenant panel (`crm-web`), port 3001 | Next.js 16, React 19, TypeScript, Tailwind 4 | `web/CLAUDE.md` |
-| `docker/` | Local dev services | Docker Compose | this file |
-| `config/` | Database config | SQL | this file |
+| `docker/` | Local dev services, production stack, self-hosted git service | Docker Compose | this file, `docs/deployment.md` |
+| `config/` | Database, nginx and runner config | SQL, nginx | this file |
 | `docs/` | Architecture and decisions | Markdown | this file |
 
 - Before editing anything inside an app folder, read that folder's `CLAUDE.md` and follow it.
@@ -17,6 +17,7 @@ A multi-tenant Persian CRM: a standard core plus add-on packages (marketing, edu
 
 - **The backend owns the API contract**: routes, request and response DTOs, the response envelope. The web depends only on that contract, never on backend internals, and never imports from `backend/`.
 - **`web/src/api` is the only place in the web that knows the backend**: env, HTTP, endpoints, query hooks, mappers.
+- **`docs/api/openapi.json` is the written contract.** After a route change, run `npm run openapi:export` in `backend/` (needs the dev database) and commit the file; backend CI fails when it is stale, and web CI (`npm run check:api-contract`) fails when a call in `web/src/api` is not in it.
 - **One task changes one app.** If a task needs both, say so before editing and list the change per app. A contract change follows the `api-contract-change` skill: backend first (additive), then web, then removal of the old shape one release later.
 - **Tenant isolation is not optional** in either app: the tenant comes from the server session, every query and cache key is scoped by it (`backend/.cursor/rules/multi-tenancy.mdc`, `web/.cursor/rules/panel-security.mdc`).
 - **Packages:** a core module never depends on an add-on module.

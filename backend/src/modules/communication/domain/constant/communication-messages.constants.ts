@@ -1,0 +1,20 @@
+export const COMMUNICATION_MESSAGES = {
+  SMS_LIMIT_REACHED:
+    'سقف پیامک این ماه اشتراک پر شده است؛ برای ارسال بیشتر، اشتراک را ارتقا دهید',
+  TEMPLATE_NOT_FOUND: 'قالب پیام پیدا نشد',
+  TEMPLATE_NAME_TAKEN: 'قالبی با این نام وجود دارد',
+  TEMPLATE_SAVED: 'قالب پیام ذخیره شد',
+  TEMPLATE_DELETED: 'قالب پیام حذف شد',
+  TEMPLATE_LIST_LOADED: 'فهرست قالب‌های پیام دریافت شد',
+  TEMPLATE_CHANNEL_MISMATCH: 'این قالب برای این کانال نیست',
+  MESSAGE_SENT: 'پیام ارسال شد',
+  MESSAGE_FAILED: 'ارسال پیام ناموفق بود',
+  MESSAGE_SKIPPED: 'سرویس ارسال پیامک تنظیم نشده؛ پیام فقط ثبت شد',
+  LOG_LOADED: 'سابقه پیام‌ها دریافت شد',
+  CONTACT_NOT_FOUND: 'مخاطب پیدا نشد',
+  NO_RECIPIENT: 'شماره یا نشانی گیرنده مشخص نیست',
+  NO_BODY: 'متن پیام یا قالب لازم است',
+  MISSING_VARIABLES: 'مقدار این متغیرها داده نشده است',
+  EMAIL_NOT_SUPPORTED: 'ارسال ایمیل هنوز راه‌اندازی نشده است',
+  BULK_QUEUED: 'پیامک‌ها در صف ارسال قرار گرفتند',
+} as const;

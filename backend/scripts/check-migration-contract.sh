@@ -41,7 +41,7 @@ BASE=$(git merge-base "$BASE_REF" "${HEAD_REF:-HEAD}") || exit 1
 # Prints a migration file as it is at the head ref (or in the working tree).
 read_file() {
   if [ -n "$HEAD_REF" ]; then
-    git show "$HEAD_REF:$1"
+    git show "$HEAD_REF:./$1"
   else
     cat "$1"
   fi
@@ -63,10 +63,10 @@ is_released_contract() {
 }
 
 # shellcheck disable=SC2086
-NEW_MIGRATIONS=$(git diff --name-only --diff-filter=A "$BASE" $HEAD_REF -- migrations/)
+NEW_MIGRATIONS=$(git diff --relative --name-only --diff-filter=A "$BASE" $HEAD_REF -- migrations/)
 
 # shellcheck disable=SC2086
-REDUCED_ENTITIES=$(git diff --numstat "$BASE" $HEAD_REF -- \
+REDUCED_ENTITIES=$(git diff --relative --numstat "$BASE" $HEAD_REF -- \
   ':(glob)src/**/domain/entity/**/*.ts' |
   awk '$2 != "0" && $3 !~ /(\.spec\.ts|\/index\.ts)$/ { print $3 }')
 

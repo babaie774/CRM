@@ -1,0 +1,20 @@
+export const INTEGRATION_MESSAGES = {
+  KEYS_LOADED: 'فهرست کلیدهای API دریافت شد',
+  KEY_CREATED:
+    'کلید API ساخته شد؛ آن را همین حالا ذخیره کنید، دوباره نمایش داده نمی‌شود',
+  KEY_REVOKED: 'کلید API باطل شد',
+  KEY_NOT_FOUND: 'کلید API پیدا نشد',
+  KEY_LIMIT: 'تعداد کلیدهای فعال به سقف رسیده است',
+  WEBHOOKS_LOADED: 'فهرست وب‌هوک‌ها دریافت شد',
+  WEBHOOK_SAVED: 'وب‌هوک ذخیره شد',
+  WEBHOOK_DELETED: 'وب‌هوک حذف شد',
+  WEBHOOK_NOT_FOUND: 'وب‌هوک پیدا نشد',
+  WEBHOOK_LIMIT: 'تعداد وب‌هوک‌ها به سقف رسیده است',
+  WEBHOOK_URL_INVALID: 'نشانی وب‌هوک باید https و یک نشانی عمومی باشد',
+  WEBHOOK_EVENTS_INVALID: 'رویداد انتخاب‌شده شناخته نیست',
+  SECRET_ROTATED: 'کلید امضای وب‌هوک عوض شد',
+  TEST_QUEUED: 'رویداد آزمایشی در صف ارسال قرار گرفت',
+  DELIVERIES_LOADED: 'سابقه ارسال وب‌هوک دریافت شد',
+  DELIVERY_REQUEUED: 'ارسال دوباره در صف قرار گرفت',
+  DELIVERY_NOT_FOUND: 'ارسال پیدا نشد',
+} as const;

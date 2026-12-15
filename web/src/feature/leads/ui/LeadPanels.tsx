@@ -1,0 +1,188 @@
+'use client';
+
+import Link from 'next/link';
+import type { ReactNode } from 'react';
+
+import type { LeadDetailState } from '../hooks/useLeadDetail';
+import { Chip } from '@/shared/components/base/Chip';
+import { Panel } from '@/shared/components/base/Panel';
+import {
+  formatDateTime,
+  formatNumber,
+  formatTomans,
+} from '@/shared/utils/format';
+
+import {
+  LEAD_CHANNEL_LABELS,
+  LEAD_DETAIL_TEXT,
+  LEAD_QUALITY_LABELS,
+  LEAD_READINESS_LABELS,
+  LEAD_STATUS_LABELS,
+  LEAD_STATUS_TONES,
+  LEAD_TIMEFRAME_LABELS,
+  LEADS_TEXT,
+} from '../constants/leads-text';
+
+type Lead = NonNullable<LeadDetailState['lead']>;
+
+function InfoRow({ label, value }: { label: string; value: ReactNode }) {
+  return (
+    <div className="flex justify-between gap-3 py-1 text-sm">
+      <dt className="text-muted">{label}</dt>
+      <dd className="text-end">{value}</dd>
+    </div>
+  );
+}
+
+const orNone = (value: string | null | undefined): string =>
+  value || LEAD_DETAIL_TEXT.NONE;
+
+/** Status, source, owner and score of a lead. */
+export function LeadInfoPanel({
+  lead,
+  campaignName,
+}: {
+  lead: Lead;
+  campaignName: string | null | undefined;
+}) {
+  const utm = lead.utm
+    ? [lead.utm.source, lead.utm.medium, lead.utm.campaign]
+        .filter(Boolean)
+        .join(' / ')
+    : '';
+  return (
+    <Panel title={LEAD_DETAIL_TEXT.INFO}>
+      <div className="mb-3 flex flex-wrap gap-1">
+        <Chip
+          label={LEAD_STATUS_LABELS[lead.status]}
+          tone={LEAD_STATUS_TONES[lead.status]}
+        />
+        <Chip label={LEAD_QUALITY_LABELS[lead.quality]} tone="neutral" />
+        {lead.isReturning ? (
+          <Chip label={LEADS_TEXT.RETURNING} tone="info" />
+        ) : null}
+      </div>
+      <dl>
+        <InfoRow
+          label={LEAD_DETAIL_TEXT.CONTACT}
+          value={
+            <Link
+              href={`/contacts/${lead.contactId}`}
+              className="inline-flex min-h-6 items-center hover:underline"
+            >
+              {orNone(lead.contactName)}
+            </Link>
+          }
+        />
+        <InfoRow
+          label={LEAD_DETAIL_TEXT.CHANNEL}
+          value={LEAD_CHANNEL_LABELS[lead.channel]}
+        />
+        <InfoRow label={LEAD_DETAIL_TEXT.SOURCE} value={orNone(lead.source)} />
+        {lead.campaignId ? (
+          <InfoRow
+            label={LEAD_DETAIL_TEXT.CAMPAIGN}
+            value={orNone(campaignName)}
+          />
+        ) : null}
+        {utm ? <InfoRow label={LEAD_DETAIL_TEXT.UTM} value={utm} /> : null}
+        {lead.referrerName ? (
+          <InfoRow
+            label={LEAD_DETAIL_TEXT.REFERRER}
+            value={lead.referrerName}
+          />
+        ) : null}
+        <InfoRow
+          label={LEAD_DETAIL_TEXT.OWNER}
+          value={orNone(lead.ownerName)}
+        />
+        <InfoRow
+          label={LEAD_DETAIL_TEXT.ASSIGNED_AT}
+          value={
+            lead.assignedAt
+              ? formatDateTime(lead.assignedAt)
+              : LEAD_DETAIL_TEXT.NONE
+          }
+        />
+        <InfoRow
+          label={LEAD_DETAIL_TEXT.FIRST_RESPONSE}
+          value={
+            lead.firstResponseAt
+              ? formatDateTime(lead.firstResponseAt)
+              : LEAD_DETAIL_TEXT.NOT_YET
+          }
+        />
+        <InfoRow
+          label={LEAD_DETAIL_TEXT.SCORE}
+          value={`${formatNumber(lead.score)} (${LEAD_DETAIL_TEXT.SCORE_NOTE(
+            lead.manualScore === null
+              ? LEAD_DETAIL_TEXT.NONE
+              : formatNumber(lead.manualScore),
+            formatNumber(lead.autoScore)
+          )})`}
+        />
+        {lead.status === 'lost' ? (
+          <InfoRow
+            label={LEAD_DETAIL_TEXT.LOST_REASON}
+            value={[lead.lostReason, lead.lostNote].filter(Boolean).join(' · ')}
+          />
+        ) : null}
+      </dl>
+      {!lead.firstResponseAt ? (
+        <p className="mt-3 text-xs text-muted">
+          {LEAD_DETAIL_TEXT.LOG_CALL_HINT}
+        </p>
+      ) : null}
+    </Panel>
+  );
+}
+
+/** What the lead needs: topic, budget, timeframe and objections. */
+export function LeadNeedsPanel({ lead }: { lead: Lead }) {
+  return (
+    <Panel title={LEAD_DETAIL_TEXT.NEEDS}>
+      <dl>
+        <InfoRow label={LEAD_DETAIL_TEXT.TOPIC} value={orNone(lead.topic)} />
+        <InfoRow label={LEAD_DETAIL_TEXT.CITY} value={orNone(lead.city)} />
+        <InfoRow
+          label={LEAD_DETAIL_TEXT.BUDGET}
+          value={
+            lead.budget === null
+              ? LEAD_DETAIL_TEXT.NONE
+              : formatTomans(lead.budget)
+          }
+        />
+        <InfoRow
+          label={LEAD_DETAIL_TEXT.TIMEFRAME}
+          value={
+            lead.timeframe
+              ? LEAD_TIMEFRAME_LABELS[lead.timeframe]
+              : LEAD_DETAIL_TEXT.NONE
+          }
+        />
+        <InfoRow
+          label={LEAD_DETAIL_TEXT.READINESS}
+          value={
+            lead.readiness
+              ? LEAD_READINESS_LABELS[lead.readiness]
+              : LEAD_DETAIL_TEXT.NONE
+          }
+        />
+      </dl>
+      <h3 className="mt-3 text-sm font-bold">{LEAD_DETAIL_TEXT.NEED}</h3>
+      <p className="text-sm whitespace-pre-line">{orNone(lead.need)}</p>
+      <h3 className="mt-3 text-sm font-bold">{LEAD_DETAIL_TEXT.OBJECTIONS}</h3>
+      {lead.objections.length ? (
+        <ul className="mt-1 flex flex-wrap gap-1">
+          {lead.objections.map(item => (
+            <li key={item}>
+              <Chip label={item} tone="warn" />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-sm">{LEAD_DETAIL_TEXT.NONE}</p>
+      )}
+    </Panel>
+  );
+}
