@@ -22,6 +22,8 @@ import {
 
 import {
   CONTACTS_TEXT,
+  MESSENGER_LABELS,
+  ROLE_LABELS,
   STAGE_LABELS,
   STAGE_TONES,
 } from '../constants/contacts-text';
@@ -67,6 +69,16 @@ export function ContactProfile({ id, aside }: ContactProfileProps) {
       CONTACTS_TEXT.TAGS,
       contact.tags.join(COMMON_TEXT.LIST_SEPARATOR) || CONTACTS_TEXT.NONE,
     ],
+    [
+      CONTACTS_TEXT.ROLES,
+      contact.roles
+        .map(role => ROLE_LABELS[role])
+        .join(COMMON_TEXT.LIST_SEPARATOR) || CONTACTS_TEXT.NONE,
+    ],
+    ...contact.messengers.map((item): [string, string] => [
+      MESSENGER_LABELS[item.app],
+      item.handle,
+    ]),
   ];
 
   return (

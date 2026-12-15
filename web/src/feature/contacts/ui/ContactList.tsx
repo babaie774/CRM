@@ -19,10 +19,12 @@ import { formatDate, formatNumber } from '@/shared/utils/format';
 
 import {
   CONTACTS_TEXT,
+  ROLE_LABELS,
   STAGE_LABELS,
   STAGE_TONES,
 } from '../constants/contacts-text';
 import { useContactList } from '../hooks/useContactList';
+import { CONTACT_ROLES } from '../utils/contact-form';
 
 import { ContactForm } from './ContactForm';
 import { SendSmsForm } from './SendSmsForm';
@@ -51,7 +53,7 @@ export function ContactList({ savedFilters }: { savedFilters?: ReactNode }) {
           </Button>
         }
       />
-      <div className="grid grid-cols-1 gap-3 rounded-lg border border-line bg-surface p-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 rounded-lg border border-line bg-surface p-4 sm:grid-cols-4">
         <div className="sm:col-span-2">
           <TextField
             key={list.searchKey}
@@ -68,8 +70,18 @@ export function ContactList({ savedFilters }: { savedFilters?: ReactNode }) {
           value={list.stage}
           onChange={event => list.setStage(event.target.value)}
         />
+        <SelectField
+          label={CONTACTS_TEXT.ROLE}
+          options={CONTACT_ROLES.map(value => ({
+            value,
+            label: ROLE_LABELS[value],
+          }))}
+          placeholder={CONTACTS_TEXT.ALL_ROLES}
+          value={list.role}
+          onChange={event => list.setRole(event.target.value)}
+        />
         {savedFilters ? (
-          <div className="sm:col-span-3">{savedFilters}</div>
+          <div className="sm:col-span-4">{savedFilters}</div>
         ) : null}
       </div>
       {list.selected.length > 0 ? (

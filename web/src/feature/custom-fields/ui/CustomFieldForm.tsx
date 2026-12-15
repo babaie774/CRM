@@ -4,7 +4,12 @@ import { useState, type FormEvent } from 'react';
 
 import type { CustomField, CustomFieldType, RoleType } from '../hooks/types';
 import { Button } from '@/shared/components/base/Button';
-import { SelectField, TextField } from '@/shared/components/base/Field';
+import {
+  CheckboxField,
+  SelectField,
+  TextField,
+  type SelectOption,
+} from '@/shared/components/base/Field';
 
 import {
   CUSTOM_FIELDS_TEXT,
@@ -35,6 +40,7 @@ export interface CustomFieldFormValues {
   helpText?: string;
   formula?: string;
   isRequired: boolean;
+  requiredStageIds: string[];
   isPortalVisible: boolean;
   visibleRoles: RoleType[];
   condition: { fieldKey: string; equals: string } | null;
@@ -44,6 +50,8 @@ interface CustomFieldFormProps {
   field?: CustomField;
   canPublish: boolean;
   others: CustomField[];
+  /** Pipeline stages, for deal fields only. */
+  stages: SelectOption[];
   isSaving: boolean;
   error?: string;
   onSave: (values: CustomFieldFormValues) => void;
@@ -53,10 +61,14 @@ export function CustomFieldForm({
   field,
   canPublish,
   others,
+  stages,
   isSaving,
   error,
   onSave,
 }: CustomFieldFormProps) {
+  const [stageIds, setStageIds] = useState<string[]>(
+    field?.requiredStageIds ?? []
+  );
   const [key, setKey] = useState(field?.key ?? '');
   const [type, setType] = useState<CustomFieldType>(field?.type ?? 'text');
   const [label, setLabel] = useState(field?.label ?? '');
@@ -88,6 +100,7 @@ export function CustomFieldForm({
       helpText: helpText.trim() || undefined,
       formula: type === 'computed' ? formula.trim() : undefined,
       isRequired: type === 'computed' ? false : isRequired,
+      requiredStageIds: type === 'computed' ? [] : stageIds,
       isPortalVisible: showPortal && isPortalVisible,
       visibleRoles: roles,
       condition: conditionKey
@@ -220,6 +233,32 @@ export function CustomFieldForm({
           />
           {CUSTOM_FIELDS_TEXT.IS_REQUIRED}
         </label>
+      ) : null}
+      {type !== 'computed' && stages.length > 0 ? (
+        <fieldset className="flex flex-col gap-1 sm:col-span-2">
+          <legend className="text-sm font-bold">
+            {CUSTOM_FIELDS_TEXT.REQUIRED_STAGES}
+          </legend>
+          <p className="text-xs text-muted">
+            {CUSTOM_FIELDS_TEXT.REQUIRED_STAGES_HINT}
+          </p>
+          <div className="flex flex-wrap gap-x-4">
+            {stages.map(stage => (
+              <CheckboxField
+                key={stage.value}
+                label={stage.label}
+                checked={stageIds.includes(stage.value)}
+                onChange={isOn =>
+                  setStageIds(current =>
+                    isOn
+                      ? [...current, stage.value]
+                      : current.filter(item => item !== stage.value)
+                  )
+                }
+              />
+            ))}
+          </div>
+        </fieldset>
       ) : null}
       {showPortal ? (
         <label className="flex min-h-6 items-center gap-2 text-sm sm:col-span-2">

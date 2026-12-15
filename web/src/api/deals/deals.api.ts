@@ -99,9 +99,11 @@ export interface DealListFilter {
 export const DEALS_AREA = 'deals';
 const DEAL_PAGE_LIMIT = 30;
 
-export const usePipelinesQuery = () =>
-  useTenantQuery([DEALS_AREA, 'pipelines'], () =>
-    apiGet<Pipeline[]>('/pipelines')
+export const usePipelinesQuery = (isEnabled = true) =>
+  useTenantQuery(
+    [DEALS_AREA, 'pipelines'],
+    () => apiGet<Pipeline[]>('/pipelines'),
+    { isEnabled }
   );
 
 export const useDealListQuery = (filter: DealListFilter) =>

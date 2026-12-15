@@ -18,7 +18,8 @@ export const IMPORT_TEXT = localized({
   TARGET: 'چه اطلاعاتی؟',
   FILE: 'فایل (.xlsx یا .csv)',
   FILE_REQUIRED: 'اول فایل را انتخاب کنید',
-  FILE_BAD: 'این فایل خوانده نشد. فایل .xlsx یا .csv با سطر اول عنوان ستون‌ها بدهید.',
+  FILE_BAD:
+    'این فایل خوانده نشد. فایل .xlsx یا .csv با سطر اول عنوان ستون‌ها بدهید.',
   FILE_EMPTY: 'فایل جز سطر عنوان، ردیفی ندارد.',
   MONEY_UNIT: 'واحد مبلغ‌ها در فایل',
   TOMAN: 'تومان',
@@ -76,6 +77,7 @@ export const SOURCE_LABELS: Record<ImportSource, string> = localized({
 
 export const TARGET_LABELS: Record<string, string> = localized({
   contacts: 'مخاطبان',
+  leads: 'لیدها',
   deals: 'معاملات',
   invoices: 'فاکتورها و پرداخت‌ها',
   activities: 'سابقه‌ی تماس و یادداشت',
@@ -112,6 +114,9 @@ export const FIELD_LABELS: Record<string, string> = localized({
   subject: 'موضوع',
   body: 'توضیحات',
   durationMinutes: 'مدت (دقیقه)',
+  topic: 'موضوع درخواست',
+  need: 'نیاز',
+  budget: 'بودجه',
 });
 
 export const PROBLEM_LABELS: Record<ImportProblemKind, string> = localized({

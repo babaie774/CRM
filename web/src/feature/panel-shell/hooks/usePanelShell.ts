@@ -12,6 +12,9 @@ import { useSession } from '@/shared/hooks/auth/useSession';
 
 import {
   ECONOMY_CLINIC_HREFS,
+  GROUP_LABELS,
+  GROUP_ORDER,
+  groupOf,
   NAVIGATION,
   type NavigationAccess,
 } from '../constants/navigation';
@@ -68,12 +71,23 @@ export function usePanelShell() {
     ...item,
     isActive: item.href === current,
   }));
+  /** The long menu in sections; the section of the open page starts open. */
+  const groups = GROUP_ORDER.map(key => {
+    const members = items.filter(item => groupOf(item.href) === key);
+    return {
+      key,
+      label: GROUP_LABELS[key],
+      items: members,
+      isOpen: members.some(item => item.isActive),
+    };
+  }).filter(group => group.items.length > 0);
 
   const signOut = () =>
     logout.mutate(undefined, { onSettled: () => router.replace(LOGIN_PATH) });
 
   return {
     items,
+    groups,
     userName: session.profile?.fullName ?? '',
     tenantName: session.profile?.tenantName ?? '',
     isSigningOut: logout.isPending,

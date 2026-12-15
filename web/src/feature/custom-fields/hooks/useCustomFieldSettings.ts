@@ -4,6 +4,7 @@ import {
   useArchiveCustomFieldMutation,
   useCustomFieldsQuery,
   useMoveCustomFieldsMutation,
+  usePipelinesQuery,
   useSaveCustomFieldMutation,
   type CreateCustomFieldInput,
   type CustomField,
@@ -22,6 +23,17 @@ export function useCustomFieldSettings() {
   const param = url.get('entity');
   const entityType: CustomFieldEntity = isEntity(param) ? param : 'contact';
   const query = useCustomFieldsQuery(entityType);
+  /** Deal fields can be required from some pipeline stages on (11.08). */
+  const pipelines = usePipelinesQuery(entityType === 'deal');
+  const stages =
+    entityType === 'deal'
+      ? (pipelines.data ?? []).flatMap(pipeline =>
+          pipeline.stages.map(stage => ({
+            value: stage.id,
+            label: `${pipeline.name} · ${stage.name}`,
+          }))
+        )
+      : [];
   const save = useSaveCustomFieldMutation();
   const archive = useArchiveCustomFieldMutation();
   const move = useMoveCustomFieldsMutation();
@@ -48,6 +60,7 @@ export function useCustomFieldSettings() {
     entityType,
     setEntityType: (value: string) => url.set({ entity: value }),
     fields,
+    stages,
     isLoading: query.isPending,
     hasError: query.isError,
     isSaving: save.isPending,

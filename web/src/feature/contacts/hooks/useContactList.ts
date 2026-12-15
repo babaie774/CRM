@@ -2,15 +2,21 @@
 
 import { useState } from 'react';
 
-import { useContactListQuery, type LifecycleStage } from '@/api';
+import {
+  useContactListQuery,
+  type ContactRole,
+  type LifecycleStage,
+} from '@/api';
 import { useUrlState } from '@/shared/hooks/useUrlState';
 
-import { STAGE_LABELS } from '../constants/contacts-text';
+import { ROLE_LABELS, STAGE_LABELS } from '../constants/contacts-text';
 
 const TYPED_MEMORY = 20;
 
 const isStage = (value: string): value is LifecycleStage =>
   value in STAGE_LABELS;
+
+const isRole = (value: string): value is ContactRole => value in ROLE_LABELS;
 
 export function useContactList() {
   const url = useUrlState();
@@ -18,9 +24,12 @@ export function useContactList() {
   const stageParam = url.get('stage');
   const page = Number(url.get('page', '1')) || 1;
   const stage = isStage(stageParam) ? stageParam : undefined;
+  const roleParam = url.get('role');
+  const role = isRole(roleParam) ? roleParam : undefined;
   const query = useContactListQuery({
     search: search || undefined,
     lifecycleStage: stage,
+    role,
     page,
   });
 
@@ -57,6 +66,7 @@ export function useContactList() {
     clearSelection: () => setSelected([]),
     search,
     stage: stage ?? '',
+    role: role ?? '',
     page,
     result: query.data,
     isLoading: query.isPending,
@@ -68,6 +78,7 @@ export function useContactList() {
       url.set({ search: value, page: undefined });
     },
     setStage: (value: string) => url.set({ stage: value, page: undefined }),
+    setRole: (value: string) => url.set({ role: value, page: undefined }),
     setPage: (value: number) => url.set({ page: value }),
   };
 }

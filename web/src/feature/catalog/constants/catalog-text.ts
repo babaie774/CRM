@@ -16,6 +16,10 @@ export const CATALOG_TEXT = localized({
   UNIT: 'واحد',
   PRICE: 'قیمت واحد (تومان)',
   TAX: 'مالیات (درصد)',
+  PRICE_VALID_UNTIL: 'اعتبار قیمت تا',
+  PRICE_VALID_HINT:
+    'بعد از این روز، قیمت در فاکتور با برچسب «قیمت منقضی» نشان داده می‌شود.',
+  PRICE_EXPIRED: 'قیمت منقضی',
   DESCRIPTION: 'توضیح',
   IS_ACTIVE: 'فعال است و در فهرست انتخاب می‌آید',
   ACTIVE: 'فعال',

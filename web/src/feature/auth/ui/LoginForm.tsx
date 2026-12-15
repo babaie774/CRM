@@ -13,10 +13,11 @@ export function LoginForm() {
   const [tenantSlug, setTenantSlug] = useState('');
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
+  const [otp, setOtp] = useState('');
 
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();
-    flow.submit({ tenantSlug, phone, password });
+    flow.submit({ tenantSlug, phone, password, otp });
   };
 
   if (flow.isResuming) {
@@ -60,6 +61,20 @@ export function LoginForm() {
         dir="ltr"
         required
       />
+      {flow.needsCode ? (
+        <TextField
+          label={AUTH_TEXT.OTP}
+          hint={AUTH_TEXT.OTP_HINT}
+          value={otp}
+          onChange={event => setOtp(event.target.value)}
+          autoComplete="one-time-code"
+          inputMode="numeric"
+          pattern="[0-9]{6}"
+          maxLength={6}
+          dir="ltr"
+          required
+        />
+      ) : null}
       {flow.error ? (
         <p role="alert" className="text-sm text-danger">
           {flow.error}

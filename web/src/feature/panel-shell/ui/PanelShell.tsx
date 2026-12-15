@@ -18,7 +18,7 @@ export function PanelShell({
   const shell = usePanelShell();
   return (
     <div className="flex min-h-screen flex-col bg-page md:flex-row">
-      <aside className="shrink-0 bg-sidebar text-sidebar-text md:flex md:w-60 md:flex-col">
+      <aside className="shrink-0 bg-sidebar print:hidden text-sidebar-text md:flex md:w-60 md:flex-col">
         <div className="px-5 py-4">
           <p className="text-lg font-bold text-accent">
             {SHELL_TEXT.PRODUCT_NAME}
@@ -29,16 +29,33 @@ export function PanelShell({
           aria-label={SHELL_TEXT.MAIN_NAVIGATION_LABEL}
           className="md:flex-1"
         >
-          <ul className="flex gap-1 overflow-x-auto px-3 pb-3 md:flex-col md:overflow-visible">
-            {shell.items.map(item => (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  aria-current={item.isActive ? 'page' : undefined}
-                  className="block rounded-md px-3 py-2 whitespace-nowrap hover:bg-sidebar-hover focus-visible:outline-2 focus-visible:outline-accent aria-[current=page]:bg-sidebar-hover aria-[current=page]:font-bold aria-[current=page]:text-accent"
+          <ul className="flex flex-wrap gap-1 px-3 pb-3 md:flex-col md:flex-nowrap">
+            {shell.groups.map(group => (
+              <li key={group.key}>
+                <details
+                  open={group.isOpen || undefined}
+                  className="group rounded-md"
                 >
-                  {item.label}
-                </Link>
+                  <summary className="flex min-h-9 cursor-pointer list-none items-center justify-between gap-2 rounded-md px-3 py-2 text-sm font-bold whitespace-nowrap opacity-80 hover:bg-sidebar-hover focus-visible:outline-2 focus-visible:outline-accent">
+                    {group.label}
+                    <span aria-hidden="true" className="group-open:-rotate-90">
+                      {SHELL_TEXT.GROUP_ARROW}
+                    </span>
+                  </summary>
+                  <ul className="flex flex-col gap-1 pb-2 ps-2">
+                    {group.items.map(item => (
+                      <li key={item.href}>
+                        <Link
+                          href={item.href}
+                          aria-current={item.isActive ? 'page' : undefined}
+                          className="block rounded-md px-3 py-2 whitespace-nowrap hover:bg-sidebar-hover focus-visible:outline-2 focus-visible:outline-accent aria-[current=page]:bg-sidebar-hover aria-[current=page]:font-bold aria-[current=page]:text-accent"
+                        >
+                          {item.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
               </li>
             ))}
           </ul>
@@ -57,7 +74,7 @@ export function PanelShell({
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
         {search ? (
-          <header className="border-b border-line bg-surface px-4 py-3 md:px-6">
+          <header className="border-b border-line bg-surface px-4 py-3 md:px-6 print:hidden">
             {search}
           </header>
         ) : null}

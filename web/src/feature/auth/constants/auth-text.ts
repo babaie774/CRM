@@ -9,6 +9,8 @@ export const AUTH_TEXT = localized({
   SUBMIT: 'ورود',
   RESUMING: 'در حال بازیابی نشست…',
   REQUIRED: 'این مورد را پر کنید',
+  OTP: 'کد ورود دومرحله‌ای',
+  OTP_HINT: 'کد ۶ رقمی برنامه‌ی تأیید هویت (مثل Google Authenticator)',
 } as const);
 
 export const DEFAULT_AFTER_LOGIN = '/';

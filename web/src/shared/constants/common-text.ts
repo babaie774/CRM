@@ -34,4 +34,7 @@ export const COMMON_TEXT = localized({
   TITLE_INVOICE_PAY: 'پرداخت فاکتور',
   TITLE_VENDOR: 'پنل فروشنده',
   TITLE_PORTAL: 'پورتال مشتریان',
+  TITLE_SURVEY: 'نظرسنجی',
+  KEYS_TITLE: 'میانبرهای صفحه‌کلید این فرم',
+  KEYS_SAVE: 'ثبت نتیجه',
 });

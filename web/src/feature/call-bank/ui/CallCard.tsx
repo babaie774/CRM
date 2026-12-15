@@ -10,7 +10,9 @@ import {
   TextField,
 } from '@/shared/components/base/Field';
 import { FormFooter } from '@/shared/components/base/FormFooter';
+import { KeyHints } from '@/shared/components/base/KeyHints';
 import { Panel } from '@/shared/components/base/Panel';
+import { useResultKeys } from '@/shared/hooks/useResultKeys';
 import { formatDateTime, formatNumber } from '@/shared/utils/format';
 
 import {
@@ -38,6 +40,10 @@ export function CallCard({ detail, result, release }: CallCardProps) {
   const [name, setName] = useState(record.name ?? '');
   const [code, setCode] = useState('');
   const [note, setNote] = useState('');
+  const formRef = useResultKeys(
+    list.codes.map(item => item.key),
+    setCode
+  );
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -96,7 +102,11 @@ export function CallCard({ detail, result, release }: CallCardProps) {
             ],
           ]}
         />
-        <form onSubmit={submit} className="mt-4 flex flex-col gap-3">
+        <form
+          ref={formRef}
+          onSubmit={submit}
+          className="mt-4 flex flex-col gap-3"
+        >
           <div className="grid gap-3 sm:grid-cols-2">
             <TextField
               label={TEXT.NAME}
@@ -125,6 +135,7 @@ export function CallCard({ detail, result, release }: CallCardProps) {
             required
             onChange={event => setCode(event.target.value)}
           />
+          <KeyHints labels={list.codes.map(item => item.label)} />
           <TextAreaField
             label={TEXT.NOTE}
             value={note}

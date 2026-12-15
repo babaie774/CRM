@@ -28,6 +28,8 @@ export function GlobalSearch() {
       </label>
       <input
         id={inputId}
+        data-global-search
+        aria-keyshortcuts="/"
         type="search"
         value={search.input}
         onChange={event => search.setInput(event.target.value)}

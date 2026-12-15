@@ -169,6 +169,7 @@ export function CustomFieldSettings() {
           field={current}
           canPublish={settings.entityType === 'contact'}
           others={settings.fields.filter(field => field.id !== current?.id)}
+          stages={settings.stages}
           isSaving={settings.isSaving}
           error={settings.saveError}
           onSave={onSave}

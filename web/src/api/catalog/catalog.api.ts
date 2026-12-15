@@ -11,6 +11,8 @@ export interface Product {
   unit: string | null;
   /** Rials. */
   unitPrice: number;
+  /** The base price holds until this day (09.02). */
+  priceValidUntil: string | null;
   taxRate: number;
   description: string | null;
   isActive: boolean;
@@ -23,6 +25,7 @@ export interface SaveProductInput {
   category?: string;
   unit?: string;
   unitPrice: number;
+  priceValidUntil?: string | null;
   taxRate?: number;
   description?: string;
   isActive?: boolean;

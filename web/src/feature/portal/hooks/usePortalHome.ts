@@ -10,10 +10,12 @@ import {
   usePortalFilesQuery,
   usePortalPageListQuery,
   usePortalLogoutMutation,
+  usePortalNoticesQuery,
   usePortalProfileQuery,
   usePortalResellerStatusQuery,
   usePortalSessionsQuery,
   usePortalStudentsQuery,
+  useReadPortalNoticesMutation,
   useRevokePortalSessionMutation,
 } from '@/api';
 
@@ -29,6 +31,8 @@ export function usePortalHome() {
   const pages = usePortalPageListQuery(profile.isSuccess);
   const reseller = usePortalResellerStatusQuery(profile.isSuccess);
   const logout = usePortalLogoutMutation();
+  const notices = usePortalNoticesQuery(profile.isSuccess);
+  const readNotices = useReadPortalNoticesMutation();
   const isSignedOut =
     profile.error instanceof ApiError && profile.error.status === UNAUTHORIZED;
 
@@ -45,6 +49,10 @@ export function usePortalHome() {
     hasEducation: (students.data?.length ?? 0) > 0,
     isReseller: reseller.data?.isReseller ?? false,
     pages: pages.data ?? [],
+    notices: notices.data ?? [],
+    unreadNotices: (notices.data ?? []).filter(notice => !notice.isRead).length,
+    readNotices: () => readNotices.mutate(),
+    isReadingNotices: readNotices.isPending,
     fileUrl: portalFileUrl,
     isLoggingOut: logout.isPending,
     logout: () =>

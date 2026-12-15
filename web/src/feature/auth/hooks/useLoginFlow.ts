@@ -4,6 +4,8 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 import {
+  ApiError,
+  TWO_FACTOR_REQUIRED,
   useLoginMutation,
   useResumeSessionMutation,
   type Profile,
@@ -36,20 +38,43 @@ export function useLoginFlow() {
     });
   }, [tryResume, router, nextPath]);
 
+  /** The password was right; the authenticator code is asked next (12.09). */
+  const [needsCode, setNeedsCode] = useState(false);
+  const isCodeAsked =
+    login.error instanceof ApiError &&
+    login.error.errorCode === TWO_FACTOR_REQUIRED;
+
   const submit = (input: {
     tenantSlug: string;
     phone: string;
     password: string;
+    otp: string;
   }) =>
     login.mutate(
-      { ...input, tenantSlug: input.tenantSlug.trim() || undefined },
-      { onSuccess: goOn }
+      {
+        tenantSlug: input.tenantSlug.trim() || undefined,
+        phone: input.phone,
+        password: input.password,
+        otp: needsCode && input.otp.trim() ? input.otp.trim() : undefined,
+      },
+      {
+        onSuccess: goOn,
+        onError: error => {
+          if (
+            error instanceof ApiError &&
+            error.errorCode === TWO_FACTOR_REQUIRED
+          )
+            setNeedsCode(true);
+        },
+      }
     );
 
   return {
     isResuming: !hasTriedResume,
     isSubmitting: login.isPending,
-    error: login.error?.message,
+    needsCode,
+    /** "Code needed" is the next step, not an error. */
+    error: isCodeAsked ? undefined : login.error?.message,
     submit,
   };
 }

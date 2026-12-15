@@ -1,20 +1,35 @@
-import type { InvoiceKind, SaveInvoiceInput } from '@/api';
-import { tomansToRials } from '@/shared/utils/format';
+import type { InvoiceKind, ProductPrice, SaveInvoiceInput } from '@/api';
+import { rialsToTomans, tomansToRials } from '@/shared/utils/format';
 
 export interface ItemRow {
   key: number;
+  /** Set when the line was picked from the product list. */
+  productId: string | null;
   description: string;
   quantity: string;
   unitPrice: string;
+  /** Tomans off the whole line. */
+  discount: string;
   taxRate: string;
 }
 
 export const emptyItem = (key: number): ItemRow => ({
   key,
+  productId: null,
   description: '',
   quantity: '1',
   unitPrice: '',
+  discount: '0',
   taxRate: '0',
+});
+
+/** A line filled from the customer's price (price list or base price). */
+export const itemFromPrice = (key: number, price: ProductPrice): ItemRow => ({
+  ...emptyItem(key),
+  productId: price.productId,
+  description: price.name,
+  unitPrice: String(rialsToTomans(price.unitPrice)),
+  taxRate: String(price.taxRate),
 });
 
 const toNumber = (value: string): number =>
@@ -23,8 +38,9 @@ const toNumber = (value: string): number =>
 /** Preview only; the server computes the real totals. */
 export const previewTotalRials = (items: ItemRow[]): number =>
   items.reduce((sum, item) => {
-    const net =
+    const gross =
       tomansToRials(toNumber(item.unitPrice)) * toNumber(item.quantity);
+    const net = Math.max(0, gross - tomansToRials(toNumber(item.discount)));
     return sum + Math.round(net * (1 + toNumber(item.taxRate) / 100));
   }, 0);
 
@@ -44,9 +60,11 @@ export const toInvoiceInput = (input: {
   items: input.items
     .filter(item => item.description.trim())
     .map(item => ({
+      ...(item.productId ? { productId: item.productId } : {}),
       description: item.description.trim(),
       quantity: toNumber(item.quantity),
       unitPrice: tomansToRials(toNumber(item.unitPrice)),
+      discountAmount: tomansToRials(toNumber(item.discount)),
       taxRate: toNumber(item.taxRate),
     })),
 });

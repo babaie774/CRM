@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  useApproveDiscountMutation,
   useCancelInvoiceMutation,
   useConvertQuoteMutation,
   useInvoiceItemsQuery,
@@ -25,6 +26,7 @@ export function useInvoiceDetail(id: string) {
   const convert = useConvertQuoteMutation();
   const cancel = useCancelInvoiceMutation();
   const pay = useRecordPaymentMutation();
+  const approve = useApproveDiscountMutation();
   const data = invoice.data;
   const isQuote = data?.kind === 'quote';
 
@@ -42,7 +44,12 @@ export function useInvoiceDetail(id: string) {
       !CLOSED.includes(data.status) &&
       data.paidTotal === 0
     ),
-    actionError: (issue.error ?? convert.error)?.message,
+    canApproveDiscount: Boolean(
+      data?.needsDiscountApproval && session.isManager
+    ),
+    isApproving: approve.isPending,
+    approveDiscount: () => approve.mutate(id),
+    actionError: (issue.error ?? convert.error ?? approve.error)?.message,
     isIssuing: issue.isPending,
     issue: () => issue.mutate(id),
     isConverting: convert.isPending,

@@ -35,6 +35,8 @@ export interface CustomField {
   type: CustomFieldType;
   options: string[];
   isRequired: boolean;
+  /** Deal fields: must be filled before a deal enters these stages (11.08). */
+  requiredStageIds: string[];
   isPortalVisible: boolean;
   section: string | null;
   sortOrder: number;
@@ -54,6 +56,7 @@ export interface SaveCustomFieldInput {
   label: string;
   options?: string[];
   isRequired?: boolean;
+  requiredStageIds?: string[];
   isPortalVisible?: boolean;
   section?: string;
   helpText?: string;

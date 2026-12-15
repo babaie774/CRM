@@ -4,10 +4,20 @@ import type { FormEvent } from 'react';
 
 import type { Contact, ContactType, LifecycleStage } from '../hooks/types';
 import { Button } from '@/shared/components/base/Button';
-import { SelectField, TextField } from '@/shared/components/base/Field';
+import {
+  CheckboxField,
+  SelectField,
+  TextField,
+} from '@/shared/components/base/Field';
 
-import { CONTACTS_TEXT, STAGE_LABELS } from '../constants/contacts-text';
+import {
+  CONTACTS_TEXT,
+  MESSENGER_LABELS,
+  ROLE_LABELS,
+  STAGE_LABELS,
+} from '../constants/contacts-text';
 import { useContactForm } from '../hooks/useContactForm';
+import { CONTACT_ROLES, MESSENGER_APPS } from '../utils/contact-form';
 
 const TYPE_OPTIONS = [
   { value: 'person', label: CONTACTS_TEXT.PERSON },
@@ -84,6 +94,45 @@ export function ContactForm({ contact, onSaved }: ContactFormProps) {
         value={values.tags}
         onChange={event => change('tags', event.target.value)}
       />
+      <fieldset className="flex flex-wrap gap-4 sm:col-span-2">
+        <legend className="mb-1 text-sm font-bold">
+          {CONTACTS_TEXT.ROLES}
+        </legend>
+        {CONTACT_ROLES.map(role => (
+          <CheckboxField
+            key={role}
+            label={ROLE_LABELS[role]}
+            checked={values.roles.includes(role)}
+            onChange={isOn =>
+              change(
+                'roles',
+                isOn
+                  ? [...values.roles, role]
+                  : values.roles.filter(item => item !== role)
+              )
+            }
+          />
+        ))}
+      </fieldset>
+      <fieldset className="grid grid-cols-1 gap-3 sm:col-span-2 sm:grid-cols-3">
+        <legend className="mb-1 text-sm font-bold">
+          {CONTACTS_TEXT.MESSENGERS}
+        </legend>
+        {MESSENGER_APPS.map(app => (
+          <TextField
+            key={app}
+            label={MESSENGER_LABELS[app]}
+            value={values.messengers[app]}
+            onChange={event =>
+              change('messengers', {
+                ...values.messengers,
+                [app]: event.target.value,
+              })
+            }
+            dir="ltr"
+          />
+        ))}
+      </fieldset>
       <div className="sm:col-span-2">
         <TextField
           label={CONTACTS_TEXT.DESCRIPTION}

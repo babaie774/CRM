@@ -34,6 +34,9 @@ export interface Invoice {
   balance: number;
   isOverdue: boolean;
   notes: string | null;
+  /** An expert gave more discount than allowed; a manager must approve (09.04). */
+  needsDiscountApproval: boolean;
+  discountApprovedBy: string | null;
 }
 
 export interface InvoiceItem {
@@ -72,9 +75,12 @@ export interface SaveInvoiceInput {
   dueDate?: string;
   notes?: string;
   items: {
+    productId?: string;
     description: string;
     quantity: number;
     unitPrice: number;
+    /** Rials off this line. */
+    discountAmount: number;
     taxRate: number;
   }[];
 }
@@ -136,6 +142,11 @@ export const useCreateInvoiceMutation = () =>
 export const useIssueInvoiceMutation = () =>
   useInvoiceMutation((id: string) =>
     apiSend<Invoice>('POST', `/invoices/${id}/issue`)
+  );
+
+export const useApproveDiscountMutation = () =>
+  useInvoiceMutation((id: string) =>
+    apiSend<Invoice>('POST', `/invoices/${id}/approve-discount`)
   );
 
 export const useConvertQuoteMutation = () =>

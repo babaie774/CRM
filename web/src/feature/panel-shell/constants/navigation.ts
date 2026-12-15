@@ -19,6 +19,8 @@ export const NAVIGATION: NavigationItem[] = localized([
   { href: '/contacts', label: 'مخاطبان', packageKey: 'core' },
   { href: '/leads', label: 'لیدها', packageKey: 'core' },
   { href: '/tasks', label: 'وظایف', packageKey: 'core' },
+  { href: '/notifications', label: 'اعلان‌ها', packageKey: 'core' },
+  { href: '/knowledge', label: 'پایگاه دانش', packageKey: 'core' },
   { href: '/offline', label: 'ذخیره‌شده‌های آفلاین', packageKey: 'core' },
   { href: '/appointments', label: 'نوبت‌ها', packageKey: 'core' },
   { href: '/tickets', label: 'تیکت‌ها', packageKey: 'core' },
@@ -108,6 +110,24 @@ export const NAVIGATION: NavigationItem[] = localized([
     packageKey: 'clinic',
   },
   { href: '/reports', label: 'گزارش‌ها', packageKey: 'core' },
+  {
+    href: '/reports/custom',
+    label: 'گزارش‌ساز',
+    packageKey: 'core',
+    access: 'managers',
+  },
+  {
+    href: '/reports/metrics',
+    label: 'تعریف شاخص‌ها',
+    packageKey: 'core',
+    access: 'managers',
+  },
+  {
+    href: '/reports/satisfaction',
+    label: 'رضایت مشتریان',
+    packageKey: 'core',
+    access: 'managers',
+  },
   {
     href: '/reports/sales',
     label: 'گزارش فروش',
@@ -277,6 +297,30 @@ export const NAVIGATION: NavigationItem[] = localized([
     access: 'managers',
   },
   {
+    href: '/settings/security',
+    label: 'امنیت و نگهداری اطلاعات',
+    packageKey: 'core',
+    access: 'all',
+  },
+  {
+    href: '/settings/notifications',
+    label: 'تنظیم اعلان‌ها',
+    packageKey: 'core',
+    access: 'all',
+  },
+  {
+    href: '/settings/pricing',
+    label: 'قیمت‌گذاری و تخفیف',
+    packageKey: 'core',
+    access: 'managers',
+  },
+  {
+    href: '/settings/survey',
+    label: 'نظرسنجی رضایت',
+    packageKey: 'core',
+    access: 'managers',
+  },
+  {
     href: '/settings/language',
     label: 'زبان و زمان',
     packageKey: 'core',
@@ -365,6 +409,81 @@ export const NAVIGATION: NavigationItem[] = localized([
   },
 ]);
 
+export type NavigationGroup =
+  | 'work'
+  | 'customers'
+  | 'service'
+  | 'finance'
+  | 'marketing'
+  | 'education'
+  | 'clinic'
+  | 'reports'
+  | 'settings';
+
+/** Menu sections in their order; the first prefix that matches wins. */
+export const GROUP_ORDER: NavigationGroup[] = [
+  'work',
+  'customers',
+  'service',
+  'finance',
+  'marketing',
+  'education',
+  'clinic',
+  'reports',
+  'settings',
+];
+
+const GROUP_PREFIXES: [string, NavigationGroup][] = [
+  ['/settings', 'settings'],
+  ['/reports', 'reports'],
+  ['/education', 'education'],
+  ['/clinic', 'clinic'],
+  ['/contacts', 'customers'],
+  ['/leads', 'customers'],
+  ['/pipeline', 'customers'],
+  ['/deals', 'customers'],
+  ['/orders', 'customers'],
+  ['/products', 'customers'],
+  ['/resellers', 'customers'],
+  ['/upsell', 'customers'],
+  ['/tickets', 'service'],
+  ['/services', 'service'],
+  ['/group-sessions', 'service'],
+  ['/documents', 'service'],
+  ['/records', 'service'],
+  ['/approvals', 'service'],
+  ['/bookings', 'service'],
+  ['/invoices', 'finance'],
+  ['/contracts', 'finance'],
+  ['/cheques', 'finance'],
+  ['/finance', 'finance'],
+  ['/campaigns', 'marketing'],
+  ['/segments', 'marketing'],
+  ['/campaign-messages', 'marketing'],
+  ['/discount-codes', 'marketing'],
+  ['/commissions', 'marketing'],
+  ['/loyalty', 'marketing'],
+  ['/call-bank', 'marketing'],
+  ['/ai', 'marketing'],
+];
+
+export const groupOf = (href: string): NavigationGroup =>
+  GROUP_PREFIXES.find(
+    ([prefix]) => href === prefix || href.startsWith(`${prefix}/`)
+  )?.[1] ?? 'work';
+
+export const GROUP_LABELS: Record<NavigationGroup, string> = localized({
+  work: 'کار روزانه',
+  customers: 'مشتریان و فروش',
+  service: 'خدمات و پشتیبانی',
+  finance: 'مالی',
+  marketing: 'بازاریابی و مرکز تماس',
+  education: 'آموزش',
+  clinic: 'کلینیک',
+  reports: 'گزارش‌ها',
+  settings: 'تنظیمات',
+});
+
 export const SHELL_TEXT = localized({
   PRODUCT_NAME: 'سی‌آر‌ام',
   MAIN_NAVIGATION_LABEL: 'منوی اصلی',
@@ -372,6 +491,8 @@ export const SHELL_TEXT = localized({
   SUPPORT_BANNER:
     'شما با دسترسی پشتیبانی وارد پنل این کسب‌وکار شده‌اید. همه کارها به نام شما در گزارش امنیتی ثبت می‌شود.',
   SUPPORT_EXIT: 'پایان پشتیبانی و خروج',
+  /** Points to the reading end; turns down when the section opens. */
+  GROUP_ARROW: '‹',
 });
 export const PACKAGE_LABELS: Record<PackageKey, string> = localized({
   core: 'استاندارد',

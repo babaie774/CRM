@@ -32,6 +32,14 @@ export const PORTAL_TEXT = localized({
   RESELLER: 'پنل نمایندگی',
   RESELLER_HINT: 'مشتریان، فروش و پورسانت شما',
   SERVICES_HINT: 'تأیید خدمت، فرستادن مدارک، جلسه‌های گروهی و سهمیه',
+  HELP: 'راهنما و پرسش‌های پرتکرار',
+  HELP_HINT: 'پاسخ پرسش‌های رایج را جست‌وجو کنید',
+  NOTICES: 'اعلان‌های من',
+  NOTICES_UNREAD: (count: string) => `اعلان‌های من (${count} تازه)`,
+  NOTICES_EMPTY: 'اعلان تازه‌ای ندارید',
+  NOTICES_READ: 'خواندم',
+  NOTICE_OPEN: 'دیدن',
+  NOTICE_NEW: 'تازه',
   NAME: 'نام',
   NO_FIELDS: 'اطلاعات دیگری برای نمایش نیست',
   FILES: 'فایل‌های من',
@@ -64,6 +72,7 @@ export const PORTAL_PATHS = {
   PAGE: (key: string) => `/portal/pages/${key}`,
   SERVICES: '/portal/services',
   RESELLER: '/portal/reseller',
+  HELP: '/portal/help',
 } as const;
 
 export const PASSWORD_MIN_LENGTH = 8;

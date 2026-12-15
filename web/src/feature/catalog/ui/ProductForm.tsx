@@ -34,6 +34,7 @@ export function ProductForm({
     unit: product?.unit ?? '',
     price: product ? String(rialsToTomans(product.unitPrice)) : '',
     tax: String(product?.taxRate ?? 0),
+    priceValidUntil: product?.priceValidUntil?.slice(0, 10) ?? '',
     description: product?.description ?? '',
     isActive: product?.isActive ?? true,
   });
@@ -51,6 +52,7 @@ export function ProductForm({
         unit: values.unit.trim() || undefined,
         unitPrice: tomansToRials(Number(values.price)),
         taxRate: Number(values.tax),
+        priceValidUntil: values.priceValidUntil || null,
         description: values.description.trim() || undefined,
         isActive: values.isActive,
       },
@@ -102,6 +104,14 @@ export function ProductForm({
           max={MAX_TAX}
           value={values.tax}
           onChange={event => set({ tax: event.target.value })}
+        />
+        <TextField
+          label={TEXT.PRICE_VALID_UNTIL}
+          hint={TEXT.PRICE_VALID_HINT}
+          type="date"
+          dir="ltr"
+          value={values.priceValidUntil}
+          onChange={event => set({ priceValidUntil: event.target.value })}
         />
       </div>
       <TextAreaField

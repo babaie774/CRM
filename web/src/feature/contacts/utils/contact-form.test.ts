@@ -31,8 +31,22 @@ test('a saved contact goes back into the form unchanged', () => {
     source: 'web',
     lifecycleStage: 'lead',
     tags: ['vip'],
+    roles: ['customer', 'supplier'],
+    messengers: [{ app: 'bale', handle: '@sara' }],
     description: null,
   });
-  assert.deepEqual(toContactInput(form).phones, ['0912', '0913']);
+  const input = toContactInput(form);
+  assert.deepEqual(input.phones, ['0912', '0913']);
+  assert.deepEqual(input.roles, ['customer', 'supplier']);
+  assert.deepEqual(input.messengers, [{ app: 'bale', handle: '@sara' }]);
   assert.equal(form.city, '');
+});
+
+test('drops empty messenger ids', () => {
+  const input = toContactInput({
+    ...EMPTY_CONTACT_FORM,
+    name: 'Ali',
+    messengers: { ...EMPTY_CONTACT_FORM.messengers, telegram: '  ' },
+  });
+  assert.deepEqual(input.messengers, []);
 });

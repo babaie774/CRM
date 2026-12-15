@@ -11,7 +11,8 @@ const LOGIN_PATH = '/login';
  * login page first tries a silent refresh and returns to `next` on success.
  * The customer portal (`/portal`) has its own session and sign-in pages.
  * Public lead forms (`/f/{token}`), the website chat box (`/chat/{token}`)
- * pay links (`/pay/{token}`, `/p/{token}`) and the public API docs
+ * pay links (`/pay/{token}`, `/p/{token}`), satisfaction surveys (`/s/{token}`)
+ * and the public API docs
  * (`/developers`) need no session at all.
  */
 export function proxy(request: NextRequest) {
@@ -25,6 +26,6 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    '/((?!login|portal|developers|f/|chat/|pay/|p/|_next/|favicon.ico|fonts/|sw.js|icon.svg|manifest.webmanifest).*)',
+    '/((?!login|portal|developers|f/|chat/|pay/|p/|s/|_next/|favicon.ico|fonts/|sw.js|icon.svg|manifest.webmanifest).*)',
   ],
 };

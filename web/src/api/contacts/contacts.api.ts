@@ -5,6 +5,16 @@ import { invalidateAreas, useTenantQuery } from '../shared/tenant-query';
 
 export type ContactType = 'person' | 'organization';
 export type LifecycleStage = 'lead' | 'prospect' | 'customer' | 'inactive';
+/** One person can be a customer and a supplier at once (01.03). */
+export type ContactRole = 'customer' | 'employee' | 'supplier' | 'partner';
+export type MessengerApp =
+  'telegram' | 'bale' | 'eitaa' | 'rubika' | 'whatsapp' | 'instagram';
+
+/** The contact's id on a messenger (23.06). */
+export interface ContactMessenger {
+  app: MessengerApp;
+  handle: string;
+}
 
 export interface Contact {
   id: string;
@@ -20,6 +30,8 @@ export interface Contact {
   source: string | null;
   lifecycleStage: LifecycleStage;
   tags: string[];
+  roles: ContactRole[];
+  messengers: ContactMessenger[];
   ownerName: string | null;
   description: string | null;
   lastActivityAt: string | null;
@@ -29,6 +41,7 @@ export interface Contact {
 export interface ContactListFilter {
   search?: string;
   lifecycleStage?: LifecycleStage;
+  role?: ContactRole;
   page: number;
 }
 
@@ -41,6 +54,8 @@ export interface SaveContactInput {
   source?: string;
   lifecycleStage: LifecycleStage;
   tags: string[];
+  roles: ContactRole[];
+  messengers: ContactMessenger[];
   description?: string;
 }
 

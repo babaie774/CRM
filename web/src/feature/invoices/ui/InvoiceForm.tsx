@@ -69,10 +69,37 @@ export function InvoiceForm({
         <legend className="px-1 text-sm font-bold">
           {INVOICES_TEXT.ITEMS}
         </legend>
+        <SearchSelect
+          label={INVOICES_TEXT.PICK_PRODUCT}
+          options={form.products.options}
+          selected={null}
+          emptyText={INVOICES_TEXT.PRODUCT_EMPTY}
+          onSearch={form.products.setSearch}
+          onSelect={form.products.pick}
+        />
+        <p className="text-xs text-muted">{INVOICES_TEXT.PICK_PRODUCT_HINT}</p>
+        {form.products.lastPrice ? (
+          <p role="status" className="text-xs">
+            {form.products.lastPrice.priceListName
+              ? INVOICES_TEXT.FROM_PRICE_LIST(
+                  form.products.lastPrice.name,
+                  form.products.lastPrice.priceListName
+                )
+              : INVOICES_TEXT.FROM_BASE_PRICE(form.products.lastPrice.name)}
+            {form.products.lastPrice.isPriceExpired
+              ? ` ${INVOICES_TEXT.PRICE_EXPIRED}`
+              : ''}
+          </p>
+        ) : null}
+        {form.products.error ? (
+          <p role="alert" className="text-sm text-danger">
+            {form.products.error}
+          </p>
+        ) : null}
         {form.items.map(item => (
           <div
             key={item.key}
-            className="grid grid-cols-2 items-end gap-2 border-b border-line pb-3 sm:grid-cols-[2fr_1fr_1fr_1fr_auto]"
+            className="grid grid-cols-2 items-end gap-2 border-b border-line pb-3 sm:grid-cols-[2fr_1fr_1fr_1fr_1fr_auto]"
           >
             <div className="col-span-2 sm:col-span-1">
               <TextField
@@ -99,6 +126,15 @@ export function InvoiceForm({
               value={item.unitPrice}
               onChange={event =>
                 form.updateItem(item.key, 'unitPrice', event.target.value)
+              }
+            />
+            <TextField
+              label={INVOICES_TEXT.DISCOUNT}
+              inputMode="numeric"
+              dir="ltr"
+              value={item.discount}
+              onChange={event =>
+                form.updateItem(item.key, 'discount', event.target.value)
               }
             />
             <TextField

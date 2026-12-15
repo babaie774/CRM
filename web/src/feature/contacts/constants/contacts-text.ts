@@ -1,5 +1,11 @@
 import { localized } from '@/shared/i18n/localized';
-import type { ActivityType, LifecycleStage, MessageStatus } from '@/api';
+import type {
+  ActivityType,
+  ContactRole,
+  LifecycleStage,
+  MessageStatus,
+  MessengerApp,
+} from '@/api';
 import type { ChipTone } from '@/shared/components/base/Chip';
 
 export const CONTACTS_TEXT = localized({
@@ -60,7 +66,28 @@ export const CONTACTS_TEXT = localized({
   NO_INVOICES: 'سندی ندارد',
   NOT_FOUND: 'این مخاطب پیدا نشد یا به آن دسترسی ندارید',
   NONE: '—',
+  ROLES: 'نقش‌ها',
+  ALL_ROLES: 'همه نقش‌ها',
+  ROLE: 'نقش',
+  MESSENGERS: 'شناسه در پیام‌رسان‌ها',
+  MESSENGER_HINT: 'شناسه یا شماره‌ی کاربر در همان پیام‌رسان',
 } as const);
+
+export const ROLE_LABELS: Record<ContactRole, string> = localized({
+  customer: 'مشتری',
+  supplier: 'تأمین‌کننده',
+  partner: 'همکار تجاری',
+  employee: 'کارمند',
+});
+
+export const MESSENGER_LABELS: Record<MessengerApp, string> = localized({
+  telegram: 'تلگرام',
+  bale: 'بله',
+  eitaa: 'ایتا',
+  rubika: 'روبیکا',
+  whatsapp: 'واتساپ',
+  instagram: 'اینستاگرام',
+});
 
 export const STAGE_LABELS: Record<LifecycleStage, string> = localized({
   lead: 'سرنخ',

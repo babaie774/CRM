@@ -43,6 +43,19 @@ export const INVOICES_TEXT = localized({
   SUMMARY_OVERDUE: 'سررسیدگذشته',
   SUMMARY_RECEIVED: 'دریافتی این ماه',
   SUMMARY_QUOTES: 'پیش‌فاکتورهای باز',
+  DISCOUNT: 'تخفیف ردیف (تومان)',
+  PICK_PRODUCT: 'افزودن کالا یا خدمت از فهرست',
+  PICK_PRODUCT_HINT:
+    'قیمت از فهرست قیمت ویژه‌ی این مشتری خوانده می‌شود؛ اگر نبود، قیمت پایه.',
+  PRODUCT_EMPTY: 'کالایی پیدا نشد',
+  NEEDS_APPROVAL: 'منتظر تأیید تخفیف',
+  NEEDS_APPROVAL_HINT:
+    'تخفیف این سند بیشتر از سقف مجاز کارشناس است. تا مدیر تأیید نکند، نهایی نمی‌شود.',
+  APPROVE_DISCOUNT: 'تأیید تخفیف',
+  FROM_PRICE_LIST: (name: string, list: string) =>
+    `قیمت «${name}» از فهرست «${list}» آمد.`,
+  FROM_BASE_PRICE: (name: string) => `قیمت «${name}» قیمت پایه است.`,
+  PRICE_EXPIRED: 'اعتبار این قیمت گذشته است؛ پیش از نهایی کردن بررسی کنید.',
 } as const);
 
 export const KIND_LABELS: Record<InvoiceKind, string> = localized({

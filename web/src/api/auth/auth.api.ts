@@ -23,7 +23,12 @@ export interface LoginInput {
   tenantSlug?: string;
   phone: string;
   password: string;
+  /** The 6-digit code of the authenticator app, when two-step sign-in is on. */
+  otp?: string;
 }
+
+/** The login answer when the password was right but a code is needed. */
+export const TWO_FACTOR_REQUIRED = 'TWO_FACTOR_REQUIRED';
 
 export const PROFILE_QUERY_KEY = ['auth', 'me'] as const;
 

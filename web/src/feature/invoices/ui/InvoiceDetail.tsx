@@ -55,6 +55,15 @@ export function InvoiceDetail({
         title={`${KIND_LABELS[invoice.kind]} ${formatNumber(invoice.number)}`}
         actions={
           <>
+            {detail.canApproveDiscount ? (
+              <Button
+                variant="secondary"
+                isBusy={detail.isApproving}
+                onClick={detail.approveDiscount}
+              >
+                {INVOICES_TEXT.APPROVE_DISCOUNT}
+              </Button>
+            ) : null}
             {detail.canIssue ? (
               <Button isBusy={detail.isIssuing} onClick={detail.issue}>
                 {INVOICES_TEXT.ISSUE}
@@ -95,7 +104,15 @@ export function InvoiceDetail({
             {invoice.isOverdue ? (
               <Chip label={INVOICES_TEXT.OVERDUE} tone="bad" />
             ) : null}
+            {invoice.needsDiscountApproval ? (
+              <Chip label={INVOICES_TEXT.NEEDS_APPROVAL} tone="warn" />
+            ) : null}
           </div>
+          {invoice.needsDiscountApproval ? (
+            <p className="mb-3 text-xs text-muted">
+              {INVOICES_TEXT.NEEDS_APPROVAL_HINT}
+            </p>
+          ) : null}
           <p className="mb-3 text-sm">
             {INVOICES_TEXT.CONTACT}:{' '}
             <Link
@@ -126,6 +143,7 @@ export function InvoiceDetail({
                     INVOICES_TEXT.ITEM_DESCRIPTION,
                     INVOICES_TEXT.QUANTITY,
                     INVOICES_TEXT.UNIT_PRICE,
+                    INVOICES_TEXT.DISCOUNT,
                     INVOICES_TEXT.TOTAL,
                   ].map(head => (
                     <th
@@ -147,6 +165,9 @@ export function InvoiceDetail({
                     </td>
                     <td className="py-2 whitespace-nowrap">
                       {formatTomans(item.unitPrice)}
+                    </td>
+                    <td className="py-2 whitespace-nowrap">
+                      {formatTomans(item.discountAmount)}
                     </td>
                     <td className="py-2 whitespace-nowrap">
                       {formatTomans(item.lineTotal)}

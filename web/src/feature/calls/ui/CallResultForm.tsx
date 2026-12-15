@@ -9,6 +9,8 @@ import {
 } from '@/shared/components/base/Field';
 import type { SelectOption } from '@/shared/components/base/Field';
 import { FormFooter } from '@/shared/components/base/FormFooter';
+import { KeyHints } from '@/shared/components/base/KeyHints';
+import { useResultKeys } from '@/shared/hooks/useResultKeys';
 
 import { CALLS_TEXT as TEXT, OUTCOME_LABELS } from '../constants/calls-text';
 import type { Call, CallOutcome, CallResultInput } from '../hooks/types';
@@ -21,13 +23,12 @@ interface CallResultFormProps {
   onSubmit: (input: CallResultInput) => void;
 }
 
-const OUTCOMES = Object.entries(OUTCOME_LABELS).map(([value, label]) => ({
-  value,
-  label,
-}));
-
 /** The standard result of a call, with the next step when it needs one. */
 export function CallResultForm(props: CallResultFormProps) {
+  const outcomes = Object.entries(OUTCOME_LABELS).map(([value, label]) => ({
+    value,
+    label,
+  }));
   const [outcome, setOutcome] = useState<CallOutcome | ''>(
     props.call.outcome ?? ''
   );
@@ -35,6 +36,10 @@ export function CallResultForm(props: CallResultFormProps) {
   const [nextAt, setNextAt] = useState('');
   const [nextUserId, setNextUserId] = useState(props.call.userId ?? '');
   const isFollowUp = outcome === 'needs_follow_up';
+  const formRef = useResultKeys(
+    outcomes.map(item => item.value),
+    value => setOutcome(value as CallOutcome)
+  );
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -48,15 +53,16 @@ export function CallResultForm(props: CallResultFormProps) {
   };
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-4">
+    <form ref={formRef} onSubmit={submit} className="flex flex-col gap-4">
       <SelectField
         label={TEXT.OUTCOME}
         placeholder={TEXT.CHOOSE}
         required
-        options={OUTCOMES}
+        options={outcomes}
         value={outcome}
         onChange={event => setOutcome(event.target.value as CallOutcome)}
       />
+      <KeyHints labels={outcomes.map(item => item.label)} />
       <TextAreaField
         label={TEXT.NOTE}
         value={note}

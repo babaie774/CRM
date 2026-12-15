@@ -24,6 +24,8 @@ import {
 } from '../constants/portal-text';
 import { usePortalHome } from '../hooks/usePortalHome';
 
+import { PortalNotices } from './PortalNotices';
+
 import { PortalPasswordForm } from './PortalPasswordForm';
 import { PortalSessions } from './PortalSessions';
 
@@ -65,6 +67,7 @@ export function PortalHome() {
           {PORTAL_TEXT.LOGOUT}
         </Button>
       </div>
+      <PortalNotices home={home} />
       {home.hasEducation ? (
         <Link
           href={PORTAL_PATHS.EDUCATION}
@@ -93,6 +96,13 @@ export function PortalHome() {
       >
         <span className="font-bold text-info">{PORTAL_TEXT.SERVICES}</span>
         <span className="text-sm text-muted">{PORTAL_TEXT.SERVICES_HINT}</span>
+      </Link>
+      <Link
+        href={PORTAL_PATHS.HELP}
+        className="flex flex-col gap-1 rounded-lg border border-line bg-surface p-4 hover:bg-page focus-visible:outline-2 focus-visible:outline-accent"
+      >
+        <span className="font-bold text-info">{PORTAL_TEXT.HELP}</span>
+        <span className="text-sm text-muted">{PORTAL_TEXT.HELP_HINT}</span>
       </Link>
       {home.pages.map(page => (
         <Link

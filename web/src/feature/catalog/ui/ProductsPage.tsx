@@ -13,7 +13,11 @@ import {
   ErrorNote,
   LoadingRows,
 } from '@/shared/components/base/StateViews';
-import { formatNumber, formatTomans } from '@/shared/utils/format';
+import {
+  formatNumber,
+  formatTomans,
+  todayInputDate,
+} from '@/shared/utils/format';
 
 import { CATALOG_TEXT as TEXT } from '../constants/catalog-text';
 import type { Product } from '../hooks/types';
@@ -89,7 +93,10 @@ export function ProductsPage() {
               product.name,
               product.sku ?? '—',
               product.category ?? '—',
-              formatTomans(product.unitPrice),
+              product.priceValidUntil &&
+              product.priceValidUntil.slice(0, 10) < todayInputDate()
+                ? `${formatTomans(product.unitPrice)} · ${TEXT.PRICE_EXPIRED}`
+                : formatTomans(product.unitPrice),
               COMMON_TEXT.PERCENT(formatNumber(product.taxRate)),
               <Chip
                 key="status"

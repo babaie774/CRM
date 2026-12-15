@@ -28,6 +28,9 @@ export const CUSTOM_FIELDS_TEXT = localized({
   FORMULA: 'فرمول',
   FORMULA_HINT: 'فقط کلید فیلدهای عددی، عدد و + - * / ( )',
   IS_REQUIRED: 'پر کردن اجباری است',
+  REQUIRED_STAGES: 'اجباری از این مرحله‌های قیف',
+  REQUIRED_STAGES_HINT:
+    'معامله تا این فیلد پر نشود، به مرحله‌های انتخاب‌شده نمی‌رود.',
   IS_PORTAL_VISIBLE: 'در پورتال مشتری نمایش داده شود',
   IN_PORTAL: 'در پورتال',
   PORTAL_HINT: 'مشتری فقط می‌بیند و نمی‌تواند تغییر دهد',
